@@ -978,7 +978,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.13">Confirmation Hub <span class="hver">2.3.13</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.14">Confirmation Hub <span class="hver">2.3.14</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -3148,6 +3148,9 @@ function importCommit(){
     writeLocal(date, loc, d);
   });
   closeImport();
+  if(online() && gsKey()){
+    fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'importlog', loc:loc, file:IMP.fileName||'', added:added, agent:AGENT}))}).catch(function(){});
+  }
   toast([added ? added + ' client' + (added===1?'':'s') + ' added' : '', renamed ? renamed + ' name' + (renamed===1?'':'s') + ' fixed' : '', confirmed ? confirmed + ' Confirmed' : ''].filter(Boolean).join(' · ')
         + ' — ' + LOC_NAME[loc] + ' · ' + Object.keys(byDate).length + ' day' + (Object.keys(byDate).length===1?'':'s'));
   rzLoad();
@@ -3161,7 +3164,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.24';
+var HUB_EXPECTED_SERVER = '2.1.25';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3394,6 +3397,9 @@ function renderSending(){
     + '<div class="set-sub" style="margin-top:14px">Automatic messages <span class="set-note">(sent by the system, no approval needed)</span></div>'
     + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Every day at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client.')
     + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client.')
+    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until 3 PM): tomorrow’s unconfirmed clients → “Next-day confirmation request”. Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Brickell only</b> for now.')
+    + '<div class="set-row" style="margin:-2px 0 12px 74px;flex-wrap:wrap"><b>Days:</b> '
+      + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-acday="'+(i+1)+'" '+((c.autoConfirmDays||['1','2','3','4','5','6']).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveAutoConfirmDays()"> '+d+'</label>'; }).join('') + '</div>'
     + autoRow('AUTO_CONFLONG', c.autoNextDay !== false, 'Confirmed — full details (next day)', 'When a client with an appointment <b>tomorrow</b> answers a clear <b>YES</b> to “Next-day confirmation request” or “Leaving for the day”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Confirmed — full details”. Once per client, only the day before (7 AM–8 PM). A YES that arrives too late is only marked Confirmed, with no text. Canceled clients are never reactivated. <b>Brickell only</b> for now.')
     + autoRow('AUTO_TYCONFIRM', c.autoThanks !== false, 'Thank you for confirming (double confirmation)', 'When a client of <b>today</b> answers a clear <b>YES</b> to “Good Morning — double confirmation” or “Didn’t double-confirm yet”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Thank you for confirming”. Once per client, 7 AM–8 PM, only before their appointment. Unclear answers (questions, “no”, change of time…) stay in Replies for a person. <b>Brickell only</b> for now.')
     + '<div class="set-note" style="margin:2px 0 10px">They only run while <b>Sending</b> is ON and only for the spas allowed below. Texts come from <b>Messages → ✏ Edit message texts</b>. Everything sent shows in the SENT tab of the Google Sheet as “auto”.</div>'
@@ -3426,6 +3432,7 @@ var SW_INFO = {
   AUTO_EOD:    {f:'autoEod',    name:'The automatic EOD Reminder'},
   AUTO_NOSHOW: {f:'autoNoshow', name:'The automatic No-show follow-up'},
   AUTO_TYCONFIRM: {f:'autoThanks', name:'The automatic “Thank you for confirming”'},
+  AUTO_CONFIRM_SEND: {f:'autoConfirm', name:'The automatic confirmation texts (same-day + next-day)'},
   AUTO_CONFLONG:  {f:'autoNextDay', name:'The automatic “Confirmed — full details (next day)”'},
   OPP_SYNC:    {f:'oppSync',    name:'Opportunity sync', off:'Confirmed clients will no longer be moved to “Appointment Confirmed” in GHL. Nothing already moved is undone.', on:'When a client becomes Confirmed, their GHL opportunity will be moved to “Appointment Confirmed”.'},
   LANG_DETECT: {f:'langDetect', name:'Automatic language detection', off:'New clients keep the default language (EN). You can still change it by hand.', on:'New clients’ language will be set from their last messages in GHL.'},
@@ -3538,6 +3545,12 @@ function rsSave(){
   if(rows.length > 12){ toast('⚠ Up to 12 times'); return; }
   rows.sort(function(a,b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
   cfgSet('REPORT_SCHEDULE', rows.map(function(r){ return r.time+' '+r.track; }).join(', '), 'Report times saved').then(reportsRefresh);
+}
+function saveAutoConfirmDays(){
+  var d = [].slice.call(document.querySelectorAll('#settings-sending input[data-acday], input[data-acday]')).filter(function(c){ return c.checked; }).map(function(c){ return c.getAttribute('data-acday'); });
+  d = d.filter(function(x, i){ return d.indexOf(x) === i; });
+  if(!d.length){ toast('⚠ Pick at least one day'); renderSending(); return; }
+  cfgSet('AUTO_CONFIRM_DAYS', d.join(','), 'Days for the automatic confirmation texts saved').then(loadSrvCfg).then(renderSending);
 }
 function saveReportDays(){
   var d = [].slice.call(document.querySelectorAll('#settings-reports input[data-day]')).filter(function(c){ return c.checked; }).map(function(c){ return c.getAttribute('data-day'); });
