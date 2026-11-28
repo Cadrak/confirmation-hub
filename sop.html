@@ -1,16 +1,14 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Confirmation Hub SOP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&amp;family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <!-- Solea Confirmation Hub — SOP
      Creado, diseñado y desarrollado por Andres F — propietario y autor de la herramienta.
      © 2026 Andres F. Todos los derechos reservados.
-     Las secciones marcadas "LIVE" se construyen al abrir la página leyendo hub.html (GitHub Pages)
-     y, si este navegador ya tiene la clave del hub, la configuración actual del servidor. -->
+     Documento fijo, escrito para el hub 2.3.17. Se actualiza solo cuando el autor lo pide. -->
 <style>
 .sop{
   --primary:#1fc8c4; --primary-dark:#12a8a5; --primary-soft:#e6f9f8;
@@ -147,14 +145,10 @@
       <h1>Confirmation Hub — SOP</h1>
       <small>Standard Operating Procedure · FTV Confirmation Team · Brickell + Sunny Isles</small>
     </div>
-    <div class="ver">
-      SOP version <b id="sop-ver">2.3.17</b> · Hub now <b id="hub-ver">…</b><br>
-      <span id="sop-upd">Checking for updates…</span><br>
-      Print: Ctrl+P → Save as PDF
-    </div>
+    <div class="ver">Version <b>2.3.17</b> · November 2026<br>Print: Ctrl+P → Save as PDF</div>
   </div>
 </div>
-<div class="banner" id="sop-banner" style="display:none"><div></div></div>
+
 
 <div class="wrap">
 <nav class="toc">
@@ -191,7 +185,7 @@
     <li><b>🌙 Next-Day</b> — tomorrow's appointments: the 24-hour confirmation, calls, H&amp;S, deposits, the "Leaving for the day" text, cancelling the unconfirmed and aligning tomorrow to the live calendar.</li>
   </ul>
   <div class="callout tip"><b>The one idea to remember</b>You SEE the day on the Day Board. You ENTER clients in the roster (or import the Vagaro file). You SEND from the queue. You READ answers in Replies. Statuses change anywhere with one click.</div>
-  <div class="callout ok"><b>This SOP keeps itself up to date</b>Sections marked <span class="live">LIVE</span> are read from the hub every time this page opens: the Timeline, send times, statuses, automatic messages and every message text. If something there looks different from what you remember, the hub changed — this page already shows the new version.</div>
+  
 </section>
 
 <!-- ============================================================ 2 -->
@@ -220,7 +214,7 @@
     </div>
   </div>
   <div class="tscroll"><table class="t">
-    <tr><th>Piece</th><th>What it does</th></tr>
+    <tbody><tr><th>Piece</th><th>What it does</th></tr>
     <tr><td><b>Version + sync dot</b></td><td>The hub version and whether the sheet has everything: green "synced", orange "syncing…", red "offline".</td></tr>
     <tr><td><kbd>🔄 Refresh</kbd></td><td>Reloads the roster, replies and scheduled messages from the server now.</td></tr>
     <tr><td><b>Miami clock</b></td><td>All times in the system are Miami time, whatever your computer says.</td></tr>
@@ -228,7 +222,7 @@
     <tr><td><b>Red badge on Day Board</b></td><td>Today's clients with <b>no reply</b> to their confirmation text (the 📵 No reply list).</td></tr>
     <tr><td><b>Badge on Timeline</b></td><td>Tasks already due and not ticked. Above 0 = you're behind.</td></tr>
     <tr><td><b>Badge on Replies</b></td><td>New messages from roster clients you haven't marked as seen.</td></tr>
-  </table></div>
+  </tbody></table></div>
   <div class="callout tip"><b>On a phone</b>The hub works on a phone too: the tabs move to a bar at the bottom (with Refresh and Settings), you can swipe left/right between tabs, the roster shows as cards and the ⓘ buttons show the help text.</div>
 </section>
 
@@ -244,7 +238,7 @@
     </div>
   </div>
   <div class="tscroll"><table class="t">
-    <tr><th>Piece</th><th>What it means</th></tr>
+    <tbody><tr><th>Piece</th><th>What it means</th></tr>
     <tr><td><b>Same-Day / Next-Day + date</b></td><td>Jumps to today or tomorrow. Any other day: use the date box.</td></tr>
     <tr><td><kbd>✏️ Edit roster</kbd></td><td>Opens the roster for the date shown (Section 5).</td></tr>
     <tr><td><kbd>📊 Report</kbd></td><td>The snapshot for managers (Section 11).</td></tr>
@@ -255,7 +249,7 @@
     <tr><td><b>Green reply badge</b></td><td>The client answered YES and the system confirmed them by itself (Section 8). Hover to see when the thank-you / full details went out.</td></tr>
     <tr><td><b>Status dropdown</b></td><td>The one thing you change right here. A client texts "YES" → Confirmed. Instant, saved.</td></tr>
     <tr><td><b>$ deposit</b></td><td>Click to toggle when a deposit is paid. It changes which text they get.</td></tr>
-  </table></div>
+  </tbody></table></div>
   <h3>The two panels at the top of the board</h3>
   <ul class="bul">
     <li><b>📥 Auto-import</b> — appears when a Vagaro file was imported and something needs a person: a time changed, a client is on the roster but not in the file (canceled or moved in Vagaro?), a client is Confirmed in Vagaro but not in the hub, only part of a name matched, or clients without a phone. Fix it, then click <kbd>✓ Reviewed</kbd>. <b>Clients with a warning that is not reviewed are skipped by the automatic texts.</b></li>
@@ -268,15 +262,15 @@
   <h2><span class="n">5</span>Building the roster</h2>
   <p>The roster is the list of clients for one day and one location. It is the source for every text and every report. There are three ways to fill it — use the first one that applies:</p>
   <div class="tscroll"><table class="t">
-    <tr><th>Way</th><th>How</th></tr>
+    <tbody><tr><th>Way</th><th>How</th></tr>
     <tr><td><b>1 · Automatic (Drive)</b></td><td>Drop the Vagaro exports in the <b>Solea Imports</b> Drive folder (Brickell / Sunny Isles subfolders). They import by themselves; files that fail go to <b>Errors</b>. Check the 📥 Auto-import panel on the board.</td></tr>
     <tr><td><b>2 · Import in the hub</b></td><td><kbd>✏️ Edit roster</kbd> → <kbd>📥 Import Vagaro file</kbd>: Vagaro → Reports → <b>Appointments Summary</b> (.xlsx). It imports into the location you are on. Review the preview, then confirm. <kbd>📞 Import phones</kbd>: Vagaro → Reports → <b>Customers</b> (First Name, Last Name, Mobile) — matched by full name.</td></tr>
     <tr><td><b>3 · By hand</b></td><td>Type the clients in the blank rows. <kbd>＋ Add another</kbd> for more rows.</td></tr>
-  </table></div>
+  </tbody></table></div>
   <div class="callout warn"><b>The automatic confirmation texts need the import</b>The same-day and next-day automatic texts only go out on a day when a <b>Brickell appointments file was imported that day</b>, and the file must include the day being texted. Typing clients by hand does not trigger them.</div>
   <h3>Field by field</h3>
   <div class="tscroll"><table class="t">
-    <tr><th>Field</th><th>What to enter</th><th>Why it matters</th></tr>
+    <tbody><tr><th>Field</th><th>What to enter</th><th>Why it matters</th></tr>
     <tr><td><b>Name</b></td><td>Full name, as in Vagaro.</td><td>Texts use the <b>first name only</b> ("Good morning Tehila!"); reports show the full name.</td></tr>
     <tr><td><b>Time</b></td><td>The slot from Vagaro. A time outside the list? choose "other" and type it (e.g. 1:15).</td><td>Goes into the texts and decides the cutoff.</td></tr>
     <tr><td><b>Face / Body</b></td><td>Type of treatment booked.</td><td>Picks the right H&amp;S questionnaire.</td></tr>
@@ -286,7 +280,7 @@
     <tr><td><b>Phone</b></td><td>Client's mobile (from the Customers import or typed).</td><td>Without a phone the hub cannot text the client or match their replies.</td></tr>
     <tr><td><b>Notes</b></td><td>Anything useful: "asked about pricing", "call after 2pm".</td><td>Shows on the board and in the report.</td></tr>
     <tr><td><b>Status</b></td><td>See Section 10.</td><td>Drives everything.</td></tr>
-  </table></div>
+  </tbody></table></div>
   <h3>Filling several days</h3>
   <ul class="steps">
     <li>Open the roster on today. Check the location shown — switch it to fill the other spa.</li>
@@ -299,7 +293,7 @@
 
 <!-- ============================================================ 6 -->
 <section id="s6">
-  <h2><span class="n">6</span>Timeline <span class="live">LIVE</span></h2>
+  <h2><span class="n">6</span>Timeline </h2>
   <p>Your schedule for the day, both tracks side by side. The task due now shows <span class="pill">⏰ Now</span> and opens by itself. Tick each task when it's done; the Timeline badge counts what is due and not ticked.</p>
   <ul class="bul">
     <li><span class="act ros">＋ Fill roster</span> opens the roster · <span class="act send">▶ Start sending</span> opens the send queue · <span class="act rep">📊 Open report</span> opens the report.</li>
@@ -309,7 +303,7 @@
     <li>There are no pop-up alarms any more — the only sounds are for client replies.</li>
   </ul>
   <h3>The day at a glance</h3>
-  <div id="live-timeline" class="livebox"><p class="muted">Loading the current Timeline from the hub…</p></div>
+  <div class=""><div class="tscroll"><table class="t"><tbody><tr><th>Time</th><th>Track</th><th>Task</th><th>What to do</th></tr><tr class="cp"><td class="tm">08:50</td><td><span class="trk same">☀ Same</span></td><td><b>Build today’s roster</b></td><td>Copy ALL of today’s clients from BOTH Vagaro calendars into the roster — name, time, location, Face/Body, language. This roster is your report for the whole day.<div><span class="act ros">＋ Fill roster</span></div></td></tr><tr class=""><td class="tm">09:00</td><td><span class="trk same">☀ Same</span></td><td><b>Same-day SMS blast</b></td><td>Confirmed clients get “Good Morning — double confirmation”. Pending and Left VM clients get “Didn’t double-confirm yet”. Everyone else is skipped.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">09:20</td><td><span class="trk same">☀ Same</span></td><td><b>Call same-day non-responders</b></td><td>Priority bottom-up (P4→P3). One voicemail on first miss only, then the follow-up text.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="cp"><td class="tm">09:45</td><td><span class="trk same">☀ Same</span></td><td><b>Report to spa &amp; managers</b></td><td>4 screenshots: Today·Brickell, Today·Sunny, Week·Brickell, Week·Sunny. The report opens as 4 cards — screenshot each, Next, done.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class="cp"><td class="tm">10:00</td><td><span class="trk same">☀ Same</span></td><td><b>CHECKPOINT — roster vs Vagaro</b></td><td>Line by line, both calendars: new appt → add row · gone → mark row · status changed → update row. Fix mismatches NOW, not at 7 PM.</td></tr><tr class="cp"><td class="tm">10:15</td><td><span class="trk next">🌙 Next</span></td><td><b>Build tomorrow’s roster — EVERYTHING</b></td><td>Copy tomorrow’s VIRTUAL calendar into the roster: every booking, including overbookings (3rd+ per slot). Import the Vagaro file or type them. Confirmation rate is measured on this full list.<div><span class="act ros">＋ Fill roster</span></div></td></tr><tr class=""><td class="tm">10:30</td><td><span class="trk next">🌙 Next</span></td><td><b>Next-day SMS (24h touch)</b></td><td>Confirmation request to every unconfirmed client on tomorrow’s book, both locations.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">11:00</td><td><span class="trk same">☀ Same</span></td><td><b>Midday sweep</b></td><td>Chase everyone still pending on today’s book. Watch the cutoff grid.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">11:00</td><td><span class="trk next">🌙 Next</span></td><td><b>Next-day calls</b></td><td>Call whoever didn’t reply. One voicemail rule. Update statuses as you go.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">11:30</td><td><span class="trk next">🌙 Next</span></td><td><b>Health &amp; Safety verification</b></td><td>Every next-day FTV needs H&amp;S documented. The queue picks the Face or Body questionnaire automatically per client.</td></tr><tr class="cp"><td class="tm">12:00</td><td><span class="trk same">☀ Same</span></td><td><b>CHECKPOINT + Report</b></td><td>Full roster check, then send the 12:00 snapshot.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class=""><td class="tm">12:00</td><td><span class="trk next">🌙 Next</span></td><td><b>Pool triage (first pass)</b></td><td>Slots marked ⚠ over on tomorrow’s board: start moving the extras to another day with the add-on offer → status Moved. Keep the strongest (as many as the day’s rooms) (confirmed + deposit first).</td></tr><tr class=""><td class="tm">13:00</td><td><span class="trk same">☀ Same</span></td><td><b>Afternoon sweep + cutoffs</b></td><td>Confirm late-afternoon slots. Cancel unresponsive per the cutoff grid.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">13:00</td><td><span class="trk next">🌙 Next</span></td><td><b>Follow-up round · canceled &amp; silent</b></td><td>Rescue canceled clients, re-touch the silent ones. Bottom-up: P3/P4 first.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="cp"><td class="tm">14:00</td><td><span class="trk same">☀ Same</span></td><td><b>CHECKPOINT + Report</b></td><td>Full roster check, then send the 14:00 snapshot.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class=""><td class="tm">14:00</td><td><span class="trk next">🌙 Next</span></td><td><b>Deposit-pending follow-ups</b></td><td>Push the 20%-off deposit offer to at-risk unconfirmed clients.</td></tr><tr class=""><td class="tm">15:00</td><td><span class="trk same">☀ Same</span></td><td><b>Watch approaching arrivals</b></td><td>Anyone not in the spa halfway before their window → halfway-grace text + call. Alert the spa.</td></tr><tr class=""><td class="tm">15:00</td><td><span class="trk next">🌙 Next</span></td><td><b>"Leaving for the Day" text</b></td><td>To ALL unconfirmed next-day appointments. Then wait 30 minutes.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">15:30</td><td><span class="trk next">🌙 Next</span></td><td><b>Second call round</b></td><td>Call whoever ignored the leaving text. VM rule: one voicemail total.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="cp"><td class="tm">16:00</td><td><span class="trk same">☀ Same</span></td><td><b>CHECKPOINT + Report</b></td><td>Full roster check, then send the 16:00 snapshot.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class="cp"><td class="tm">16:00</td><td><span class="trk next">🌙 Next</span></td><td><b>CHECKPOINT — final next-day calls</b></td><td>Last calls to the remaining unconfirmed. Update the roster as you go.</td></tr><tr class="dg"><td class="tm">16:30</td><td><span class="trk next">🌙 Next</span></td><td><b>Cancel the unconfirmed</b></td><td>Whoever never confirmed: send the "no final confirmation" text, set Canceled, and remove her from BOTH Vagaro calendars.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class=""><td class="tm">17:00</td><td><span class="trk same">☀ Same</span></td><td><b>No-show follow-up</b></td><td><b>Automatic:</b> the system texts every <b>No-show</b> on today’s roster on the hour (9 AM–8 PM) — nothing to approve. You can still send the list by hand; nobody gets it twice.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="cp"><td class="tm">17:00</td><td><span class="trk next">🌙 Next</span></td><td><b>ALIGN TOMORROW TO THE LIVE CALENDAR</b></td><td>Tomorrow’s board must end with no more than the day’s rooms per slot (normally 2) and no ⚠ over. Extras (confirmed but no room) → Moved with the add-on offer, re-booked on another day in Vagaro. Then the live calendar = the board.<div><span class="act ros">＋ Fill roster</span></div></td></tr><tr class=""><td class="tm">17:15</td><td><span class="trk same">☀ Same</span></td><td><b>Last-slot handling</b></td><td>Final confirmations and cutoff cancellations for the last slots of the day.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="cp"><td class="tm">17:30</td><td><span class="trk next">🌙 Next</span></td><td><b>Next-day status report</b></td><td>Send tomorrow’s snapshot: confirmation rate (of everything booked) · live calendar · canceled / moved per location + H&amp;S coverage.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class="cp"><td class="tm">18:00</td><td><span class="trk same">☀ Same</span></td><td><b>FINAL CROSS-CHECK</b></td><td>Full roster vs both Vagaro calendars. Everything reconciled before EOD.</td></tr><tr class="cp"><td class="tm">18:00</td><td><span class="trk next">🌙 Next</span></td><td><b>Final sweep + handoff list</b></td><td>Cross-check tomorrow’s board vs the LIVE Vagaro calendar — they must match 1:1. Leave the unresolved list for tomorrow morning.<div><span class="act rep">📊 Open report</span></div></td></tr><tr class=""><td class="tm">19:00</td><td><span class="trk same">☀ Same</span></td><td><b>EOD Reminder — new bookings for tomorrow</b></td><td><b>Automatic:</b> at this time the system texts only clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b> — nothing to approve. You can still send the list by hand; nobody gets it twice.<div><span class="act send">▶ Start sending</span></div></td></tr><tr class="dg"><td class="tm">19:15</td><td><span class="trk same">☀ Same</span></td><td><b>END-OF-DAY REPORT</b></td><td>Built from the roster: confirmed · cancelled · no-shows · reschedules · walk-ins. Submit the EOD form for EACH location, then close the shift.<div><span class="act rep">📊 Open report</span></div></td></tr></tbody></table></div><p class="muted">Green rows = checkpoints (compare the roster with both Vagaro calendars). Red = actions that cancel or close the day.</p></div>
 </section>
 
 <!-- ============================================================ 7 -->
@@ -324,10 +318,10 @@
   </div>
   <h3>Two ways to send</h3>
   <div class="tscroll"><table class="t">
-    <tr><th>Way</th><th>When</th><th>How</th></tr>
+    <tbody><tr><th>Way</th><th>When</th><th>How</th></tr>
     <tr><td><kbd>⚡ Send / schedule via GHL</kbd></td><td><b>Normal way.</b> The whole list at once.</td><td>Opens the <b>approval list</b>: every client with their message, plus counters (Ready · Already done · Skipped). Read it. <b>Nothing goes out until you press the green ✓ Send button.</b> Or click <kbd>🕒 Schedule…</kbd>, pick date and time (Miami) and <kbd>✓ Schedule</kbd>.</td></tr>
     <tr><td><kbd>📋 Copy</kbd> + <kbd>Next →</kbd></td><td>One client at a time, or a text with [brackets] to fill.</td><td>Copy, paste in the GHL conversation, send, Next.</td></tr>
-  </table></div>
+  </tbody></table></div>
   <h3>What protects the client</h3>
   <ul class="bul">
     <li><b>Nobody gets the same kind of text twice</b> in a day — including texts sent by hand and automatic ones. Retrying after an error is safe.</li>
@@ -342,9 +336,9 @@
 
 <!-- ============================================================ 8 -->
 <section id="s8">
-  <h2><span class="n">8</span>Automatic messages <span class="live">LIVE</span></h2>
+  <h2><span class="n">8</span>Automatic messages </h2>
   <p>Some texts go out by themselves, with no approval. They only run while <b>Sending</b> is ON and only for the spas allowed. Everything they send appears in the SENT sheet as "auto". Your job: keep the roster and statuses right — the automation uses them.</p>
-  <div id="live-auto" class="livebox"><p class="muted">Loading…</p></div>
+  <div class=""><div class="tscroll"><table class="t"><tbody><tr><th>Automatic message</th><th>What it does</th></tr><tr><td><b>Automatic confirmation texts (same-day + next-day)</b></td><td><b>Same-day</b> at 9:00 AM: Confirmed → "Good Morning — double confirmation" (with deposit → "Thank you for confirming") · pending / Left VM → "Didn't double-confirm yet". <b>Next-day</b> at 10:30 AM: tomorrow's unconfirmed → "Next-day confirmation request". Only if a <b>Brickell appointments file was imported that day</b> (if it comes later: same-day until 12 PM, next-day until the Leaving time, 3:00 PM). Clients with an unreviewed import warning are skipped. 10 minutes before, the owner gets the list in Telegram with a ⛔ Cancel button.</td></tr><tr><td><b>Thank you for confirming (double confirmation)</b></td><td>A client of <b>today</b> answers a clear YES to the Good Morning / Didn't double-confirm text → set <b>Confirmed</b> + "Thank you for confirming". Once per client, 7 AM–8 PM, only before their appointment.</td></tr><tr><td><b>Confirmed — full details (next day)</b></td><td>A client of <b>tomorrow</b> answers a clear YES to the Next-day request or Leaving text → set <b>Confirmed</b> + "Confirmed — full details". Once per client, 7 AM–8 PM. A YES that comes too late is only marked Confirmed. Canceled clients are never reactivated.</td></tr><tr><td><b>No-show follow-up</b></td><td>Every hour on the hour, 9 AM–8 PM, every client of <b>today</b> marked <b>No-show</b> gets the follow-up. Set No-show as soon as you know.</td></tr><tr><td><b>EOD Reminder</b></td><td>At 7:00 PM, clients <b>added to the roster today</b> for <b>tomorrow</b> get the reminder.</td></tr></tbody></table></div><p class="muted">The confirmation automations work for <b>Brickell only</b> for now. Sunny Isles is sent by hand.</p></div>
   <div class="callout tip"><b>Clear YES only</b>The system only acts on a clear YES. Questions, "no", time changes or anything unclear stay in <b>Replies</b> for a person.</div>
 </section>
 
@@ -371,9 +365,9 @@
 
 <!-- ============================================================ 10 -->
 <section id="s10">
-  <h2><span class="n">10</span>Statuses &amp; deposit — the rules <span class="live">LIVE</span></h2>
+  <h2><span class="n">10</span>Statuses &amp; deposit — the rules </h2>
   <p>The status is the most important field. It decides who gets texted and what every report says.</p>
-  <div id="live-status" class="livebox"><p class="muted">Loading…</p></div>
+  <div class=""><div class="tscroll"><table class="t"><tbody><tr><th>Status</th><th>Set it when…</th><th>Still gets texts?</th><th>Counts as…</th></tr><tr><td><span class="pill ">pending</span></td><td>Nothing has happened yet. The default.</td><td>Yes</td><td>Booked · Pending</td></tr><tr><td><span class="pill on">Confirmed</span></td><td>Client replied YES (text or call).</td><td>Only the same-day double confirmation / thank-you</td><td>Booked · Confirmed</td></tr><tr><td><span class="pill none">No confirmation required</span></td><td>Front desk / manager says this one doesn't need confirming.</td><td>No</td><td>Booked · Confirmed</td></tr><tr><td><span class="pill vm">Left VM</span></td><td>You called, no answer, left the one voicemail.</td><td>Yes (follow-up texts)</td><td>Booked · Pending</td></tr><tr><td><span class="pill show">Showed</span></td><td>Client arrived at the spa.</td><td>No</td><td>Booked · Confirmed · Showed</td></tr><tr><td><span class="pill off">Canceled</span></td><td>Client cancelled, or you cancelled at the cutoff.</td><td>No</td><td>Canceled (not booked)</td></tr><tr><td><span class="pill off">No-show</span></td><td>Confirmed but never arrived.</td><td>No-show follow-up only</td><td>Booked · No-show</td></tr><tr><td><span class="pill none">Rescheduled</span></td><td>Moved to another date. Add them to the new day too.</td><td>No</td><td>Rescheduled (not booked, not canceled)</td></tr><tr><td><span class="pill off">Canceled same day - rescheduled</span></td><td>Cancelled the same day AND rebooked on another day.</td><td>No</td><td>Own counter — off the live calendar, never a no-show</td></tr><tr><td><span class="pill none">Moved</span></td><td>Extra booking over the rooms of that slot, moved to another day with the add-on offer.</td><td>No</td><td>Off this day's calendar</td></tr></tbody></table></div></div>
   <div class="callout stop"><b>Rules that protect the numbers</b>
     • <b>Never delete a real client.</b> Canceled / No-show / Rescheduled. × is for typos.<br>
     • <b>No-show is not a cancellation.</b> Confirmed and didn't come = No-show. Told you they're not coming = Canceled.<br>
@@ -386,7 +380,7 @@
 
 <!-- ============================================================ 11 -->
 <section id="s11">
-  <h2><span class="n">11</span>Reports <span class="live">LIVE</span></h2>
+  <h2><span class="n">11</span>Reports </h2>
   <p>The report is the roster — you don't build anything, you just send it.</p>
   <div class="shot"><span class="lbl">Report</span>
     <div style="font-family:Montserrat,sans-serif;font-weight:800">☀ Same-Day Confirmation Report <span class="muted" style="font-weight:600">· ◀ date ▶</span></div>
@@ -399,7 +393,7 @@
     <li>Screenshot each card (Windows <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · Mac <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>) and send it to the managers' group. Then tick the task.</li>
   </ul>
   <h3>Telegram reports (automatic)</h3>
-  <div id="live-reports" class="livebox"><p class="muted">Loading…</p></div>
+  <div class=""><p>Times: <span class="pill" style="margin:2px">9:45 AM · ☀ today's book</span> <span class="pill" style="margin:2px">12:00 PM · ☀ today's book</span> <span class="pill" style="margin:2px">2:00 PM · ☀ today's book</span> <span class="pill" style="margin:2px">4:00 PM · ☀ today's book</span> <span class="pill" style="margin:2px">5:30 PM · 🌙 tomorrow's book</span> <span class="pill" style="margin:2px">7:15 PM · ☀ today's book</span></p><p class="muted">The reports go to the managers' Telegram by themselves. You still send the report cards at the Timeline checkpoints.</p></div>
   <p class="muted">Report pictures are sent by the one computer that has <b>📸 Report pictures: ON</b> (Settings → Reports) — that computer must keep the hub open.</p>
 </section>
 
@@ -416,10 +410,10 @@
 
 <!-- ============================================================ 13 -->
 <section id="s13">
-  <h2><span class="n">13</span>Messages library <span class="live">LIVE</span></h2>
+  <h2><span class="n">13</span>Messages library </h2>
   <p>Every approved text, English and Spanish. In the hub: <b>Messages</b> tab → click a card → choose EN / ES → pick the client (name, time and location fill in) → <kbd>📋 Copy</kbd> or send it through GHL.</p>
-  <div class="callout warn"><b>Stick to the wording</b>These texts are approved. Don't improvise, don't shorten, don't add emojis. Only managers change them (Settings → Messages → Edit message texts) — and when they do, this page shows the new text.</div>
-  <div id="live-msgs"><p class="muted">Loading the current texts from the hub…</p></div>
+  <div class="callout warn"><b>Stick to the wording</b>These texts are approved. Don't improvise, don't shorten, don't add emojis. Only managers change them (Settings → Messages → Edit message texts).</div>
+  <div><p class="muted">12 approved messages. <span class="tok">[Name]</span> = first name, <span class="tok">[Time]</span> / <span class="tok">[Date]</span> = the appointment, <span class="tok">{ADDRESS}</span> etc. = the client's spa. Click a message to see both languages.</p><h3>Same Day Confirmations</h3><details class="m"><summary>Good Morning — double confirmation<small>Morning of the appointment. Securing the double confirmation.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Good morning <span class="tok">[Name]</span>! We are locking in your room and specialist for your <span class="tok">[Time]</span> appointment at Solea MedSpa today. Please reply 'YES' to secure your slot, so our team is ready for you. Our address is <span class="tok">{ADDRESS}</span>. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.</div></div><div><h4>Spanish</h4><div class="msg">¡Buenos días <span class="tok">[Name]</span>! Estamos apartando tu sala y especialista para tu cita de hoy en Solea MedSpa a las <span class="tok">[Time]</span>. Responde 'SÍ' para asegurar tu espacio y que nuestro equipo esté listo. Nuestra dirección es <span class="tok">{ADDRESS}</span>. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969.</div></div></div></details><details class="m"><summary>Didn't double-confirm yet<small>A couple of hours before the appointment, no reply to the morning message.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Solea MedSpa here. We noticed we haven't received your confirmation for your appointment today at <span class="tok">[Time]</span>. Please reply “YES” within the next hour. If we don't hear back from you, our system will automatically cancel the appointment. Let us know so we can secure your spot!</div></div><div><h4>Spanish</h4><div class="msg">¡Hola, <span class="tok">[Name]</span>! Solea MedSpa por aquí. Notamos que aún no hemos recibido tu confirmación para la cita de hoy a las <span class="tok">[Time]</span>. Por favor, responde “SÍ” en la próxima hora. De lo contrario, nuestro sistema cancelará automáticamente tu cita. ¡Avísanos para asegurar tu lugar!</div></div></div></details><details class="m"><summary>Thank you for confirming<small>Right after the client replies YES on the day of the appointment.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Thank you for confirming! You can park inside the mall and we validate 50% of your parking fee as our client. Located inside Brickell City Centre, 3rd floor, next to Saks: Our address is <span class="tok">{ADDRESS}</span>. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.</div></div><div><h4>Spanish</h4><div class="msg">¡Gracias por confirmar! Puedes estacionarte en el mall y te validamos el 50% de la tarifa por ser cliente. Estamos en el 3er piso, junto a Saks: Nuestra dirección es <span class="tok">{ADDRESS}</span>. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969.</div></div></div></details><details class="m"><summary>Moving appointment — high demand (same day)<small>We need to move today's appointment. Offer a free VIP add-on.</small></summary><div class="mb"><div><h4>English</h4><div class="msg"><span class="tok">[Name]</span>, my sincere apologies - due to very high demand we can't see you at <span class="tok">[Time]</span> today. We know a last-minute change is frustrating, so we'd like to make it up to you: a FREE add-on to your treatment (normally VIP-only) if we get you in on <span class="tok y">[NewDate]</span> at <span class="tok y">[NewTime]</span>. Would that slot work for you?</div></div><div><h4>Spanish</h4><div class="msg"><span class="tok">[Name]</span>, le pido una sincera disculpa: por la alta demanda no podremos atenderle hoy a las <span class="tok">[Time]</span>. Sabemos que un cambio de último momento es frustrante, así que queremos compensarle con un complemento GRATIS en su tratamiento (normalmente solo para VIP) si le agendamos el <span class="tok y">[NewDate]</span> a las <span class="tok y">[NewTime]</span>. ¿Le funciona?</div></div></div></details><details class="m"><summary>Canceling — no final confirmation received<small>Appointment canceled because the client never double-confirmed.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Since we didn't receive your confirmation, your appointment for today was automatically canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you are ready. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.</div></div><div><h4>Spanish</h4><div class="msg">Hola <span class="tok">[Name]</span>. Como no recibimos tu confirmación, tu cita de hoy fue cancelada automáticamente. ¡Entendemos que pueden surgir imprevistos! Solo responde RESCHEDULE para programar una nueva fecha y hora cuando estés listo. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969.</div></div></div></details><details class="m"><summary>Client canceled — save the appointment<small>Client tells us they can't make it.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Solea MedSpa here. We have successfully canceled your appointment. We completely understand that plans change! Whenever you're ready to reschedule your self-care time, just let us know. We hope to see you soon!</div></div><div><h4>Spanish</h4><div class="msg">¡Hola, <span class="tok">[Name]</span>! Solea MedSpa por aquí. Hemos cancelado tu cita con éxito. ¡Entendemos perfectamente que los planes cambian! Cuando estés lista para reagendar tu momento de cuidado personal, solo avísanos. ¡Esperamos verte pronto!</div></div></div></details><details class="m"><summary>EOD Reminder<small>End of day. Reminder for everyone booked tomorrow; they'll get the confirmation text in the morning.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! This is a quick reminder from Solea MedSpa that you have an appointment scheduled for tomorrow at <span class="tok">[Time]</span>. Please keep an eye out, as we will send you a message in the morning to confirm your visit. Kindly note that if you don't reply, the system will automatically cancel your appointment. If you have any questions before then, feel free to call us at (305) 927-0969. See you soon!</div></div><div><h4>Spanish</h4><div class="msg">¡Hola <span class="tok">[Name]</span>! Te enviamos este recordatorio de Solea MedSpa: tu cita está programada para mañana a las <span class="tok">[Time]</span>. Por favor, mantente muy al pendiente, ya que por la mañana te enviaremos un mensaje para confirmar tu asistencia. Ten en cuenta que si no lo respondes, el sistema cancelará tu cita automáticamente. Si necesitas algo previo, puedes llamarnos al (305) 927-0969. ¡Nos vemos pronto!</div></div></div></details><h3>Next Day Confirmations</h3><details class="m"><summary>Next-day confirmation request<small>Morning before the appointment — client hasn't confirmed yet.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Solea MedSpa here. We want to confirm your appointment for tomorrow, at <span class="tok">[Time]</span>. Please reply “YES” to secure your spot for your treatment. We’re excited to see you!</div></div><div><h4>Spanish</h4><div class="msg">¡Hola, <span class="tok">[Name]</span>! Solea MedSpa por aquí. Queremos confirmar tu cita para mañana a las <span class="tok">[Time]</span>. Por favor, responde “SÍ” para asegurar tu espacio para tu tratamiento. ¡Te esperamos con gusto!</div></div></div></details><details class="m"><summary>Confirmed — full details (next day)<small>Client confirmed for tomorrow — send the complete brief.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">You're confirmed with Solea MedSpa! Please arrive 10-15 min early with your Florida ID (approx. 90 min visit). IMPORTANT: you'll get a text tomorrow to double-confirm; reply to secure your spot. Please come unaccompanied. Our address is <span class="tok">{ADDRESS}</span>. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.</div></div><div><h4>Spanish</h4><div class="msg">¡Tu cita en Solea MedSpa ha sido confirmada! Por favor, llega 10-15 min antes con tu Florida ID (duración ~90 min). IMPORTANTE: mañana recibirás un texto para reconfirmar; responde para asegurar tu lugar. Ven sin acompañantes por espacio limitado. Nuestra dirección es: <span class="tok">{ADDRESS}</span>. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969.</div></div></div></details><details class="m"><summary>Leaving for the day — last chance to confirm<small>End of day, still no confirmation for tomorrow's appointment.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Good afternoon <span class="tok">[Name]</span>! We are closing shortly and still need your confirmation for your Solea MedSpa appointment tomorrow. Will you still be joining us? Please reply YES to secure your spot. Address: <span class="tok">{ADDRESS}</span>. (305) 927-0969.</div></div><div><h4>Spanish</h4><div class="msg">Buenas tardes <span class="tok">[Name]</span>. Cerraremos pronto y aún no hemos recibido tu confirmación para tu cita en Solea MedSpa de mañana. ¿Nos acompañarás? Responde SÍ para asegurar tu espacio. Dirección: <span class="tok">{ADDRESS}</span>. (305) 927-0969.</div></div></div></details><h3>No-show Follow-ups</h3><details class="m"><summary>No show follow up: 15 mins after appointment<small>15 minutes after the appointment time — the client hasn't arrived.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Solea MedSpa here. We noticed you couldn't make it to your appointment today at <span class="tok">[Time]</span>. We hope everything is okay! We'd love to see you soon. Please text us back with your preferred date and time so we can help you reschedule your self-care time.</div></div><div><h4>Spanish</h4><div class="msg">¡Hola, <span class="tok">[Name]</span>! Solea MedSpa por aquí. Notamos que no pudiste asistir a tu cita de hoy a las <span class="tok">[Time]</span>. ¡Esperamos que todo esté muy bien! Nos encantaría verte pronto. Cuando estés lista, avísanos para ayudarte a reagendar tu momento de cuidado personal.</div></div></div></details><details class="m"><summary>No show follow up: next day after appointment<small>The day after the missed appointment.</small></summary><div class="mb"><div><h4>English</h4><div class="msg">Hi <span class="tok">[Name]</span>! Solea MedSpa here. We missed you yesterday! We know life gets busy, but your self-care is still super important to us. Let's get you back on the schedule! Reply with 'RESCHEDULE' or let us know what day works best for you. We can't wait to pamper you!</div></div><div><h4>Spanish</h4><div class="msg">¡Hola, <span class="tok">[Name]</span>! Solea MedSpa por aquí. ¡Te extrañamos el día de ayer! Sabemos que a veces el día a día se complica, pero tu cuidado personal sigue siendo súper importante para nosotras. ¡Vamos a agendarte de nuevo! Responde 'REAGENDAR' o avísanos qué día te viene mejor. ¡Tenemos muchas ganas de consentirte!</div></div></div></details><h3>Spa info used in the texts</h3><div class="tscroll"><table class="t"><tbody><tr><th></th><th>{ADDRESS}</th><th>{PHONE}</th><th>{LANDMARK}</th></tr><tr><td><b>Brickell</b></td><td>701 S Miami Avenue, Suite 311A, Miami, FL 33130</td><td>(786) 400-2775</td><td>We are located inside Brickell City Centre, 3rd floor, right next to Saks.</td></tr><tr><td><b>Sunny Isles</b></td><td>18140 Collins Ave, Sunny Isles Beach, FL 33160</td><td>(305) 912-2155</td><td>—</td></tr></tbody></table></div></div>
 </section>
 
 <!-- ============================================================ 14 -->
@@ -427,13 +421,13 @@
   <h2><span class="n">14</span>Settings</h2>
   <p><kbd>⚙️ Settings</kbd> has five tabs. Agents use <b>General</b>; the rest are for managers — they change things for the whole team.</p>
   <div class="tscroll"><table class="t">
-    <tr><th>Tab</th><th>What's there</th><th>Who</th></tr>
+    <tbody><tr><th>Tab</th><th>What's there</th><th>Who</th></tr>
     <tr><td><b>⚙️ General</b></td><td>Location · your name · notifications and sound · lead sources · client statuses.</td><td>Everyone (statuses: manager)</td></tr>
     <tr><td><b>🚪 Rooms</b></td><td>Normal rooms per time slot · rooms for a specific day.</td><td>Manager</td></tr>
     <tr><td><b>💬 Messages</b></td><td>Sending ON/OFF, automatic messages, spas allowed, sender number, language detection, tracked numbers, Telegram alerts · default send times · message texts &amp; spa info.</td><td>Manager</td></tr>
     <tr><td><b>📊 Reports</b></td><td>Telegram report times, days, spas, names · report pictures computer.</td><td>Manager</td></tr>
     <tr><td><b>🖥️ System</b></td><td>Connection and server status.</td><td>Manager</td></tr>
-  </table></div>
+  </tbody></table></div>
 </section>
 
 <!-- ============================================================ 15 -->
@@ -457,7 +451,7 @@
 <section id="s16">
   <h2><span class="n">16</span>Troubleshooting</h2>
   <div class="tscroll"><table class="t">
-    <tr><th>You see…</th><th>It means…</th><th>Do this</th></tr>
+    <tbody><tr><th>You see…</th><th>It means…</th><th>Do this</th></tr>
     <tr><td>"Enter the hub key"</td><td>First time on this computer, or the key was changed.</td><td>Ask the manager for the key.</td></tr>
     <tr><td>"Confirmation Hub is paused"</td><td>The administrator turned the hub off. Nothing is sent or saved.</td><td>Wait — the page comes back by itself.</td></tr>
     <tr><td>Red dot · offline</td><td>No connection to the sheet right now.</td><td>Keep working; it saves when the connection is back. Red for 10+ min → tell the manager.</td></tr>
@@ -471,15 +465,15 @@
     <tr><td>No sound for replies</td><td>Notifications off or Chrome blocked them.</td><td>Settings → General → Start notifications. Click once anywhere on the page.</td></tr>
     <tr><td>Import: "Could not find the columns"</td><td>Wrong Vagaro report.</td><td>Appointments Summary for clients, Customers for phones.</td></tr>
     <tr><td>Timeline badge won't go to 0</td><td>A due task isn't ticked.</td><td>Tick what you did. ↺ Reset today's checkmarks clears all (care).</td></tr>
-  </table></div>
+  </tbody></table></div>
 </section>
 
 <!-- ============================================================ 17 -->
 <section id="s17">
-  <h2><span class="n">17</span>One-page cheat sheet <span class="live">LIVE</span></h2>
+  <h2><span class="n">17</span>One-page cheat sheet </h2>
   <div class="cheat">
-    <div><h4>☀ Same-Day</h4><div id="cheat-same" class="muted">Loading…</div></div>
-    <div><h4>🌙 Next-Day</h4><div id="cheat-next" class="muted">Loading…</div></div>
+    <div><h4>☀ Same-Day</h4><div class=""><b class="t">08:50</b> Build today’s roster<br><b class="t">09:00</b> Same-day SMS blast<br><b class="t">09:20</b> Call same-day non-responders<br><b class="t">09:45</b> Report to spa &amp; managers<br><b class="t">10:00</b> CHECKPOINT — roster vs Vagaro<br><b class="t">11:00</b> Midday sweep<br><b class="t">12:00</b> CHECKPOINT + Report<br><b class="t">13:00</b> Afternoon sweep + cutoffs<br><b class="t">14:00</b> CHECKPOINT + Report<br><b class="t">15:00</b> Watch approaching arrivals<br><b class="t">16:00</b> CHECKPOINT + Report<br><b class="t">17:00</b> No-show follow-up<br><b class="t">17:15</b> Last-slot handling<br><b class="t">18:00</b> FINAL CROSS-CHECK<br><b class="t">19:00</b> EOD Reminder — new bookings for tomorrow<br><b class="t">19:15</b> END-OF-DAY REPORT</div></div>
+    <div><h4>🌙 Next-Day</h4><div class=""><b class="t">10:15</b> Build tomorrow’s roster — EVERYTHING<br><b class="t">10:30</b> Next-day SMS (24h touch)<br><b class="t">11:00</b> Next-day calls<br><b class="t">11:30</b> Health &amp; Safety verification<br><b class="t">12:00</b> Pool triage (first pass)<br><b class="t">13:00</b> Follow-up round · canceled &amp; silent<br><b class="t">14:00</b> Deposit-pending follow-ups<br><b class="t">15:00</b> "Leaving for the Day" text<br><b class="t">15:30</b> Second call round<br><b class="t">16:00</b> CHECKPOINT — final next-day calls<br><b class="t">16:30</b> Cancel the unconfirmed<br><b class="t">17:00</b> ALIGN TOMORROW TO THE LIVE CALENDAR<br><b class="t">17:30</b> Next-day status report<br><b class="t">18:00</b> Final sweep + handoff list</div></div>
     <div><h4>Status = ?</h4>
       Replied YES → <b>Confirmed</b><br>Arrived → <b>Showed</b><br>Called, no answer → <b>Left VM</b><br>Told you no / cutoff → <b>Canceled</b><br>Confirmed, didn't come → <b>No-show</b><br>New date → <b>Rescheduled</b> (+ add to new day)<br>Canceled today, rebooked → <b>Canceled same day - rescheduled</b><br>Over capacity, moved → <b>Moved</b></div>
     <div><h4>Where do I…</h4>
@@ -489,215 +483,10 @@
 
 </main>
 </div>
-<footer>Solea Medical Spa · Confirmation Hub SOP — Designed and developed by Andres F · © 2026 · Internal use only · <span id="sop-src"></span></footer>
+<footer>Solea Medical Spa · Confirmation Hub SOP — Designed and developed by Andres F · © 2026 · Internal use only</footer>
 </div>
 
-<script>
-/* Solea Confirmation Hub — SOP. Autor y propietario: Andres F. © 2026 Andres F.
-   Arranca solo (no usa DOMContentLoaded): el cargador de GHL inserta este HTML y luego ejecuta el script. */
-(function(){
-  var SOP_FOR = '2.3.17';                                            /* versión del hub para la que está escrito el texto fijo */
-  var BASE = 'https://Cadrak.github.io/confirmation-hub/';
-  function $(id){ return document.getElementById(id); }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function grab(src, re){ var m = src.match(re); return m ? m[1] : null; }
-  function jsVal(code, pre){ try{ return (new Function((pre||'') + 'return (' + code + ');'))(); }catch(e){ return null; } }
-  function fmtTime(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return t||''; var p = t.split(':'), h = +p[0]; return (h%12||12)+':'+p[1]+' '+(h<12?'AM':'PM'); }
-  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
-  /* anchors work inside the GHL page too */
-  [].forEach.call(document.querySelectorAll('#sop-root nav.toc a'), function(a){
-    a.addEventListener('click', function(e){ var t = $(a.getAttribute('href').slice(1)); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } });
-  });
-  $('sop-ver').textContent = SOP_FOR;
 
-  var H = {};   /* everything read from the hub */
-  fetch(BASE + 'hub.html?v=' + Date.now(), {cache:'no-store'}).then(function(r){
-    H.modified = r.headers.get('Last-Modified');
-    return r.text();
-  }).then(function(src){
-    H.version = grab(src, /class="hver">([^<]+)</);
-    H.url     = grab(src, /var WEBAPP_URL = '([^']+)'/);
-    var csr   = grab(src, /var CSR = '([^']+)'/) || 'Canceled same day - rescheduled';
-    var pre   = 'var CSR=' + JSON.stringify(csr) + ';';
-    var md    = grab(src, /var MSGDATA = (\{[^\n]*\});\s*\n/);
-    try{ H.msg = JSON.parse(md); }catch(e){ H.msg = null; }
-    H.tl      = jsVal(grab(src, /var TL = (\{[\s\S]*?\n\]\});/), pre);
-    H.statuses= jsVal(grab(src, /var STATUSES = (\[[^\]]*\]);/), pre);
-    H.kinds   = jsVal(grab(src, /var SEND_KINDS = (\[[\s\S]*?\]\]);/));
-    H.tlKind  = jsVal(grab(src, /var TL_SEND_KIND = (\{[^}]*\});/));
-    H.repStr  = grab(src, /var REPORT_DEFAULT_STR = '([^']*)'/);
-    H.csr = csr;
-    /* the team's current settings: cached by the hub on this browser, refreshed from the server when the key is here */
-    try{ H.app = JSON.parse(ls('solea_appcfg') || 'null'); }catch(e){ H.app = null; }
-    var key = ls('solea_hub_key');
-    if(!key || !H.url) return null;
-    var q = '&key=' + encodeURIComponent(key);
-    return Promise.all([
-      fetch(H.url + '?action=appcfg' + q).then(function(r){ return r.json(); }).catch(function(){ return null; }),
-      fetch(H.url + '?action=cfg' + q).then(function(r){ return r.json(); }).catch(function(){ return null; })
-    ]).then(function(res){
-      if(res[0] && res[0].roomsDefault) H.app = res[0];
-      if(res[1] && typeof res[1].sendEnabled === 'boolean') H.cfg = res[1];
-    });
-  }).then(renderAll).catch(function(){
-    $('sop-upd').textContent = 'Could not reach the hub — showing the saved text';
-    ['live-timeline','live-auto','live-status','live-reports','live-msgs','cheat-same','cheat-next'].forEach(function(id){
-      var el = $(id); if(el) el.innerHTML = '<p class="muted">Could not load the live data right now. Reload the page, or check this in the hub itself.</p>';
-    });
-  });
 
-  function sendTime(kind){
-    var t = H.app && H.app.sendTimes && H.app.sendTimes[kind];
-    if(/^\d{2}:\d{2}$/.test(t || '')) return t;
-    var d = (H.kinds || []).filter(function(k){ return k[0] === kind; })[0];
-    return d ? d[3] : '';
-  }
-  function tasks(track){
-    var list = (H.tl && H.tl[track]) || [];
-    return list.map(function(t){
-      var k = H.tlKind && H.tlKind[t.id], st = k ? sendTime(k) : '';
-      return Object.assign({}, t, {t: st || t.t});
-    }).sort(function(a,b){ function m(x){ var p = x.split(':'); return (+p[0])*60 + (+p[1]); } return m(a.t) - m(b.t); });
-  }
-
-  function renderAll(){
-    $('hub-ver').textContent = H.version || '?';
-    var when = H.modified ? new Date(H.modified).toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'}) : '';
-    $('sop-upd').textContent = when ? 'Hub last updated ' + when + ' (Miami)' : 'Live data loaded';
-    $('sop-src').textContent = 'Live data from hub ' + (H.version || '?') + (H.cfg ? ' · team settings: current' : (H.app ? ' · team settings: saved on this computer' : ' · team settings: defaults'));
-    [].forEach.call(document.querySelectorAll('#sop-root .hv'), function(e){ e.textContent = H.version || SOP_FOR; });
-    if(H.version && H.version !== SOP_FOR){
-      var b = $('sop-banner'); b.style.display = '';
-      b.firstChild.innerHTML = '<b>The hub was updated to ' + esc(H.version) + '.</b> The LIVE sections below already show the new version. A few explanations were written for ' + SOP_FOR + ' — if a button looks different, follow the hub.';
-    }
-    renderTimeline(); renderAuto(); renderStatus(); renderReports(); renderMsgs(); renderCheat();
-  }
-
-  function renderTimeline(){
-    var el = $('live-timeline');
-    if(!H.tl){ el.innerHTML = '<p class="muted">Could not read the Timeline. Open the Timeline tab in the hub.</p>'; return; }
-    var rows = [];
-    ['same','next'].forEach(function(tr){ tasks(tr).forEach(function(t){ rows.push({tr:tr, t:t}); }); });
-    rows.sort(function(a,b){ function m(x){ var p = x.split(':'); return (+p[0])*60 + (+p[1]); } return m(a.t.t) - m(b.t.t) || (a.tr === 'same' ? -1 : 1); });
-    var html = '<div class="tscroll"><table class="t"><tr><th>Time</th><th>Track</th><th>Task</th><th>What to do</th></tr>';
-    rows.forEach(function(r){
-      var t = r.t, a = t.act || {}, btn = [];
-      if(a.roster) btn.push('<span class="act ros">＋ Fill roster</span>');
-      if(a.send)   btn.push('<span class="act send">▶ Start sending</span>');
-      if(a.report) btn.push('<span class="act rep">📊 Open report</span>');
-      html += '<tr class="' + (t.cls === 'checkpoint' ? 'cp' : t.cls === 'danger' ? 'dg' : '') + '"><td class="tm">' + esc(t.t) + '</td>'
-        + '<td><span class="trk ' + r.tr + '">' + (r.tr === 'same' ? '☀ Same' : '🌙 Next') + '</span></td>'
-        + '<td><b>' + esc(t.title) + '</b></td><td>' + (t.desc || '') + (btn.length ? '<div>' + btn.join('') + '</div>' : '') + '</td></tr>';
-    });
-    el.innerHTML = html + '</table></div><p class="muted">Green rows = checkpoints (compare the roster with both Vagaro calendars). Red = actions that cancel or close the day.</p>';
-  }
-
-  function onoff(v){ return v == null ? '<span class="pill">?</span>' : '<span class="pill ' + (v ? 'on' : 'off') + '">' + (v ? 'ON' : 'OFF') + '</span>'; }
-  function renderAuto(){
-    var c = H.cfg, el = $('live-auto');
-    var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    var acd = c && c.autoConfirmDays ? c.autoConfirmDays.map(function(d){ return days[(+d)-1]; }).join(', ') : '';
-    var items = [
-      [c && c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)',
-        '<b>Same-day</b> at ' + fmtTime(sendTime('sameday_blast')) + ': Confirmed → "Good Morning — double confirmation" (with deposit → "Thank you for confirming") · pending / Left VM → "Didn\'t double-confirm yet". <b>Next-day</b> at ' + fmtTime(sendTime('nextday')) + ': tomorrow\'s unconfirmed → "Next-day confirmation request". Only if a <b>Brickell appointments file was imported that day</b> (if it comes later: same-day until 12 PM, next-day until the Leaving time, ' + fmtTime(sendTime('leaving')) + '). Clients with an unreviewed import warning are skipped. 10 minutes before, the owner gets the list in Telegram with a ⛔ Cancel button.' + (acd ? ' <b>Days:</b> ' + acd + '.' : '')],
-      [c && c.autoThanks !== false, 'Thank you for confirming (double confirmation)',
-        'A client of <b>today</b> answers a clear YES to the Good Morning / Didn\'t double-confirm text → set <b>Confirmed</b> + "Thank you for confirming". Once per client, 7 AM–8 PM, only before their appointment.'],
-      [c && c.autoNextDay !== false, 'Confirmed — full details (next day)',
-        'A client of <b>tomorrow</b> answers a clear YES to the Next-day request or Leaving text → set <b>Confirmed</b> + "Confirmed — full details". Once per client, 7 AM–8 PM. A YES that comes too late is only marked Confirmed. Canceled clients are never reactivated.'],
-      [c && c.autoNoshow, 'No-show follow-up',
-        'Every hour on the hour, 9 AM–8 PM, every client of <b>today</b> marked <b>No-show</b> gets the follow-up. Set No-show as soon as you know.'],
-      [c && c.autoEod, 'EOD Reminder',
-        'At ' + fmtTime(sendTime('eod_reminder')) + ', clients <b>added to the roster today</b> for <b>tomorrow</b> get the reminder.']
-    ];
-    var html = '';
-    if(c){
-      html += '<p><b>Right now:</b> Sending is ' + onoff(c.sendEnabled) + (c.sendLocs ? ' · spas allowed: <b>' + c.sendLocs.map(function(l){ return l === 'sunny' ? 'Sunny Isles' : 'Brickell'; }).join(', ') + '</b>' : '') + '</p>';
-    } else {
-      html += '<p class="muted">ON/OFF is shown when this page is opened on a computer where the hub is unlocked. Below: what each one does.</p>';
-    }
-    html += '<div class="tscroll"><table class="t"><tr><th>Now</th><th>Automatic message</th><th>What it does</th></tr>';
-    items.forEach(function(i){ html += '<tr><td>' + (c ? onoff(!!i[0]) : '<span class="pill">—</span>') + '</td><td><b>' + i[1] + '</b></td><td>' + i[2] + '</td></tr>'; });
-    html += '</table></div><p class="muted">The confirmation automations work for <b>Brickell only</b> for now. Sunny Isles is sent by hand.</p>';
-    el.innerHTML = html;
-  }
-
-  var ST_INFO = {
-    '':                        ['pending', 'Nothing has happened yet. The default.', 'Yes', 'Booked · Pending', ''],
-    'Confirmed':               ['Confirmed', 'Client replied YES (text or call).', 'Only the same-day double confirmation / thank-you', 'Booked · Confirmed', 'on'],
-    'No confirmation required':['No confirmation required', 'Front desk / manager says this one doesn\'t need confirming.', 'No', 'Booked · Confirmed', 'none'],
-    'Left VM':                 ['Left VM', 'You called, no answer, left the one voicemail.', 'Yes (follow-up texts)', 'Booked · Pending', 'vm'],
-    'Showed':                  ['Showed', 'Client arrived at the spa.', 'No', 'Booked · Confirmed · Showed', 'show'],
-    'Canceled':                ['Canceled', 'Client cancelled, or you cancelled at the cutoff.', 'No', 'Canceled (not booked)', 'off'],
-    'No-show':                 ['No-show', 'Confirmed but never arrived.', 'No-show follow-up only', 'Booked · No-show', 'off'],
-    'Rescheduled':             ['Rescheduled', 'Moved to another date. Add them to the new day too.', 'No', 'Rescheduled (not booked, not canceled)', 'none'],
-    'Moved':                   ['Moved', 'Extra booking over the rooms of that slot, moved to another day with the add-on offer.', 'No', 'Off this day\'s calendar', 'none']
-  };
-  function renderStatus(){
-    var el = $('live-status');
-    ST_INFO[H.csr] = [H.csr, 'Cancelled the same day AND rebooked on another day.', 'No', 'Own counter — off the live calendar, never a no-show', 'off'];
-    var list = (H.statuses && H.statuses.length) ? H.statuses : Object.keys(ST_INFO);
-    var html = '<div class="tscroll"><table class="t"><tr><th>Status</th><th>Set it when…</th><th>Still gets texts?</th><th>Counts as…</th></tr>';
-    list.forEach(function(s){
-      var i = ST_INFO[s] || [s, '', '', '', ''];
-      html += '<tr><td><span class="pill ' + i[4] + '">' + esc(i[0]) + '</span></td><td>' + esc(i[1]) + '</td><td>' + esc(i[2]) + '</td><td>' + esc(i[3]) + '</td></tr>';
-    });
-    var cust = H.app && H.app.statusList && H.app.statusList.custom || [];
-    var GRP = {pending:['Still active (like pending)', 'Yes', 'Booked · Pending'], confirmed:['Confirmed / secured', 'No', 'Booked · Confirmed'], off:['Off the calendar (like Canceled)', 'No', 'Not booked']};
-    cust.forEach(function(x){
-      var g = GRP[x.group] || ['', '', ''];
-      html += '<tr><td><span class="pill">' + esc(x.name) + '</span></td><td>Team status · ' + esc(g[0]) + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>';
-    });
-    el.innerHTML = html + '</table></div>';
-  }
-
-  function renderReports(){
-    var el = $('live-reports'), c = H.cfg;
-    var s = (c && c.reportSchedule) || H.repStr || '';
-    var rows = String(s).split(',').map(function(x){ return x.trim(); }).filter(Boolean).map(function(x){
-      var m = x.match(/^(\d{1,2}):(\d{2})\s*(same|next)?$/i);
-      return m ? '<span class="pill" style="margin:2px">' + fmtTime(('0'+m[1]).slice(-2)+':'+m[2]) + ' · ' + ((m[3]||'same').toLowerCase() === 'next' ? '🌙 tomorrow\'s book' : '☀ today\'s book') + '</span>' : '';
-    }).join(' ');
-    el.innerHTML = (c ? '<p>Telegram reports are ' + onoff(c.reportEnabled) + '</p>' : '')
-      + '<p>' + (c ? 'Times now:' : 'Default times:') + ' ' + (rows || '—') + '</p>'
-      + '<p class="muted">The reports go to the managers\' Telegram by themselves. You still send the report cards at the Timeline checkpoints.</p>';
-  }
-
-  function fillTokens(t){
-    return esc(t).replace(/\[(NewDate|NewTime)\]/g, '<span class="tok y">[$1]</span>')
-                 .replace(/\[(Name|Time|Date)\]|\{(ADDRESS|PHONE|LANDMARK)\}/g, function(m){ return '<span class="tok">' + m + '</span>'; });
-  }
-  function renderMsgs(){
-    var el = $('live-msgs');
-    if(!H.msg || !H.msg.SECTIONS){ el.innerHTML = '<p class="muted">Could not read the texts. Open the Messages tab in the hub.</p>'; return; }
-    var over = (H.app && H.app.msgTexts) || {}, n = 0, html = '';
-    H.msg.SECTIONS.forEach(function(sec){
-      html += '<h3>' + esc(sec.title) + '</h3>';
-      sec.items.forEach(function(m){
-        n++;
-        var o = over[m.id] || {};
-        var en = (typeof o.en === 'string' && o.en.trim()) ? o.en : m.en, es = (typeof o.es === 'string' && o.es.trim()) ? o.es : m.es;
-        html += '<details class="m"><summary>' + esc(m.title) + '<small>' + esc(m.when || '') + '</small></summary>'
-          + '<div class="mb"><div><h4>English</h4><div class="msg">' + fillTokens(en) + '</div></div><div><h4>Spanish</h4><div class="msg">' + fillTokens(es) + '</div></div></div></details>';
-      });
-    });
-    var li = H.msg.LOCINFO || {}, lo = (H.app && H.app.locInfo) || {};
-    function f(loc, k){ var v = lo[loc] && typeof lo[loc][k] === 'string' ? lo[loc][k] : (li[loc] || {})[k]; return esc(v || '—'); }
-    html += '<h3>Spa info used in the texts</h3><div class="tscroll"><table class="t"><tr><th></th><th>{ADDRESS}</th><th>{PHONE}</th><th>{LANDMARK}</th></tr>'
-      + ['brickell','sunny'].map(function(l){ return '<tr><td><b>' + (l === 'sunny' ? 'Sunny Isles' : 'Brickell') + '</b></td><td>' + f(l,'address') + '</td><td>' + f(l,'phone') + '</td><td>' + f(l,'landmark_en') + '</td></tr>'; }).join('')
-      + '</table></div>';
-    el.innerHTML = '<p class="muted">' + n + ' approved messages. <span class="tok">[Name]</span> = first name, <span class="tok">[Time]</span> / <span class="tok">[Date]</span> = the appointment, <span class="tok">{ADDRESS}</span> etc. = the client\'s spa. Click a message to see both languages.</p>' + html;
-  }
-
-  function renderCheat(){
-    ['same','next'].forEach(function(tr){
-      var el = $('cheat-' + tr);
-      if(!H.tl){ el.textContent = '—'; return; }
-      el.className = '';
-      el.innerHTML = tasks(tr).map(function(t){ return '<b class="t">' + esc(t.t) + '</b> ' + esc(t.title); }).join('<br>');
-    });
-  }
-})();
-</script>
-</body>
-</html>
+</body></html>
