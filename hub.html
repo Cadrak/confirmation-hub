@@ -978,7 +978,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.16">Confirmation Hub <span class="hver">2.3.16</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.17">Confirmation Hub <span class="hver">2.3.17</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -3152,7 +3152,11 @@ function importCommit(){
   });
   closeImport();
   if(online() && gsKey()){
-    fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'importlog', loc:loc, file:IMP.fileName||'', added:added, agent:AGENT}))}).catch(function(){});
+    var impDates = {}; IMP.rows.forEach(function(r){ impDates[r.date] = 1; });
+    var impMoved = IMP.rows.filter(function(r){ return r.state === 'moved'; }).map(function(r){ return {date:r.date, slot:r.slot, name:r.name, note:r.note}; });
+    var impMissing = (IMP.missing||[]).map(function(x){ return {date:x.date, slot:x.slot, name:x.client, status:x.status||''}; });
+    fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'importlog', loc:loc, file:IMP.fileName||'', added:added, agent:AGENT,
+      dates:Object.keys(impDates).sort(), moved:impMoved, missing:impMissing}))}).catch(function(){});
   }
   toast([added ? added + ' client' + (added===1?'':'s') + ' added' : '', renamed ? renamed + ' name' + (renamed===1?'':'s') + ' fixed' : '', confirmed ? confirmed + ' Confirmed' : ''].filter(Boolean).join(' · ')
         + ' — ' + LOC_NAME[loc] + ' · ' + Object.keys(byDate).length + ' day' + (Object.keys(byDate).length===1?'':'s'));
@@ -3167,7 +3171,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.27';
+var HUB_EXPECTED_SERVER = '2.1.28';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3400,7 +3404,7 @@ function renderSending(){
     + '<div class="set-sub" style="margin-top:14px">Automatic messages <span class="set-note">(sent by the system, no approval needed)</span></div>'
     + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Every day at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client.')
     + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client. (It does not use the No-show time of Default send times.)')
-    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Brickell only</b> for now.')
+    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Safeguards:</b> the file must include the day being texted; clients with an import warning not marked ✓ Reviewed (time changed / not in the file) are skipped; and 10 minutes before, Telegram shows the list with a ⛔ Cancel button (owner only). <b>Brickell only</b> for now.')
     + '<div class="set-row" style="margin:-2px 0 12px 74px;flex-wrap:wrap"><b>Days:</b> '
       + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-acday="'+(i+1)+'" '+((c.autoConfirmDays||['1','2','3','4','5','6']).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveAutoConfirmDays()"> '+d+'</label>'; }).join('') + '</div>'
     + autoRow('AUTO_CONFLONG', c.autoNextDay !== false, 'Confirmed — full details (next day)', 'When a client with an appointment <b>tomorrow</b> answers a clear <b>YES</b> to “Next-day confirmation request” or “Leaving for the day”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Confirmed — full details”. Once per client, only the day before (7 AM–8 PM). A YES that arrives too late is only marked Confirmed, with no text. Canceled clients are never reactivated. <b>Brickell only</b> for now.')
