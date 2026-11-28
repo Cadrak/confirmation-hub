@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirmation Hub SOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Solea Confirmation Hub — SOP
+     Creado, diseñado y desarrollado por Andres F — propietario y autor de la herramienta.
+     © 2026 Andres F. Todos los derechos reservados.
+     Las secciones marcadas "LIVE" se construyen al abrir la página leyendo hub.html (GitHub Pages)
+     y, si este navegador ya tiene la clave del hub, la configuración actual del servidor. -->
+<style>
+.sop{
+  --primary:#1fc8c4; --primary-dark:#12a8a5; --primary-soft:#e6f9f8;
+  --dark:#1c2b33; --gray:#5f7077; --light:#f7fcfc;
+  --green:#e7f6e7; --green-b:#4caf7d; --orange:#fff3e0; --orange-b:#e8a33d;
+  --red:#fdecea; --red-b:#e57373; --blue:#e3f0fd; --blue-b:#4a90d9; --gold:#c9a227;
+  font-family:'Roboto',Arial,sans-serif;background:#fff;color:var(--dark);line-height:1.6;font-size:15px;text-align:left
+}
+.sop *{margin:0;padding:0;box-sizing:border-box}
+.sop h1,.sop h2,.sop h3,.sop h4{font-family:'Montserrat',sans-serif;color:inherit}
+.sop a{color:var(--primary-dark)}
+.sop .top{background:var(--dark);color:#fff;padding:26px 0}
+.sop .top .in{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sop .top img{height:38px}
+.sop .top h1{font-size:22px;font-weight:800;color:#fff}
+.sop .top small{display:block;font-size:12.5px;color:#9fb6bd;font-weight:400}
+.sop .top .ver{margin-left:auto;font-size:11.5px;color:#9fb6bd;text-align:right}
+.sop .top .ver b{color:#fff}
+.sop .wrap{max-width:1180px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:34px}
+.sop nav.toc{position:sticky;top:0;align-self:start;padding:22px 0;max-height:100vh;overflow-y:auto}
+@media(max-width:900px){.sop .wrap{grid-template-columns:1fr;padding:0 16px}.sop nav.toc{position:static;max-height:none;border-bottom:1px solid #e3f0f0}}
+.sop nav.toc h4{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray);margin-bottom:8px}
+.sop nav.toc a{display:block;padding:5px 10px;border-radius:8px;font-size:13px;color:var(--dark);text-decoration:none;margin-bottom:1px}
+.sop nav.toc a:hover{background:var(--primary-soft);color:var(--primary-dark)}
+.sop main{padding:22px 0 80px;min-width:0}
+.sop section{margin-bottom:54px;scroll-margin-top:16px}
+.sop h2{font-size:24px;font-weight:800;margin-bottom:6px;padding-top:8px}
+.sop h2 .n{display:inline-block;background:var(--primary);color:#fff;border-radius:10px;padding:0 11px;font-size:15px;margin-right:10px;vertical-align:3px}
+.sop h3{font-size:16.5px;font-weight:800;margin:26px 0 8px;color:var(--primary-dark)}
+.sop p{margin-bottom:11px}
+.sop .lead{font-size:16.5px;color:var(--gray);margin-bottom:16px}
+.sop ul.steps{list-style:none;counter-reset:s;margin:10px 0 14px}
+.sop ul.steps li{position:relative;padding:8px 0 8px 44px;counter-increment:s;border-bottom:1px dashed #e3f0f0}
+.sop ul.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sop ul.bul{margin:6px 0 12px 20px}
+.sop ul.bul li{margin-bottom:5px}
+.sop .callout{border-radius:14px;padding:13px 18px;margin:14px 0;border:2px solid;font-size:14px}
+.sop .callout > b:first-child{font-family:'Montserrat',sans-serif;display:block;margin-bottom:3px;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.sop .callout.tip{background:var(--primary-soft);border-color:var(--primary);color:#0d5f5d}
+.sop .callout.warn{background:var(--orange);border-color:var(--orange-b);color:#7a5310}
+.sop .callout.stop{background:var(--red);border-color:var(--red-b);color:#8f2f2f}
+.sop .callout.ok{background:var(--green);border-color:var(--green-b);color:#2e7d4f}
+.sop .tscroll{overflow-x:auto;margin:10px 0 16px}
+.sop table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.sop table.t th{text-align:left;font-family:'Montserrat',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--gray);padding:8px 10px;border-bottom:2px solid var(--primary-soft)}
+.sop table.t td{padding:8px 10px;border-bottom:1px solid #eef5f5;vertical-align:top}
+.sop table.t td.tm{font-family:'Montserrat',sans-serif;font-weight:800;color:var(--primary-dark);white-space:nowrap}
+.sop kbd{background:#eef2f2;border:1px solid #cfd8d8;border-radius:6px;padding:1px 7px;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;white-space:nowrap}
+.sop .live{display:inline-block;background:var(--primary);color:#fff;font-family:'Montserrat',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:1px;border-radius:8px;padding:1px 7px;vertical-align:3px;margin-left:6px}
+.sop .livebox{border:1px dashed var(--primary);border-radius:12px;padding:10px 12px;margin:10px 0;background:#fbfefe}
+.sop .muted{color:var(--gray);font-size:13px}
+.sop .pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:11.5px;font-weight:700;font-family:'Montserrat',sans-serif;border:1px solid #dfeaea;background:#fff;white-space:nowrap}
+.sop .pill.on{background:var(--green);border-color:var(--green-b);color:#2e7d4f}
+.sop .pill.off{background:var(--red);border-color:var(--red-b);color:#a03636}
+.sop .pill.vm{background:var(--orange);border-color:var(--orange-b);color:#9a6410}
+.sop .pill.none{background:var(--blue);border-color:var(--blue-b);color:#245a92}
+.sop .pill.show{background:#d7f0e3;border-color:#2e9e6b;color:#1c6b46}
+.sop .pill.gold{background:#fff8dc;border-color:var(--gold);color:#8a6d0f}
+.sop .trk{font-size:11px;font-weight:800;font-family:'Montserrat',sans-serif;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.sop .trk.same{background:#fff6d6;color:#8a6d0f}.sop .trk.next{background:#e8ecfb;color:#3a4a9a}
+.sop .cp{background:var(--green)}
+.sop .dg{background:var(--red)}
+.sop .act{display:inline-block;border-radius:11px;padding:1px 9px;font-size:10.5px;font-weight:700;font-family:'Montserrat',sans-serif;margin:2px 4px 2px 0;white-space:nowrap}
+.sop .act.send{background:var(--primary);color:#fff}.sop .act.rep{background:var(--gold);color:#fff}.sop .act.ros{background:#fff;color:var(--primary-dark);border:1px solid var(--primary)}
+/* mock screens */
+.sop .shot{position:relative;background:var(--light);border:1px solid #dfeaea;border-radius:16px;padding:16px;margin:16px 0 8px;overflow:hidden;box-shadow:0 8px 28px rgba(28,43,51,.08)}
+.sop .shot .lbl{position:absolute;top:0;right:0;background:var(--dark);color:#fff;font-family:'Montserrat',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:0 14px 0 12px}
+.sop .mh{background:var(--dark);color:#fff;border-radius:12px;overflow:hidden}
+.sop .mh .r1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.sop .mh .br{display:flex;align-items:center;gap:10px;font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px}
+.sop .mh .br img{height:24px}
+.sop .mh .br i{font-style:normal;background:rgba(255,255,255,.14);border-radius:8px;padding:0 7px;font-size:10.5px}
+.sop .mh .br small{font-size:10px;color:#9fb6bd;font-weight:600}
+.sop .mh .ctl{display:flex;gap:8px;align-items:center}
+.sop .hb{border:1px solid #3d4f58;border-radius:16px;padding:5px 11px;font-size:11px;font-weight:700;color:#cfe3e2;font-family:'Montserrat',sans-serif}
+.sop .clk{text-align:right;font-family:'Montserrat',sans-serif;color:var(--primary);font-weight:800;font-size:17px;line-height:1}.sop .clk small{display:block;font-size:9.5px;color:#9fb6bd;font-weight:600}
+.sop .mh .tabs{display:flex;border-top:1px solid #2b3d47;overflow-x:auto}
+.sop .mh .tabs span{flex:1;text-align:center;padding:9px 6px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:700;color:#9fb6bd;border-bottom:3px solid transparent;white-space:nowrap}
+.sop .mh .tabs span.on{color:#fff;border-bottom-color:var(--primary);background:rgba(31,200,196,.09)}
+.sop .bn{background:var(--primary);color:#fff;border-radius:9px;padding:0 6px;font-size:10px;margin-left:3px}
+.sop .bn.r{background:#c0392b}
+.sop .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.sop .b{border-radius:16px;padding:6px 13px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:800;color:#fff;background:var(--primary);white-space:nowrap}
+.sop .b.gold{background:var(--gold)}.sop .b.dark{background:var(--dark)}.sop .b.ghost{background:#eef4f4;color:var(--gray)}.sop .b.green{background:var(--green-b)}
+.sop .slot{background:#fff;border:1px solid #e3f0f0;border-radius:12px;margin:10px 0;overflow:hidden}
+.sop .slot .h{display:flex;align-items:center;gap:10px;padding:7px 13px;background:var(--primary-soft);flex-wrap:wrap}
+.sop .slot .h b{font-family:'Montserrat',sans-serif;font-size:14px;color:var(--primary-dark)}
+.sop .slot .h small{font-size:11px;color:var(--gray)}
+.sop .row{display:flex;gap:8px;padding:8px 12px;border-top:1px solid #eef5f5;align-items:center;font-size:12.5px;flex-wrap:wrap}
+.sop .row .nm{font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;min-width:120px}
+.sop .tag{font-size:10.5px;color:var(--gray);background:#f2f7f7;border-radius:9px;padding:2px 8px;white-space:nowrap}
+.sop .msg{background:var(--light);border:1px solid #e3f0f0;border-left:4px solid var(--primary);border-radius:9px;padding:11px 13px;font-size:13px;white-space:pre-wrap;word-wrap:break-word}
+.sop .msg em,.sop .tok{background:var(--primary-soft);border:1px solid var(--primary);color:var(--primary-dark);border-radius:5px;padding:0 4px;font-style:normal;font-weight:700}
+.sop .tok.y{background:#fff6c7;border-color:#e0c24a;color:#7a6300}
+.sop details.m{border:1px solid #e3f0f0;border-radius:12px;margin:8px 0;background:#fff}
+.sop details.m summary{cursor:pointer;padding:10px 14px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:13.5px;list-style:none}
+.sop details.m summary::-webkit-details-marker{display:none}
+.sop details.m summary::before{content:'▸ ';color:var(--primary-dark)}
+.sop details.m[open] summary::before{content:'▾ '}
+.sop details.m summary small{display:block;font-family:'Roboto',sans-serif;font-weight:400;color:var(--gray);font-size:12px;margin-left:14px}
+.sop details.m .mb{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.sop details.m .mb{grid-template-columns:1fr}}
+.sop .mb h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-bottom:4px}
+.sop .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sop .chip{border:2px solid #e3f0f0;border-radius:10px;padding:5px 11px;text-align:center;min-width:64px;background:#fff}
+.sop .chip b{display:block;font-family:'Montserrat',sans-serif;font-size:16px}.sop .chip span{font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray);font-weight:700}
+.sop .chip.g{background:var(--green);border-color:var(--green-b)}.sop .chip.o{background:var(--orange);border-color:var(--orange-b)}.sop .chip.r{background:var(--red);border-color:var(--red-b)}
+.sop .cheat{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.sop .cheat{grid-template-columns:1fr}}
+.sop .cheat > div{border:1.5px solid #e3f0f0;border-radius:12px;padding:12px 14px;font-size:13px}
+.sop .cheat h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--primary-dark);margin-bottom:6px}
+.sop .cheat b.t{font-family:'Montserrat',sans-serif;color:var(--dark);display:inline-block;min-width:48px}
+.sop .banner{max-width:1180px;margin:14px auto 0;padding:0 24px}
+.sop .banner > div{border-radius:12px;padding:10px 14px;font-size:13px;background:var(--orange);border:2px solid var(--orange-b);color:#7a5310}
+.sop footer{border-top:1px solid #e3f0f0;padding:18px 24px;text-align:center;font-size:12px;color:var(--gray)}
+@media print{
+  .sop nav.toc,.sop .top .ver{display:none}
+  .sop .wrap{display:block;padding:0}
+  .sop h2{page-break-before:always}
+  .sop section:first-of-type h2{page-break-before:auto}
+  .sop .shot{box-shadow:none}
+  .sop details.m .mb{display:grid}
+  .sop{font-size:12.5px}
+}
+</style>
+</head>
+<body>
+<div class="sop" id="sop-root">
+
+<div class="top">
+  <div class="in">
+    <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
+    <div>
+      <h1>Confirmation Hub — SOP</h1>
+      <small>Standard Operating Procedure · FTV Confirmation Team · Brickell + Sunny Isles</small>
+    </div>
+    <div class="ver">
+      SOP version <b id="sop-ver">2.3.17</b> · Hub now <b id="hub-ver">…</b><br>
+      <span id="sop-upd">Checking for updates…</span><br>
+      Print: Ctrl+P → Save as PDF
+    </div>
+  </div>
+</div>
+<div class="banner" id="sop-banner" style="display:none"><div></div></div>
+
+<div class="wrap">
+<nav class="toc">
+  <h4>Contents</h4>
+  <a href="#s1">1. What this system is</a>
+  <a href="#s2">2. Starting your shift</a>
+  <a href="#s3">3. The screen, piece by piece</a>
+  <a href="#s4">4. Day Board</a>
+  <a href="#s5">5. Building the roster</a>
+  <a href="#s6">6. Timeline</a>
+  <a href="#s7">7. Sending messages</a>
+  <a href="#s8">8. Automatic messages</a>
+  <a href="#s9">9. Replies</a>
+  <a href="#s10">10. Statuses &amp; deposit</a>
+  <a href="#s11">11. Reports</a>
+  <a href="#s12">12. Week view</a>
+  <a href="#s13">13. Messages library</a>
+  <a href="#s14">14. Settings</a>
+  <a href="#s15">15. Golden rules</a>
+  <a href="#s16">16. Troubleshooting</a>
+  <a href="#s17">17. One-page cheat sheet</a>
+</nav>
+<main>
+
+<!-- ============================================================ 1 -->
+<section id="s1">
+  <h2><span class="n">1</span>What this system is</h2>
+  <p class="lead">One screen that runs the whole confirmation day: who is booked, who confirmed, what to send and when, who replied, and a report that writes itself.</p>
+  <p>The Confirmation Hub replaces the daily spreadsheet, the message doc and the mental timeline. Everything you change is saved to a shared Google Sheet in the background, so every computer and phone sees the same picture. Texts go out through <b>GoHighLevel (GHL)</b> — from the hub, after you approve them — and some go out by themselves (Section 8).</p>
+  <h3>How the day is built</h3>
+  <p>One agent works <b>two tracks at the same time</b>:</p>
+  <ul class="bul">
+    <li><b>☀ Same-Day</b> — today's appointments: double confirmation in the morning, sweeps, cutoff cancellations, arrivals, no-shows, end-of-day report.</li>
+    <li><b>🌙 Next-Day</b> — tomorrow's appointments: the 24-hour confirmation, calls, H&amp;S, deposits, the "Leaving for the day" text, cancelling the unconfirmed and aligning tomorrow to the live calendar.</li>
+  </ul>
+  <div class="callout tip"><b>The one idea to remember</b>You SEE the day on the Day Board. You ENTER clients in the roster (or import the Vagaro file). You SEND from the queue. You READ answers in Replies. Statuses change anywhere with one click.</div>
+  <div class="callout ok"><b>This SOP keeps itself up to date</b>Sections marked <span class="live">LIVE</span> are read from the hub every time this page opens: the Timeline, send times, statuses, automatic messages and every message text. If something there looks different from what you remember, the hub changed — this page already shows the new version.</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="s2">
+  <h2><span class="n">2</span>Starting your shift</h2>
+  <ul class="steps">
+    <li>Open the Hub page in Chrome. The first time on a computer it asks for the <b>hub key</b> (your manager gives it to you). Type it and click <kbd>Unlock</kbd> — the computer remembers it.</li>
+    <li>Open <kbd>⚙️ Settings</kbd> → <b>General</b>: click <kbd>👤 set name</kbd> and type your first name (once per computer). Every change you make is saved with your name.</li>
+    <li>In the same tab choose your <b>Location</b> (Brickell / Sunny Isles) and click <kbd>🔔 Start notifications</kbd> so you hear a sound when a roster client replies. Click <b>Allow</b> if Chrome asks.</li>
+    <li>Build today's roster (Section 5) — import the Vagaro file or check that the automatic import already did it.</li>
+    <li>Go to the <b>Timeline</b> tab. The task marked <span class="pill">⏰ Now</span> is what you should be doing. Keep the hub tab open all shift.</li>
+  </ul>
+  <div class="callout warn"><b>Keep the tab open</b>Reply sounds, the No reply list and the sync only work while the hub is open in a tab (it can be in the background).</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="s3">
+  <h2><span class="n">3</span>The screen, piece by piece</h2>
+  <div class="shot"><span class="lbl">Header</span>
+    <div class="mh">
+      <div class="r1">
+        <div class="br"><img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="">Confirmation Hub <i class="hv">2.3.17</i> <small>● synced 09:12</small></div>
+        <div class="ctl"><span class="hb">🔄 Refresh</span><div class="clk">09:12<small>Wed, Sep 2 · Miami</small></div><span class="hb">⚙️ Settings</span></div>
+      </div>
+      <div class="tabs"><span class="on">📋 Day Board <i class="bn r">2</i></span><span>⏱️ Timeline <i class="bn">3</i></span><span>📅 Week</span><span>✉️ Messages</span><span>💬 Replies <i class="bn">1</i></span></div>
+    </div>
+  </div>
+  <div class="tscroll"><table class="t">
+    <tr><th>Piece</th><th>What it does</th></tr>
+    <tr><td><b>Version + sync dot</b></td><td>The hub version and whether the sheet has everything: green "synced", orange "syncing…", red "offline".</td></tr>
+    <tr><td><kbd>🔄 Refresh</kbd></td><td>Reloads the roster, replies and scheduled messages from the server now.</td></tr>
+    <tr><td><b>Miami clock</b></td><td>All times in the system are Miami time, whatever your computer says.</td></tr>
+    <tr><td><kbd>⚙️ Settings</kbd></td><td>Your name, location, notifications and the team settings (Section 14).</td></tr>
+    <tr><td><b>Red badge on Day Board</b></td><td>Today's clients with <b>no reply</b> to their confirmation text (the 📵 No reply list).</td></tr>
+    <tr><td><b>Badge on Timeline</b></td><td>Tasks already due and not ticked. Above 0 = you're behind.</td></tr>
+    <tr><td><b>Badge on Replies</b></td><td>New messages from roster clients you haven't marked as seen.</td></tr>
+  </table></div>
+  <div class="callout tip"><b>On a phone</b>The hub works on a phone too: the tabs move to a bar at the bottom (with Refresh and Settings), you can swipe left/right between tabs, the roster shows as cards and the ⓘ buttons show the help text.</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="s4">
+  <h2><span class="n">4</span>Day Board</h2>
+  <p>One day, one location: every time slot, who is in it and their status. It is mainly a <b>view</b> — you change status and deposit here; names and details are edited in the roster (Section 5).</p>
+  <div class="shot"><span class="lbl">Day Board</span>
+    <div class="bar"><span class="b ghost">☀️ Same-Day</span><span class="b ghost">🌙 Next-Day</span><span class="b ghost">📅 09/02/2026</span><span class="b">✏️ Edit roster</span><span class="b gold">📊 Report</span><span class="muted">● synced 09:12</span></div>
+    <div class="slot"><div class="h"><b>10:30</b><small>2 booked · 1 confirmed</small></div>
+      <div class="row"><span class="nm">Tehila Cohen</span><span class="tag">Solea</span><span class="tag">Face · EN</span><span class="pill gold">$</span><span class="pill on">★ 3</span><span class="tag">📞 open chat</span><span class="pill on">Confirmed ▾</span></div>
+      <div class="row"><span class="nm">Ana Pérez</span><span class="tag">Media</span><span class="tag">Body · ES</span><span class="pill off">⚠ 1 NS</span><span class="pill">— status — ▾</span></div>
+    </div>
+  </div>
+  <div class="tscroll"><table class="t">
+    <tr><th>Piece</th><th>What it means</th></tr>
+    <tr><td><b>Same-Day / Next-Day + date</b></td><td>Jumps to today or tomorrow. Any other day: use the date box.</td></tr>
+    <tr><td><kbd>✏️ Edit roster</kbd></td><td>Opens the roster for the date shown (Section 5).</td></tr>
+    <tr><td><kbd>📊 Report</kbd></td><td>The snapshot for managers (Section 11).</td></tr>
+    <tr><td><b>Day capacity / slot chips</b></td><td>Booked vs rooms per slot. Orange = almost full, red = full, <b>⚠ over</b> = more bookings than rooms (handled by the Next-Day triage tasks).</td></tr>
+    <tr><td><b>Client row</b></td><td>Name · source · Face/Body · language · <span class="pill gold">$</span> deposit · notes · status.</td></tr>
+    <tr><td><b>Phone</b></td><td>Opens that client's conversation in GHL in a new tab.</td></tr>
+    <tr><td><b>History badges</b></td><td>From the last 12 months: <span class="pill off">⚠ NS / CX</span> = has no-shows or 2+ cancellations (handle with care) · <span class="pill vm">1 CX</span> = one cancellation · <span class="pill on">★ 3</span> = 3+ visits. Hover to see the detail.</td></tr>
+    <tr><td><b>Green reply badge</b></td><td>The client answered YES and the system confirmed them by itself (Section 8). Hover to see when the thank-you / full details went out.</td></tr>
+    <tr><td><b>Status dropdown</b></td><td>The one thing you change right here. A client texts "YES" → Confirmed. Instant, saved.</td></tr>
+    <tr><td><b>$ deposit</b></td><td>Click to toggle when a deposit is paid. It changes which text they get.</td></tr>
+  </table></div>
+  <h3>The two panels at the top of the board</h3>
+  <ul class="bul">
+    <li><b>📥 Auto-import</b> — appears when a Vagaro file was imported and something needs a person: a time changed, a client is on the roster but not in the file (canceled or moved in Vagaro?), a client is Confirmed in Vagaro but not in the hub, only part of a name matched, or clients without a phone. Fix it, then click <kbd>✓ Reviewed</kbd>. <b>Clients with a warning that is not reviewed are skipped by the automatic texts.</b></li>
+    <li><b>📵 No reply</b> — today's clients (both locations) who got a confirmation text, didn't answer, and it's been more than the hours you choose (default 2). Tags show <span class="pill vm">VM left</span> or <span class="pill off">final warning sent</span>. Call them (📞), set their status, or snooze one for 30 minutes.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="s5">
+  <h2><span class="n">5</span>Building the roster</h2>
+  <p>The roster is the list of clients for one day and one location. It is the source for every text and every report. There are three ways to fill it — use the first one that applies:</p>
+  <div class="tscroll"><table class="t">
+    <tr><th>Way</th><th>How</th></tr>
+    <tr><td><b>1 · Automatic (Drive)</b></td><td>Drop the Vagaro exports in the <b>Solea Imports</b> Drive folder (Brickell / Sunny Isles subfolders). They import by themselves; files that fail go to <b>Errors</b>. Check the 📥 Auto-import panel on the board.</td></tr>
+    <tr><td><b>2 · Import in the hub</b></td><td><kbd>✏️ Edit roster</kbd> → <kbd>📥 Import Vagaro file</kbd>: Vagaro → Reports → <b>Appointments Summary</b> (.xlsx). It imports into the location you are on. Review the preview, then confirm. <kbd>📞 Import phones</kbd>: Vagaro → Reports → <b>Customers</b> (First Name, Last Name, Mobile) — matched by full name.</td></tr>
+    <tr><td><b>3 · By hand</b></td><td>Type the clients in the blank rows. <kbd>＋ Add another</kbd> for more rows.</td></tr>
+  </table></div>
+  <div class="callout warn"><b>The automatic confirmation texts need the import</b>The same-day and next-day automatic texts only go out on a day when a <b>Brickell appointments file was imported that day</b>, and the file must include the day being texted. Typing clients by hand does not trigger them.</div>
+  <h3>Field by field</h3>
+  <div class="tscroll"><table class="t">
+    <tr><th>Field</th><th>What to enter</th><th>Why it matters</th></tr>
+    <tr><td><b>Name</b></td><td>Full name, as in Vagaro.</td><td>Texts use the <b>first name only</b> ("Good morning Tehila!"); reports show the full name.</td></tr>
+    <tr><td><b>Time</b></td><td>The slot from Vagaro. A time outside the list? choose "other" and type it (e.g. 1:15).</td><td>Goes into the texts and decides the cutoff.</td></tr>
+    <tr><td><b>Face / Body</b></td><td>Type of treatment booked.</td><td>Picks the right H&amp;S questionnaire.</td></tr>
+    <tr><td><b>Lang</b></td><td>EN or ES. Usually set by itself from the client's GHL messages.</td><td>ES clients get the Spanish text. A language you set by hand is never overwritten.</td></tr>
+    <tr><td><b>$ Dep.</b></td><td>Tick when a deposit is paid.</td><td>Deposit clients get "Thank you for confirming" instead of the reminder.</td></tr>
+    <tr><td><b>Source</b></td><td>Where the lead came from (list in Settings → Lead sources).</td><td>Managers see which channels show up.</td></tr>
+    <tr><td><b>Phone</b></td><td>Client's mobile (from the Customers import or typed).</td><td>Without a phone the hub cannot text the client or match their replies.</td></tr>
+    <tr><td><b>Notes</b></td><td>Anything useful: "asked about pricing", "call after 2pm".</td><td>Shows on the board and in the report.</td></tr>
+    <tr><td><b>Status</b></td><td>See Section 10.</td><td>Drives everything.</td></tr>
+  </table></div>
+  <h3>Filling several days</h3>
+  <ul class="steps">
+    <li>Open the roster on today. Check the location shown — switch it to fill the other spa.</li>
+    <li>Import or type the clients, then <kbd>✓ Save &amp; next day →</kbd>. Tomorrow opens with whatever is already on it.</li>
+    <li>Repeat for as many days as Vagaro shows. <kbd>✓ Save</kbd> saves and closes.</li>
+    <li>Check the <b>Week</b> tab — every day should show the right numbers.</li>
+  </ul>
+  <div class="callout stop"><b>× is for typos only</b>A client who cancelled gets status Canceled, never deleted. If you change the day or location with unsaved new rows, the hub warns you — answer Cancel, save first, then switch.</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="s6">
+  <h2><span class="n">6</span>Timeline <span class="live">LIVE</span></h2>
+  <p>Your schedule for the day, both tracks side by side. The task due now shows <span class="pill">⏰ Now</span> and opens by itself. Tick each task when it's done; the Timeline badge counts what is due and not ticked.</p>
+  <ul class="bul">
+    <li><span class="act ros">＋ Fill roster</span> opens the roster · <span class="act send">▶ Start sending</span> opens the send queue · <span class="act rep">📊 Open report</span> opens the report.</li>
+    <li><b>🙈 Hide</b> hides a task you never do on this computer; "Show hidden" brings it back.</li>
+    <li>The <b>Same / Next / 🔁 Auto / date</b> pills choose which day's clients the queues use. Leave it on <b>Auto</b>: each lane uses its own day.</li>
+    <li>The <b>🕒 Scheduled messages</b> panel lists every text waiting to go out, with the option to cancel it.</li>
+    <li>There are no pop-up alarms any more — the only sounds are for client replies.</li>
+  </ul>
+  <h3>The day at a glance</h3>
+  <div id="live-timeline" class="livebox"><p class="muted">Loading the current Timeline from the hub…</p></div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="s7">
+  <h2><span class="n">7</span>Sending messages</h2>
+  <p class="lead">You never write a confirmation text. The hub builds each one — right client, first name, time, language and location — and you send it through GHL.</p>
+  <div class="shot"><span class="lbl">Send queue</span>
+    <div style="font-family:Montserrat,sans-serif;font-weight:800;font-size:17px">Ana Pérez <span class="muted" style="font-weight:600">2 / 7</span></div>
+    <div class="bar"><span class="pill">10:30 AM</span><span class="pill">Brickell</span><span class="pill">Body</span><span class="pill">— status — ▾</span><span class="pill gold">💲 Deposit</span><span class="pill">📞 copy phone</span><span class="pill on">🇪🇸 ES</span></div>
+    <div class="msg">¡Hola, <em>Ana</em>! Solea MedSpa por aquí… tu cita de <em>10:30 AM</em>…</div>
+    <div class="bar" style="justify-content:flex-end"><span class="b ghost">← Back</span><span class="b dark">📋 Copy</span><span class="b gold">⚡ Send / schedule via GHL</span><span class="b">Next →</span></div>
+  </div>
+  <h3>Two ways to send</h3>
+  <div class="tscroll"><table class="t">
+    <tr><th>Way</th><th>When</th><th>How</th></tr>
+    <tr><td><kbd>⚡ Send / schedule via GHL</kbd></td><td><b>Normal way.</b> The whole list at once.</td><td>Opens the <b>approval list</b>: every client with their message, plus counters (Ready · Already done · Skipped). Read it. <b>Nothing goes out until you press the green ✓ Send button.</b> Or click <kbd>🕒 Schedule…</kbd>, pick date and time (Miami) and <kbd>✓ Schedule</kbd>.</td></tr>
+    <tr><td><kbd>📋 Copy</kbd> + <kbd>Next →</kbd></td><td>One client at a time, or a text with [brackets] to fill.</td><td>Copy, paste in the GHL conversation, send, Next.</td></tr>
+  </table></div>
+  <h3>What protects the client</h3>
+  <ul class="bul">
+    <li><b>Nobody gets the same kind of text twice</b> in a day — including texts sent by hand and automatic ones. Retrying after an error is safe.</li>
+    <li><b>Who is in the queue:</b> only clients who still need it. Confirmed, Showed, Canceled, No-show, Rescheduled, Moved… are skipped by design. "Nobody on this queue" is a good day.</li>
+    <li><b>Scheduled texts are checked again</b> at send time: anyone whose status, appointment time or language changed is skipped. The same-day blast switches between "Good Morning" and "not confirmed yet" according to the status at that moment. You can schedule up to 14 days ahead. The cancellation text can never be scheduled.</li>
+    <li><b>Opted out (DND)</b> clients are never texted — the hub tells you.</li>
+    <li><span class="tok y">[NewDate]</span> <span class="tok y">[NewTime]</span> — texts that move an appointment contain a time the system can't know. They show yellow placeholders: use <b>Copy</b> and type it yourself.</li>
+    <li>If <b>Sending is OFF</b> in Settings, nothing can be sent or scheduled and scheduled texts wait.</li>
+  </ul>
+  <div class="callout warn"><b>"No answer from the server"</b>The text may have been sent. Check the client's chat (or the SENT sheet) before retrying. Retrying never texts the same person twice.</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="s8">
+  <h2><span class="n">8</span>Automatic messages <span class="live">LIVE</span></h2>
+  <p>Some texts go out by themselves, with no approval. They only run while <b>Sending</b> is ON and only for the spas allowed. Everything they send appears in the SENT sheet as "auto". Your job: keep the roster and statuses right — the automation uses them.</p>
+  <div id="live-auto" class="livebox"><p class="muted">Loading…</p></div>
+  <div class="callout tip"><b>Clear YES only</b>The system only acts on a clear YES. Questions, "no", time changes or anything unclear stay in <b>Replies</b> for a person.</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="s9">
+  <h2><span class="n">9</span>Replies</h2>
+  <p>The chats with clients <b>on your roster</b> (yesterday · today · tomorrow): the last messages, from the client and from the team. Everything else in GHL is ignored.</p>
+  <div class="shot"><span class="lbl">Replies card</span>
+    <div style="background:#fff;border:1px solid #e3f0f0;border-radius:12px;padding:12px">
+      <div><b style="font-family:Montserrat,sans-serif">Ana Pérez</b> <span class="muted">· today 10:30 AM · Brickell · ES</span></div>
+      <div class="msg" style="margin:8px 0">Sí, ahí estaré 👍</div>
+      <div class="bar"><span class="b">✓ Confirm + send thank-you</span><span class="b ghost">Confirmed</span><span class="b ghost">Left VM</span><span class="b ghost">Canceled</span><span class="b ghost">Seen</span><span class="b ghost">Open chat</span></div>
+    </div>
+  </div>
+  <ul class="bul">
+    <li><kbd>✓ Confirm + send thank-you</kbd> shows the message first — nothing is sent until you approve it.</li>
+    <li>The plain status buttons only change the status — <b>no message is sent</b>.</li>
+    <li><kbd>Seen</kbd> clears the card from the badge. <kbd>✅ Mark all seen</kbd> clears them all. <kbd>🆕 New only</kbd> / all switches the view.</li>
+    <li><kbd>Open chat</kbd> opens the GHL conversation to answer anything that isn't a template.</li>
+    <li>A hint like "Looks like a cancel / time-change request" means: reply in GHL, then update the status on the Day Board.</li>
+    <li><kbd>📌 Track a number</kbd> follows the replies of a number that is <b>not</b> on the roster (for some days, set in Settings). Shared by every computer.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="s10">
+  <h2><span class="n">10</span>Statuses &amp; deposit — the rules <span class="live">LIVE</span></h2>
+  <p>The status is the most important field. It decides who gets texted and what every report says.</p>
+  <div id="live-status" class="livebox"><p class="muted">Loading…</p></div>
+  <div class="callout stop"><b>Rules that protect the numbers</b>
+    • <b>Never delete a real client.</b> Canceled / No-show / Rescheduled. × is for typos.<br>
+    • <b>No-show is not a cancellation.</b> Confirmed and didn't come = No-show. Told you they're not coming = Canceled.<br>
+    • <b>New date = Rescheduled</b>, and they go onto the new day's roster as pending.<br>
+    • <b>Canceled today but rebooked</b> = "Canceled same day - rescheduled" — never a no-show.
+  </div>
+  <h3>The $ deposit tick</h3>
+  <p>Deposit is <b>not</b> a status — a client can be Confirmed AND have paid. Tick $ when it's paid (board, roster or queue). The morning text becomes "Thank you for confirming", and managers use it to measure whether deposits reduce no-shows.</p>
+</section>
+
+<!-- ============================================================ 11 -->
+<section id="s11">
+  <h2><span class="n">11</span>Reports <span class="live">LIVE</span></h2>
+  <p>The report is the roster — you don't build anything, you just send it.</p>
+  <div class="shot"><span class="lbl">Report</span>
+    <div style="font-family:Montserrat,sans-serif;font-weight:800">☀ Same-Day Confirmation Report <span class="muted" style="font-weight:600">· ◀ date ▶</span></div>
+    <div class="chips"><div class="chip"><b>9</b><span>Booked</span></div><div class="chip g"><b>6</b><span>Confirmed</span></div><div class="chip o"><b>3</b><span>Pending</span></div><div class="chip"><b>2</b><span>Deposits</span></div><div class="chip r"><b>1</b><span>Canceled</span></div><div class="chip r"><b>0</b><span>No-show</span></div><div class="chip"><b>1</b><span>Resched.</span></div><div class="chip"><b>0</b><span>Canc. same-day</span></div></div>
+    <div class="muted">Confirmation rate … · table per location: time · client · type · lang · notes · dep. · status</div>
+  </div>
+  <ul class="steps">
+    <li>Click <span class="act rep">📊 Open report</span> on the task (or 📊 Report on the Day Board). Use ◀ ▶ or the date box for other days; past days show as <b>History</b>.</li>
+    <li>Check it reads right. Fix a wrong status on the board first — the report updates.</li>
+    <li>Screenshot each card (Windows <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> · Mac <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>4</kbd>) and send it to the managers' group. Then tick the task.</li>
+  </ul>
+  <h3>Telegram reports (automatic)</h3>
+  <div id="live-reports" class="livebox"><p class="muted">Loading…</p></div>
+  <p class="muted">Report pictures are sent by the one computer that has <b>📸 Report pictures: ON</b> (Settings → Reports) — that computer must keep the hub open.</p>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="s12">
+  <h2><span class="n">12</span>Week view</h2>
+  <p>The days ahead for the selected location: where the gaps are and which slots are full or closed. When a manager asks "how does next week look?" — this is the answer.</p>
+  <ul class="bul">
+    <li>🟩 open · 🟧 almost full · 🟥 full · ⬛ closed / blocked.</li>
+    <li>Click a day to open that day's roster and fill or fix it.</li>
+    <li>Switch location in ⚙️ Settings → General to see the other spa.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="s13">
+  <h2><span class="n">13</span>Messages library <span class="live">LIVE</span></h2>
+  <p>Every approved text, English and Spanish. In the hub: <b>Messages</b> tab → click a card → choose EN / ES → pick the client (name, time and location fill in) → <kbd>📋 Copy</kbd> or send it through GHL.</p>
+  <div class="callout warn"><b>Stick to the wording</b>These texts are approved. Don't improvise, don't shorten, don't add emojis. Only managers change them (Settings → Messages → Edit message texts) — and when they do, this page shows the new text.</div>
+  <div id="live-msgs"><p class="muted">Loading the current texts from the hub…</p></div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="s14">
+  <h2><span class="n">14</span>Settings</h2>
+  <p><kbd>⚙️ Settings</kbd> has five tabs. Agents use <b>General</b>; the rest are for managers — they change things for the whole team.</p>
+  <div class="tscroll"><table class="t">
+    <tr><th>Tab</th><th>What's there</th><th>Who</th></tr>
+    <tr><td><b>⚙️ General</b></td><td>Location · your name · notifications and sound · lead sources · client statuses.</td><td>Everyone (statuses: manager)</td></tr>
+    <tr><td><b>🚪 Rooms</b></td><td>Normal rooms per time slot · rooms for a specific day.</td><td>Manager</td></tr>
+    <tr><td><b>💬 Messages</b></td><td>Sending ON/OFF, automatic messages, spas allowed, sender number, language detection, tracked numbers, Telegram alerts · default send times · message texts &amp; spa info.</td><td>Manager</td></tr>
+    <tr><td><b>📊 Reports</b></td><td>Telegram report times, days, spas, names · report pictures computer.</td><td>Manager</td></tr>
+    <tr><td><b>🖥️ System</b></td><td>Connection and server status.</td><td>Manager</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="s15">
+  <h2><span class="n">15</span>Golden rules</h2>
+  <ul class="steps">
+    <li><b>The roster is the truth.</b> If it's not on the roster, it didn't happen. Every change in Vagaro goes on the roster the moment you see it.</li>
+    <li><b>Never delete a real client.</b> Use the status. × is for typos.</li>
+    <li><b>Review the 📥 Auto-import warnings</b> — unreviewed clients are skipped by the automatic texts.</li>
+    <li><b>One voicemail per client</b>, on the first missed call. After that, texts only.</li>
+    <li><b>Cancel at the cutoff</b> and only unresponsive clients: cancellation text, set Canceled, remove from Vagaro.</li>
+    <li><b>Read the approval list</b> before pressing ✓ Send.</li>
+    <li><b>Stick to the approved wording.</b></li>
+    <li><b>Answer Replies</b> — anything the system didn't understand waits there for you.</li>
+    <li><b>Tick tasks as you go.</b> The Timeline badge should read 0 at the end of the day.</li>
+    <li><b>The report is sent, not written.</b> Screenshot it — never retype numbers.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="s16">
+  <h2><span class="n">16</span>Troubleshooting</h2>
+  <div class="tscroll"><table class="t">
+    <tr><th>You see…</th><th>It means…</th><th>Do this</th></tr>
+    <tr><td>"Enter the hub key"</td><td>First time on this computer, or the key was changed.</td><td>Ask the manager for the key.</td></tr>
+    <tr><td>"Confirmation Hub is paused"</td><td>The administrator turned the hub off. Nothing is sent or saved.</td><td>Wait — the page comes back by itself.</td></tr>
+    <tr><td>Red dot · offline</td><td>No connection to the sheet right now.</td><td>Keep working; it saves when the connection is back. Red for 10+ min → tell the manager.</td></tr>
+    <tr><td>"⛔ Sending is switched OFF"</td><td>Sending is off for the whole team.</td><td>Tell the manager. Use Copy meanwhile.</td></tr>
+    <tr><td>"The client opted out (DND)"</td><td>The client asked not to get texts.</td><td>Nothing was sent. Call instead; set the status by hand.</td></tr>
+    <tr><td>"No answer from the server"</td><td>The text may have gone out.</td><td>Check the chat before retrying (retrying is safe).</td></tr>
+    <tr><td>"Not found in GHL"</td><td>The phone doesn't match a GHL contact.</td><td>Check the phone on the roster.</td></tr>
+    <tr><td>"🔑 The Replies key is missing"</td><td>Replies needs its own key on this computer.</td><td>Click Enter key; ask the manager.</td></tr>
+    <tr><td>Client not in the queue</td><td>Their status is one that isn't texted, or they already got it.</td><td>Check the board.</td></tr>
+    <tr><td>Wrong language in a text</td><td>Lang is wrong on the roster.</td><td>Fix EN/ES in the roster and save — a hand-set language is kept.</td></tr>
+    <tr><td>No sound for replies</td><td>Notifications off or Chrome blocked them.</td><td>Settings → General → Start notifications. Click once anywhere on the page.</td></tr>
+    <tr><td>Import: "Could not find the columns"</td><td>Wrong Vagaro report.</td><td>Appointments Summary for clients, Customers for phones.</td></tr>
+    <tr><td>Timeline badge won't go to 0</td><td>A due task isn't ticked.</td><td>Tick what you did. ↺ Reset today's checkmarks clears all (care).</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section id="s17">
+  <h2><span class="n">17</span>One-page cheat sheet <span class="live">LIVE</span></h2>
+  <div class="cheat">
+    <div><h4>☀ Same-Day</h4><div id="cheat-same" class="muted">Loading…</div></div>
+    <div><h4>🌙 Next-Day</h4><div id="cheat-next" class="muted">Loading…</div></div>
+    <div><h4>Status = ?</h4>
+      Replied YES → <b>Confirmed</b><br>Arrived → <b>Showed</b><br>Called, no answer → <b>Left VM</b><br>Told you no / cutoff → <b>Canceled</b><br>Confirmed, didn't come → <b>No-show</b><br>New date → <b>Rescheduled</b> (+ add to new day)<br>Canceled today, rebooked → <b>Canceled same day - rescheduled</b><br>Over capacity, moved → <b>Moved</b></div>
+    <div><h4>Where do I…</h4>
+      See the day → <b>Day Board</b><br>Add / edit a client → <b>✏️ Edit roster</b><br>Load Vagaro → <b>📥 Import Vagaro file</b> / Solea Imports<br>Send texts → <b>▶ Start sending → ⚡ Send via GHL</b><br>Read answers → <b>💬 Replies</b><br>Who didn't answer → <b>📵 No reply</b><br>Report → <b>📊</b> · screenshot it</div>
+  </div>
+</section>
+
+</main>
+</div>
+<footer>Solea Medical Spa · Confirmation Hub SOP — Designed and developed by Andres F · © 2026 · Internal use only · <span id="sop-src"></span></footer>
+</div>
+
+<script>
+/* Solea Confirmation Hub — SOP. Autor y propietario: Andres F. © 2026 Andres F.
+   Arranca solo (no usa DOMContentLoaded): el cargador de GHL inserta este HTML y luego ejecuta el script. */
+(function(){
+  var SOP_FOR = '2.3.17';                                            /* versión del hub para la que está escrito el texto fijo */
+  var BASE = 'https://Cadrak.github.io/confirmation-hub/';
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function grab(src, re){ var m = src.match(re); return m ? m[1] : null; }
+  function jsVal(code, pre){ try{ return (new Function((pre||'') + 'return (' + code + ');'))(); }catch(e){ return null; } }
+  function fmtTime(t){ if(!/^\d{1,2}:\d{2}$/.test(t||'')) return t||''; var p = t.split(':'), h = +p[0]; return (h%12||12)+':'+p[1]+' '+(h<12?'AM':'PM'); }
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  /* anchors work inside the GHL page too */
+  [].forEach.call(document.querySelectorAll('#sop-root nav.toc a'), function(a){
+    a.addEventListener('click', function(e){ var t = $(a.getAttribute('href').slice(1)); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } });
+  });
+  $('sop-ver').textContent = SOP_FOR;
+
+  var H = {};   /* everything read from the hub */
+  fetch(BASE + 'hub.html?v=' + Date.now(), {cache:'no-store'}).then(function(r){
+    H.modified = r.headers.get('Last-Modified');
+    return r.text();
+  }).then(function(src){
+    H.version = grab(src, /class="hver">([^<]+)</);
+    H.url     = grab(src, /var WEBAPP_URL = '([^']+)'/);
+    var csr   = grab(src, /var CSR = '([^']+)'/) || 'Canceled same day - rescheduled';
+    var pre   = 'var CSR=' + JSON.stringify(csr) + ';';
+    var md    = grab(src, /var MSGDATA = (\{[^\n]*\});\s*\n/);
+    try{ H.msg = JSON.parse(md); }catch(e){ H.msg = null; }
+    H.tl      = jsVal(grab(src, /var TL = (\{[\s\S]*?\n\]\});/), pre);
+    H.statuses= jsVal(grab(src, /var STATUSES = (\[[^\]]*\]);/), pre);
+    H.kinds   = jsVal(grab(src, /var SEND_KINDS = (\[[\s\S]*?\]\]);/));
+    H.tlKind  = jsVal(grab(src, /var TL_SEND_KIND = (\{[^}]*\});/));
+    H.repStr  = grab(src, /var REPORT_DEFAULT_STR = '([^']*)'/);
+    H.csr = csr;
+    /* the team's current settings: cached by the hub on this browser, refreshed from the server when the key is here */
+    try{ H.app = JSON.parse(ls('solea_appcfg') || 'null'); }catch(e){ H.app = null; }
+    var key = ls('solea_hub_key');
+    if(!key || !H.url) return null;
+    var q = '&key=' + encodeURIComponent(key);
+    return Promise.all([
+      fetch(H.url + '?action=appcfg' + q).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(H.url + '?action=cfg' + q).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      if(res[0] && res[0].roomsDefault) H.app = res[0];
+      if(res[1] && typeof res[1].sendEnabled === 'boolean') H.cfg = res[1];
+    });
+  }).then(renderAll).catch(function(){
+    $('sop-upd').textContent = 'Could not reach the hub — showing the saved text';
+    ['live-timeline','live-auto','live-status','live-reports','live-msgs','cheat-same','cheat-next'].forEach(function(id){
+      var el = $(id); if(el) el.innerHTML = '<p class="muted">Could not load the live data right now. Reload the page, or check this in the hub itself.</p>';
+    });
+  });
+
+  function sendTime(kind){
+    var t = H.app && H.app.sendTimes && H.app.sendTimes[kind];
+    if(/^\d{2}:\d{2}$/.test(t || '')) return t;
+    var d = (H.kinds || []).filter(function(k){ return k[0] === kind; })[0];
+    return d ? d[3] : '';
+  }
+  function tasks(track){
+    var list = (H.tl && H.tl[track]) || [];
+    return list.map(function(t){
+      var k = H.tlKind && H.tlKind[t.id], st = k ? sendTime(k) : '';
+      return Object.assign({}, t, {t: st || t.t});
+    }).sort(function(a,b){ function m(x){ var p = x.split(':'); return (+p[0])*60 + (+p[1]); } return m(a.t) - m(b.t); });
+  }
+
+  function renderAll(){
+    $('hub-ver').textContent = H.version || '?';
+    var when = H.modified ? new Date(H.modified).toLocaleString('en-US', {timeZone:'America/New_York', month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+    $('sop-upd').textContent = when ? 'Hub last updated ' + when + ' (Miami)' : 'Live data loaded';
+    $('sop-src').textContent = 'Live data from hub ' + (H.version || '?') + (H.cfg ? ' · team settings: current' : (H.app ? ' · team settings: saved on this computer' : ' · team settings: defaults'));
+    [].forEach.call(document.querySelectorAll('#sop-root .hv'), function(e){ e.textContent = H.version || SOP_FOR; });
+    if(H.version && H.version !== SOP_FOR){
+      var b = $('sop-banner'); b.style.display = '';
+      b.firstChild.innerHTML = '<b>The hub was updated to ' + esc(H.version) + '.</b> The LIVE sections below already show the new version. A few explanations were written for ' + SOP_FOR + ' — if a button looks different, follow the hub.';
+    }
+    renderTimeline(); renderAuto(); renderStatus(); renderReports(); renderMsgs(); renderCheat();
+  }
+
+  function renderTimeline(){
+    var el = $('live-timeline');
+    if(!H.tl){ el.innerHTML = '<p class="muted">Could not read the Timeline. Open the Timeline tab in the hub.</p>'; return; }
+    var rows = [];
+    ['same','next'].forEach(function(tr){ tasks(tr).forEach(function(t){ rows.push({tr:tr, t:t}); }); });
+    rows.sort(function(a,b){ function m(x){ var p = x.split(':'); return (+p[0])*60 + (+p[1]); } return m(a.t.t) - m(b.t.t) || (a.tr === 'same' ? -1 : 1); });
+    var html = '<div class="tscroll"><table class="t"><tr><th>Time</th><th>Track</th><th>Task</th><th>What to do</th></tr>';
+    rows.forEach(function(r){
+      var t = r.t, a = t.act || {}, btn = [];
+      if(a.roster) btn.push('<span class="act ros">＋ Fill roster</span>');
+      if(a.send)   btn.push('<span class="act send">▶ Start sending</span>');
+      if(a.report) btn.push('<span class="act rep">📊 Open report</span>');
+      html += '<tr class="' + (t.cls === 'checkpoint' ? 'cp' : t.cls === 'danger' ? 'dg' : '') + '"><td class="tm">' + esc(t.t) + '</td>'
+        + '<td><span class="trk ' + r.tr + '">' + (r.tr === 'same' ? '☀ Same' : '🌙 Next') + '</span></td>'
+        + '<td><b>' + esc(t.title) + '</b></td><td>' + (t.desc || '') + (btn.length ? '<div>' + btn.join('') + '</div>' : '') + '</td></tr>';
+    });
+    el.innerHTML = html + '</table></div><p class="muted">Green rows = checkpoints (compare the roster with both Vagaro calendars). Red = actions that cancel or close the day.</p>';
+  }
+
+  function onoff(v){ return v == null ? '<span class="pill">?</span>' : '<span class="pill ' + (v ? 'on' : 'off') + '">' + (v ? 'ON' : 'OFF') + '</span>'; }
+  function renderAuto(){
+    var c = H.cfg, el = $('live-auto');
+    var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    var acd = c && c.autoConfirmDays ? c.autoConfirmDays.map(function(d){ return days[(+d)-1]; }).join(', ') : '';
+    var items = [
+      [c && c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)',
+        '<b>Same-day</b> at ' + fmtTime(sendTime('sameday_blast')) + ': Confirmed → "Good Morning — double confirmation" (with deposit → "Thank you for confirming") · pending / Left VM → "Didn\'t double-confirm yet". <b>Next-day</b> at ' + fmtTime(sendTime('nextday')) + ': tomorrow\'s unconfirmed → "Next-day confirmation request". Only if a <b>Brickell appointments file was imported that day</b> (if it comes later: same-day until 12 PM, next-day until the Leaving time, ' + fmtTime(sendTime('leaving')) + '). Clients with an unreviewed import warning are skipped. 10 minutes before, the owner gets the list in Telegram with a ⛔ Cancel button.' + (acd ? ' <b>Days:</b> ' + acd + '.' : '')],
+      [c && c.autoThanks !== false, 'Thank you for confirming (double confirmation)',
+        'A client of <b>today</b> answers a clear YES to the Good Morning / Didn\'t double-confirm text → set <b>Confirmed</b> + "Thank you for confirming". Once per client, 7 AM–8 PM, only before their appointment.'],
+      [c && c.autoNextDay !== false, 'Confirmed — full details (next day)',
+        'A client of <b>tomorrow</b> answers a clear YES to the Next-day request or Leaving text → set <b>Confirmed</b> + "Confirmed — full details". Once per client, 7 AM–8 PM. A YES that comes too late is only marked Confirmed. Canceled clients are never reactivated.'],
+      [c && c.autoNoshow, 'No-show follow-up',
+        'Every hour on the hour, 9 AM–8 PM, every client of <b>today</b> marked <b>No-show</b> gets the follow-up. Set No-show as soon as you know.'],
+      [c && c.autoEod, 'EOD Reminder',
+        'At ' + fmtTime(sendTime('eod_reminder')) + ', clients <b>added to the roster today</b> for <b>tomorrow</b> get the reminder.']
+    ];
+    var html = '';
+    if(c){
+      html += '<p><b>Right now:</b> Sending is ' + onoff(c.sendEnabled) + (c.sendLocs ? ' · spas allowed: <b>' + c.sendLocs.map(function(l){ return l === 'sunny' ? 'Sunny Isles' : 'Brickell'; }).join(', ') + '</b>' : '') + '</p>';
+    } else {
+      html += '<p class="muted">ON/OFF is shown when this page is opened on a computer where the hub is unlocked. Below: what each one does.</p>';
+    }
+    html += '<div class="tscroll"><table class="t"><tr><th>Now</th><th>Automatic message</th><th>What it does</th></tr>';
+    items.forEach(function(i){ html += '<tr><td>' + (c ? onoff(!!i[0]) : '<span class="pill">—</span>') + '</td><td><b>' + i[1] + '</b></td><td>' + i[2] + '</td></tr>'; });
+    html += '</table></div><p class="muted">The confirmation automations work for <b>Brickell only</b> for now. Sunny Isles is sent by hand.</p>';
+    el.innerHTML = html;
+  }
+
+  var ST_INFO = {
+    '':                        ['pending', 'Nothing has happened yet. The default.', 'Yes', 'Booked · Pending', ''],
+    'Confirmed':               ['Confirmed', 'Client replied YES (text or call).', 'Only the same-day double confirmation / thank-you', 'Booked · Confirmed', 'on'],
+    'No confirmation required':['No confirmation required', 'Front desk / manager says this one doesn\'t need confirming.', 'No', 'Booked · Confirmed', 'none'],
+    'Left VM':                 ['Left VM', 'You called, no answer, left the one voicemail.', 'Yes (follow-up texts)', 'Booked · Pending', 'vm'],
+    'Showed':                  ['Showed', 'Client arrived at the spa.', 'No', 'Booked · Confirmed · Showed', 'show'],
+    'Canceled':                ['Canceled', 'Client cancelled, or you cancelled at the cutoff.', 'No', 'Canceled (not booked)', 'off'],
+    'No-show':                 ['No-show', 'Confirmed but never arrived.', 'No-show follow-up only', 'Booked · No-show', 'off'],
+    'Rescheduled':             ['Rescheduled', 'Moved to another date. Add them to the new day too.', 'No', 'Rescheduled (not booked, not canceled)', 'none'],
+    'Moved':                   ['Moved', 'Extra booking over the rooms of that slot, moved to another day with the add-on offer.', 'No', 'Off this day\'s calendar', 'none']
+  };
+  function renderStatus(){
+    var el = $('live-status');
+    ST_INFO[H.csr] = [H.csr, 'Cancelled the same day AND rebooked on another day.', 'No', 'Own counter — off the live calendar, never a no-show', 'off'];
+    var list = (H.statuses && H.statuses.length) ? H.statuses : Object.keys(ST_INFO);
+    var html = '<div class="tscroll"><table class="t"><tr><th>Status</th><th>Set it when…</th><th>Still gets texts?</th><th>Counts as…</th></tr>';
+    list.forEach(function(s){
+      var i = ST_INFO[s] || [s, '', '', '', ''];
+      html += '<tr><td><span class="pill ' + i[4] + '">' + esc(i[0]) + '</span></td><td>' + esc(i[1]) + '</td><td>' + esc(i[2]) + '</td><td>' + esc(i[3]) + '</td></tr>';
+    });
+    var cust = H.app && H.app.statusList && H.app.statusList.custom || [];
+    var GRP = {pending:['Still active (like pending)', 'Yes', 'Booked · Pending'], confirmed:['Confirmed / secured', 'No', 'Booked · Confirmed'], off:['Off the calendar (like Canceled)', 'No', 'Not booked']};
+    cust.forEach(function(x){
+      var g = GRP[x.group] || ['', '', ''];
+      html += '<tr><td><span class="pill">' + esc(x.name) + '</span></td><td>Team status · ' + esc(g[0]) + '</td><td>' + g[1] + '</td><td>' + g[2] + '</td></tr>';
+    });
+    el.innerHTML = html + '</table></div>';
+  }
+
+  function renderReports(){
+    var el = $('live-reports'), c = H.cfg;
+    var s = (c && c.reportSchedule) || H.repStr || '';
+    var rows = String(s).split(',').map(function(x){ return x.trim(); }).filter(Boolean).map(function(x){
+      var m = x.match(/^(\d{1,2}):(\d{2})\s*(same|next)?$/i);
+      return m ? '<span class="pill" style="margin:2px">' + fmtTime(('0'+m[1]).slice(-2)+':'+m[2]) + ' · ' + ((m[3]||'same').toLowerCase() === 'next' ? '🌙 tomorrow\'s book' : '☀ today\'s book') + '</span>' : '';
+    }).join(' ');
+    el.innerHTML = (c ? '<p>Telegram reports are ' + onoff(c.reportEnabled) + '</p>' : '')
+      + '<p>' + (c ? 'Times now:' : 'Default times:') + ' ' + (rows || '—') + '</p>'
+      + '<p class="muted">The reports go to the managers\' Telegram by themselves. You still send the report cards at the Timeline checkpoints.</p>';
+  }
+
+  function fillTokens(t){
+    return esc(t).replace(/\[(NewDate|NewTime)\]/g, '<span class="tok y">[$1]</span>')
+                 .replace(/\[(Name|Time|Date)\]|\{(ADDRESS|PHONE|LANDMARK)\}/g, function(m){ return '<span class="tok">' + m + '</span>'; });
+  }
+  function renderMsgs(){
+    var el = $('live-msgs');
+    if(!H.msg || !H.msg.SECTIONS){ el.innerHTML = '<p class="muted">Could not read the texts. Open the Messages tab in the hub.</p>'; return; }
+    var over = (H.app && H.app.msgTexts) || {}, n = 0, html = '';
+    H.msg.SECTIONS.forEach(function(sec){
+      html += '<h3>' + esc(sec.title) + '</h3>';
+      sec.items.forEach(function(m){
+        n++;
+        var o = over[m.id] || {};
+        var en = (typeof o.en === 'string' && o.en.trim()) ? o.en : m.en, es = (typeof o.es === 'string' && o.es.trim()) ? o.es : m.es;
+        html += '<details class="m"><summary>' + esc(m.title) + '<small>' + esc(m.when || '') + '</small></summary>'
+          + '<div class="mb"><div><h4>English</h4><div class="msg">' + fillTokens(en) + '</div></div><div><h4>Spanish</h4><div class="msg">' + fillTokens(es) + '</div></div></div></details>';
+      });
+    });
+    var li = H.msg.LOCINFO || {}, lo = (H.app && H.app.locInfo) || {};
+    function f(loc, k){ var v = lo[loc] && typeof lo[loc][k] === 'string' ? lo[loc][k] : (li[loc] || {})[k]; return esc(v || '—'); }
+    html += '<h3>Spa info used in the texts</h3><div class="tscroll"><table class="t"><tr><th></th><th>{ADDRESS}</th><th>{PHONE}</th><th>{LANDMARK}</th></tr>'
+      + ['brickell','sunny'].map(function(l){ return '<tr><td><b>' + (l === 'sunny' ? 'Sunny Isles' : 'Brickell') + '</b></td><td>' + f(l,'address') + '</td><td>' + f(l,'phone') + '</td><td>' + f(l,'landmark_en') + '</td></tr>'; }).join('')
+      + '</table></div>';
+    el.innerHTML = '<p class="muted">' + n + ' approved messages. <span class="tok">[Name]</span> = first name, <span class="tok">[Time]</span> / <span class="tok">[Date]</span> = the appointment, <span class="tok">{ADDRESS}</span> etc. = the client\'s spa. Click a message to see both languages.</p>' + html;
+  }
+
+  function renderCheat(){
+    ['same','next'].forEach(function(tr){
+      var el = $('cheat-' + tr);
+      if(!H.tl){ el.textContent = '—'; return; }
+      el.className = '';
+      el.innerHTML = tasks(tr).map(function(t){ return '<b class="t">' + esc(t.t) + '</b> ' + esc(t.title); }).join('<br>');
+    });
+  }
+})();
+</script>
+</body>
+</html>
