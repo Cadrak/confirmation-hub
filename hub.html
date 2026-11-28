@@ -978,7 +978,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.15">Confirmation Hub <span class="hver">2.3.15</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.16">Confirmation Hub <span class="hver">2.3.16</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -2321,7 +2321,7 @@ function actButtons(tk){
   return '<div class="acts">'+out.join('')+'</div>';
 }
 /* Timeline tasks that follow the time of ⚙ Settings → Messages → Default send times */
-var TL_SEND_KIND = {s_blast:'sameday_blast', n_blast:'nextday', n_leaving:'leaving', s_eodrem:'eod_reminder', s_noshow:'noshow_15'};
+var TL_SEND_KIND = {s_blast:'sameday_blast', n_blast:'nextday', n_leaving:'leaving', s_eodrem:'eod_reminder'};   /* No-show: automatic every hour, keeps its own time */
 function renderLanes(){
   var now = miamiNow(), nowM = now.getHours()*60+now.getMinutes();
   var checks = getChecks(), left = 0;
@@ -3167,7 +3167,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.26';
+var HUB_EXPECTED_SERVER = '2.1.27';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3399,7 +3399,7 @@ function renderSending(){
     + '<div class="set-note" style="margin:6px 0 10px">While it is OFF nothing can be sent or scheduled, and messages already scheduled stay on hold. With it ON, lists you send by hand still need your approval; the automatic messages below go out by themselves.</div>'
     + '<div class="set-sub" style="margin-top:14px">Automatic messages <span class="set-note">(sent by the system, no approval needed)</span></div>'
     + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Every day at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client.')
-    + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'From '+sendTimeFor('noshow_15')+' (Default send times) and then every hour on the hour until 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client.')
+    + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client. (It does not use the No-show time of Default send times.)')
     + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Brickell only</b> for now.')
     + '<div class="set-row" style="margin:-2px 0 12px 74px;flex-wrap:wrap"><b>Days:</b> '
       + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-acday="'+(i+1)+'" '+((c.autoConfirmDays||['1','2','3','4','5','6']).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveAutoConfirmDays()"> '+d+'</label>'; }).join('') + '</div>'
