@@ -978,7 +978,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.17">Confirmation Hub <span class="hver">2.3.17</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.18">Confirmation Hub <span class="hver">2.3.18</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -3171,7 +3171,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.28';
+var HUB_EXPECTED_SERVER = '2.1.29';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3404,7 +3404,7 @@ function renderSending(){
     + '<div class="set-sub" style="margin-top:14px">Automatic messages <span class="set-note">(sent by the system, no approval needed)</span></div>'
     + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Every day at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client.')
     + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client. (It does not use the No-show time of Default send times.)')
-    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day + next-day)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Safeguards:</b> the file must include the day being texted; clients with an import warning not marked ✓ Reviewed (time changed / not in the file) are skipped; and 10 minutes before, Telegram shows the list with a ⛔ Cancel button (owner only). <b>Brickell only</b> for now.')
+    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day · next-day · leaving)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed → “Good Morning — double confirmation” (with deposit → “Thank you for confirming”) · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. <b>Leaving for the day</b> at '+sendTimeFor('leaving')+' (if later, until 4 PM): tomorrow’s clients still unconfirmed → “Leaving for the day”. 15 minutes before the same-day texts, Telegram sends a 🛫 pre-flight check (file, sending, GHL, language, warnings). Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Safeguards:</b> the file must include the day being texted; clients with an import warning not marked ✓ Reviewed (time changed / not in the file) are skipped; and 10 minutes before, Telegram shows the list with a ⛔ Cancel button (owner only). <b>Brickell only</b> for now.')
     + '<div class="set-row" style="margin:-2px 0 12px 74px;flex-wrap:wrap"><b>Days:</b> '
       + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-acday="'+(i+1)+'" '+((c.autoConfirmDays||['1','2','3','4','5','6']).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveAutoConfirmDays()"> '+d+'</label>'; }).join('') + '</div>'
     + autoRow('AUTO_CONFLONG', c.autoNextDay !== false, 'Confirmed — full details (next day)', 'When a client with an appointment <b>tomorrow</b> answers a clear <b>YES</b> to “Next-day confirmation request” or “Leaving for the day”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Confirmed — full details”. Once per client, only the day before (7 AM–8 PM). A YES that arrives too late is only marked Confirmed, with no text. Canceled clients are never reactivated. <b>Brickell only</b> for now.')
@@ -3439,7 +3439,7 @@ var SW_INFO = {
   AUTO_EOD:    {f:'autoEod',    name:'The automatic EOD Reminder'},
   AUTO_NOSHOW: {f:'autoNoshow', name:'The automatic No-show follow-up'},
   AUTO_TYCONFIRM: {f:'autoThanks', name:'The automatic “Thank you for confirming”'},
-  AUTO_CONFIRM_SEND: {f:'autoConfirm', name:'The automatic confirmation texts (same-day + next-day)'},
+  AUTO_CONFIRM_SEND: {f:'autoConfirm', name:'The automatic confirmation texts (same-day · next-day · leaving)'},
   AUTO_CONFLONG:  {f:'autoNextDay', name:'The automatic “Confirmed — full details (next day)”'},
   OPP_SYNC:    {f:'oppSync',    name:'Opportunity sync', off:'Confirmed clients will no longer be moved to “Appointment Confirmed” in GHL. Nothing already moved is undone.', on:'When a client becomes Confirmed, their GHL opportunity will be moved to “Appointment Confirmed”.'},
   LANG_DETECT: {f:'langDetect', name:'Automatic language detection', off:'New clients keep the default language (EN). You can still change it by hand.', on:'New clients’ language will be set from their last messages in GHL.'},
@@ -3629,7 +3629,9 @@ function renderStatus(){
     var stationOn = d.reports.stationSeen && (Date.now() - Date.parse(d.reports.stationSeen)) < 4*60000;
     rows += statRow(d.reports.enabled ? true : null, 'Reports', (d.reports.enabled ? 'ON' : 'OFF')+(d.reports.next ? ' · next '+esc(d.reports.next) : '')
       + ' · '+(stationOn ? 'a computer is sending the pictures' : 'no picture station online (text backup)')+(d.reports.lastError ? ' · <span style="color:#a03636">'+esc(d.reports.lastError)+'</span>' : ''));
-    rows += statRow(!d.trigger.known ? null : d.trigger.installed, 'Automatic checks (every minute)', !d.trigger.known ? 'could not verify' : d.trigger.installed ? 'running' : 'NOT installed — run installTrigger in Apps Script');
+    var tickAge = d.tick ? Math.round((Date.now() - d.tick)/60000) : -1, tickOk = tickAge >= 0 && tickAge <= 10;
+    rows += statRow(!d.trigger.known ? null : (d.trigger.installed && (tickAge < 0 || tickOk)), 'Automatic checks (every minute)', !d.trigger.known ? 'could not verify' : !d.trigger.installed ? 'NOT installed — run installTrigger in Apps Script'
+      : (tickAge < 0 ? 'running' : tickOk ? 'running · last run '+(tickAge <= 1 ? 'just now' : tickAge+' min ago') : '<span style="color:#a03636">STOPPED · last run '+tickAge+' min ago — a Telegram alert was sent</span>') + ' · watched every 10 min');
     rows += statRow(d.hubKeySet, 'Hub key', d.hubKeySet ? 'set' : 'not set — anyone with the link can read the data');
   }
   var unsaved = outboxRead().length + drPending().length + wrPending().length + seenPending().length;
