@@ -992,7 +992,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.24">Confirmation Hub <span class="hver">2.3.24</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.25">Confirmation Hub <span class="hver">2.3.25</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1151,7 +1151,7 @@ button.sqp{cursor:pointer}
         <h3>Notifications</h3>
         <div class="set-row">
           <button class="start-btn" id="notif-btn" onclick="toggleNotif()">🔔 Start notifications</button>
-          <select class="agent" id="snd-sel" title="Notification sound" onchange="setSound(this.value)"><option value="chime">🔔 Chime</option><option value="ding">🔔 Ding</option><option value="pop">🔔 Pop</option><option value="bell">🔔 Bell</option></select>
+          <select class="agent" id="snd-sel" title="Notification sound" onchange="setSound(this.value)"><option value="chime">🔔 Chime</option><option value="ding">🔔 Ding</option><option value="pop">🔔 Pop</option><option value="bell">🔔 Bell</option><option value="alarm">🚨 Alarm (loud)</option></select>
           <span class="set-note">Sound and pop-up when a client on your roster replies. This device only.</span>
         </div>
       </div>
@@ -2402,7 +2402,9 @@ function playSound(name){
       chime: function(){ tone(659.25, 0, .55, 'sine', .28); tone(987.77, .16, .75, 'sine', .26); },
       ding:  function(){ tone(1568, 0, .9, 'triangle', .22); tone(3136, 0, .5, 'sine', .06); },
       pop:   function(){ tone(520, 0, .12, 'sine', .3); tone(780, .09, .16, 'sine', .3); },
-      bell:  function(){ tone(880, 0, 1.4, 'sine', .24); tone(1760, 0, 1, 'sine', .09); tone(2637, 0, .6, 'sine', .05); }
+      bell:  function(){ tone(880, 0, 1.4, 'sine', .24); tone(1760, 0, 1, 'sine', .09); tone(2637, 0, .6, 'sine', .05); },
+      /* v2.3.25: louder and longer, hard to miss */
+      alarm: function(){ for(var k=0;k<6;k++){ tone(k%2 ? 698.46 : 1046.5, k*.2, .19, 'square', .32); tone(k%2 ? 1396.9 : 2093, k*.2, .19, 'sine', .08); } }
     };
     (S[name] || S.chime)();
   }catch(e){}
@@ -2434,17 +2436,44 @@ function notifInit(){
 function alertReplies(fresh){
   if(!NOTIF.on || !fresh.length) return;
   playSound(NOTIF.sound);
+  rpAlertStart();
   if(window.Notification && Notification.permission === 'granted'){
     var title = 'Solea · ' + (fresh.length === 1 ? 'new client reply' : fresh.length + ' new client replies');
     var body = !NOTIF_DETAIL ? 'Open the Replies tab'
              : fresh.length === 1 ? fresh[0].name + ': ' + String(fresh[0].text||'').slice(0, 90)
              : fresh.slice(0, 3).map(function(x){ return x.name; }).join(', ') + (fresh.length > 3 ? '…' : '');
     try{
-      var n = new Notification(title, {body:body, tag:'solea-replies'});
+      var n = new Notification(title, {body:body, tag:'solea-replies', requireInteraction:true, renotify:true});   /* stays on screen until clicked */
       n.onclick = function(){ window.focus(); showTab('replies'); n.close(); };
     }catch(e){}
   }
 }
+
+/* v2.3.25 — stronger alerts while a new reply is still unseen:
+   · the sound repeats every 30 s (5 more times at most)
+   · the browser tab title blinks "💬 (n) New reply"
+   Both stop when the replies are marked Seen, or when the Replies tab is open and on screen. */
+var RPALERT = {left:0, next:0, flash:false, blink:false};
+var RPALERT_EVERY = 30000, RPALERT_TIMES = 5;
+function rpUnseen(){
+  var s = rpSeenRead(), n = 0;
+  (RPL.groups||[]).forEach(function(g){ if(g.msgs.some(function(m){ return m.isNew && !s[m.key]; })) n++; });
+  return n;
+}
+function rpTitle(n){ return (n ? '('+n+') ' : '') + 'Solea — Confirmation Hub'; }
+function rpAlertStart(){ RPALERT.left = RPALERT_TIMES; RPALERT.next = Date.now() + RPALERT_EVERY; RPALERT.flash = true; }
+function rpAlertStop(){ RPALERT.left = 0; if(RPALERT.flash){ RPALERT.flash = false; RPALERT.blink = false; document.title = rpTitle(rpUnseen()); } }
+setInterval(function(){
+  if(!RPALERT.left && !RPALERT.flash) return;
+  var n = rpUnseen();
+  if(!NOTIF.on || !n || (TAB === 'replies' && !document.hidden)){ rpAlertStop(); return; }
+  RPALERT.blink = !RPALERT.blink;
+  document.title = RPALERT.blink ? '💬 (' + n + ') New reply' : rpTitle(n);
+  if(RPALERT.left > 0 && Date.now() >= RPALERT.next){
+    RPALERT.left--; RPALERT.next = Date.now() + RPALERT_EVERY;
+    playSound(NOTIF.sound);
+  }
+}, 1000);
 
 /* ================================================================
    3) SEND QUEUE — one message per client, Next until finished
