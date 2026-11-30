@@ -992,7 +992,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.25">Confirmation Hub <span class="hver">2.3.25</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.26">Confirmation Hub <span class="hver">2.3.26</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -2733,22 +2733,65 @@ function rzLoad(){
   document.getElementById('rz-loc-b').classList.toggle('active', loc==='brickell');
   document.getElementById('rz-loc-s').classList.toggle('active', loc==='sunny');
   var iln = document.getElementById('imp-loc-name'); if(iln) iln.textContent = LOC_NAME[loc] + ' only';
-  document.getElementById('rz-sub').textContent = 'Loading…';
   document.getElementById('rz-rows').innerHTML = '';
-  loadRoster(d, {fresh:true}).then(function(all){          /* always read the sheet first: a stale local copy could hide clients (and a new row could take their place) */
+  RZ.dirty = false; RZ.after = null;
+  /* v2.3.26 — instant: if the Week tab read the sheet in the last 3 minutes, its rows for this day are shown at once;
+     the sheet is still read right after (Save waits for it), so a stale copy can never hide a client */
+  var wk = (WEEK.remote && WEEK.syncedAt && Date.now() - WEEK.syncedAt < 180000 && WEEK.data[d]) ? WEEK.data[d] : null;
+  if(wk){ rzFill(wk, loc); RZ.syncing = true; }
+  else { RZ.syncing = true; document.getElementById('rz-sub').textContent = 'Loading…'; }
+  rzSyncUi();
+  loadRoster(d, {fresh:true}).then(function(all){          /* always read the sheet: a stale local copy could hide clients (and a new row could take their place) */
     if(RZ.date !== d || RZ.loc !== loc) return;   /* the user switched while it was loading */
-    var list = all.filter(function(r){ return r.loc === loc; });
-    RZ.rows = list.map(function(r){
-      return {name:r.client, slot:r.slot, loc:loc, type:r.type, lang:r.lang, lx:r.lx||'', dep:!!r.dep, conf:!!r.conf, phone:r.phone||'', created:r.created||'',
-              source:r.source||'', notes:r.notes||'', status:r.status||'',
-              src:{loc:loc, slot:r.slot, idx:r.idx}};
-    });
-    rzBlank();                                   /* una sola fila en blanco; "＋ Add another" para más */
-    document.getElementById('rz-sub').innerHTML =
-      '<span class="rz-subd">' + esc(LOC_NAME[loc] + ' · ' + list.length + ' client' + (list.length===1?'':'s') + ' on this day'
-      + ' — switch location above to fill the other spa') + '</span><span class="rz-subm">' + list.length + ' client' + (list.length===1?'':'s') + '</span>';
-    rzRender();
+    if(!wk || !RZ.dirty) rzFill(all, loc);
+    else rzMergeFresh(all, loc);                  /* the agent already started typing: keep it, add anyone missing */
+    RZ.syncing = false; rzSyncUi();
+    var f = RZ.after; RZ.after = null; if(f) f();
   });
+}
+function rzList(all, loc){ return all.filter(function(r){ return r.loc === loc; }); }
+function rzRow(r, loc){
+  return {name:r.client, slot:r.slot, loc:loc, type:r.type, lang:r.lang, lx:r.lx||'', dep:!!r.dep, conf:!!r.conf, phone:r.phone||'', created:r.created||'',
+          source:r.source||'', notes:r.notes||'', status:r.status||'',
+          src:{loc:loc, slot:r.slot, idx:r.idx}};
+}
+function rzSubText(n, loc){
+  document.getElementById('rz-sub').innerHTML =
+    '<span class="rz-subd">' + esc(LOC_NAME[loc] + ' · ' + n + ' client' + (n===1?'':'s') + ' on this day'
+    + ' — switch location above to fill the other spa') + '</span><span class="rz-subm">' + n + ' client' + (n===1?'':'s') + '</span>';
+}
+function rzFill(all, loc){
+  var list = rzList(all, loc);
+  RZ.rows = list.map(function(r){ return rzRow(r, loc); });
+  rzBlank();                                   /* una sola fila en blanco; "＋ Add another" para más */
+  rzSubText(list.length, loc);
+  rzRender();
+}
+function rzMergeFresh(all, loc){
+  var have = {}, gone = {};
+  RZ.rows.forEach(function(r){ if(r.src) have[r.src.slot+'|'+r.src.idx] = 1; });
+  (RZ.removed||[]).forEach(function(s){ gone[s.slot+'|'+s.idx] = 1; });
+  var add = rzList(all, loc).filter(function(r){ var k = r.slot+'|'+r.idx; return !have[k] && !gone[k]; });
+  if(!add.length) return;
+  var firstNew = RZ.rows.findIndex(function(r){ return !r.src; });
+  var rows = add.map(function(r){ return rzRow(r, loc); });
+  if(firstNew === -1) RZ.rows = RZ.rows.concat(rows); else RZ.rows.splice.apply(RZ.rows, [firstNew, 0].concat(rows));
+  rzSubText(RZ.rows.filter(function(r){ return r.src; }).length, loc);
+  rzRender();
+}
+/* while the sheet is being checked: a small note, and Save waits for it (it runs by itself when the check ends) */
+function rzSyncUi(){
+  var s = document.getElementById('rz-sync');
+  if(!s){
+    var sub = document.getElementById('rz-sub'); if(!sub || !sub.parentNode) return;
+    s = document.createElement('span'); s.id = 'rz-sync'; s.style.cssText = 'font-size:12px;color:var(--gray);margin-left:8px';
+    sub.parentNode.insertBefore(s, sub.nextSibling);
+  }
+  s.textContent = RZ.syncing && document.getElementById('rz-sub').textContent !== 'Loading…' ? '↻ checking the sheet…' : '';
+}
+function rzWhenSynced(fn){
+  if(!RZ.syncing) return fn();
+  RZ.after = fn; toast('Saving as soon as the sheet check finishes…');
 }
 function rzBlank(){ RZ.rows.push({name:'', slot:SLOTS[RZ.loc][0], loc:RZ.loc, type:'Face', lang:'EN', lx:'', dep:false, conf:false, phone:'', created:'', source:defSource(), notes:'', status:'', src:null}); }
 function rzAdd(){
@@ -2760,12 +2803,13 @@ function rzDel(i){
   var r = RZ.rows[i];
   if(r.src && (r.name||'').trim() && !confirm('Remove '+r.name+' from the roster?')) return;
   if(r.src) RZ.removed.push(r.src);
+  RZ.dirty = true;
   RZ.rows.splice(i,1);
   if(!RZ.rows.length) rzBlank();
   rzRender();
 }
 function rzSet(i, f, v){
-  var r = RZ.rows[i];
+  var r = RZ.rows[i]; RZ.dirty = true;
   if(f==='slot'){
     if(v === '__other'){ r.other = true; r.slot = ''; rzRender(); return; }   /* switch to free time entry */
     r.other = false; r.slot = v; rzRender(); return;       /* la fila pasa a su grupo de horario */
@@ -5161,14 +5205,15 @@ function phonesCommit(){
 
 
 /* Save, then jump straight to the next day so a whole week can be entered in one flow */
-function rzSaveNext(){
+function rzSaveNext(){ rzWhenSynced(rzSaveNext0); }
+function rzSaveNext0(){
   if(!rzSave()) return;
   var p = RZ.date.split('-');
   var d = new Date(+p[0], +p[1]-1, +p[2]);
   d.setDate(d.getDate()+1);
   RZ.date = ymd(d); RZ.removed = []; rzLoad();
 }
-function rzSaveClose(){ if(rzSave()) closeRoster(); }
+function rzSaveClose(){ rzWhenSynced(function(){ if(rzSave()) closeRoster(); }); }
 /* small non-blocking confirmation instead of alert() */
 function toast(msg){
   var t = document.getElementById('toast');
@@ -5177,7 +5222,7 @@ function toast(msg){
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ t.className = 'toast'; }, 3200);
 }
-function closeRoster(){ document.getElementById('roster-modal').classList.remove('open'); }
+function closeRoster(){ RZ.after = null; document.getElementById('roster-modal').classList.remove('open'); }
 
 /* ================================================================
    5) REPORT
