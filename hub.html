@@ -992,7 +992,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.23">Confirmation Hub <span class="hver">2.3.23</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.24">Confirmation Hub <span class="hver">2.3.24</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1568,7 +1568,7 @@ function showTab(t){
   });
   if(t==='messages'){ renderMessages(); renderMsgDay(); }
   if(t==='timeline'){ renderLanes(); renderTlDay(); renderSched(); loadSched(); }
-  if(t==='week') loadWeek();
+  if(t==='week') openWeek();
   if(t==='replies'){ renderReplies(); loadReplies(); }
 }
 function setLocation(l){
@@ -5395,6 +5395,7 @@ function loadWeekInto(st, start){
           st.remote = {rows: overlayLocal(d.rows||[], days), targets: tg};
           buildWeekData(st);
           st.syncedAt = Date.now();
+          if(st === WEEK) wkCacheSave();
         })
         .catch(function(){ /* conserva la vista actual */ })
         .then(function(){ if(st.seq === seq) st.loading = false; resolve(); });
@@ -5413,6 +5414,31 @@ function loadWeek(){
   var p = loadWeekData();
   renderWeek();                                  /* pinta ya (datos actuales + ediciones propias) */
   p.then(function(){ if(TAB === 'week') renderWeek(); });
+}
+/* v2.3.24 — Week opens instantly: the last sheet read is kept (memory + this device) and refreshed in the
+   background every 2 min, so opening the tab paints real numbers at once and only refreshes behind */
+function wkCacheSave(){
+  try{ if(WEEK.remote) localStorage.setItem('solea_week_cache', JSON.stringify({days:WEEK.days, at:WEEK.syncedAt, remote:WEEK.remote})); }catch(e){}
+}
+function wkCacheRestore(){
+  try{
+    var c = JSON.parse(localStorage.getItem('solea_week_cache')||'null'), days = weekDates();
+    if(!c || !c.remote || !c.days || c.days.join() !== days.join() || Date.now() - c.at > 12*3600e3) return;
+    WEEK.days = days; WEEK.loc = LOC_ID; WEEK.remote = {rows: overlayLocal(c.remote.rows||[], days), targets: c.remote.targets||{}};
+    buildWeekData(WEEK); WEEK.syncedAt = c.at;
+  }catch(e){}
+}
+function openWeek(){
+  if(WEEK.remote && WEEK.days.join() === weekDates().join() && WEEK.syncedAt && Date.now() - WEEK.syncedAt < 45000){
+    WEEK.loc = LOC_ID; WEEK.remote.rows = overlayLocal(WEEK.remote.rows, WEEK.days); buildWeekData(WEEK);
+    renderWeek(); return;                           /* read less than 45 s ago: no new request (your own edits are still shown) */
+  }
+  loadWeek();
+}
+function wkPrefetch(){
+  if(TAB === 'week' || document.hidden || !online() || WEEK.loading || pendingEdits !== 0) return;
+  if(WEEK.syncedAt && Date.now() - WEEK.syncedAt < 100000) return;
+  loadWeekData();
 }
 /* hora (Miami) de la última lectura correcta de la hoja */
 function weekStamp(){
@@ -6002,6 +6028,7 @@ fitHeader();
 setTrack(TRACK);
 setLocation(LOC_ID);
 notifInit();
+wkCacheRestore();                 /* Week: last read of this device, painted at once */
 showTab(TAB);
 tick(); renderLanes(); renderMessages(); renderLaneCounts();
 setTimeout(outboxFlush, 3000);   /* anything that failed to save last session goes out now */
@@ -6020,6 +6047,7 @@ setTimeout(stationTick, 6000);
 setInterval(stationTick, 60000);
 setInterval(function(){ if(TAB==='timeline' && !document.hidden) loadSched(); }, 60000);
 setInterval(renderLanes, 30000);
+setTimeout(wkPrefetch, 7000); setInterval(wkPrefetch, 120000);   /* Week ready before it is opened */
 setInterval(function(){                          /* Week: se actualiza sola cada 30 s si está a la vista */
   if(TAB==='week' && !document.hidden && online() && !WEEK.loading && pendingEdits===0
      && !document.getElementById('roster-modal').classList.contains('open')
