@@ -512,6 +512,18 @@ footer{background:var(--dark);color:#9fb6bd;text-align:center;font-size:12px;pad
 .rp-msg.out{border-left:0;border-right:4px solid #9aa9c9;background:#eef1f8;margin-left:44px;text-align:left}
 .rp-msg .rp-who{display:block;font-size:10.5px;letter-spacing:.3px;text-transform:uppercase;color:var(--gray);font-weight:600;margin-bottom:1px}
 .rp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* calls inside the last 3 interactions (v2.3.23) */
+.rp-msg.rp-call{white-space:normal}
+.rp-callrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rp-callst{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#fff;border:1px solid #dfeaea}
+.rp-callst.ok{color:#1d7a4a;border-color:#bfe3cf;background:#eefaf3}
+.rp-callst.miss{color:#a33;border-color:#f0c9c9;background:#fdf1f1}
+.rp-callst.vm{color:#8a5a00;border-color:#f0dca8;background:#fff8e6}
+.rp-txbtn{margin-left:auto}
+.rp-tx{margin-top:7px;background:#fff;border:1px solid #dfeaea;border-radius:10px;padding:8px 10px;max-height:260px;overflow:auto;font-size:13px;line-height:1.45}
+.rp-tx .tl{display:flex;gap:8px}
+.rp-tx .ts{color:var(--gray);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.rp-tx .tx-lang{font-size:11.5px;font-weight:600;color:var(--primary-dark);margin-bottom:4px}
 #lock{position:fixed;inset:0;z-index:1000;background:var(--dark);display:flex;align-items:center;justify-content:center;padding:20px}
 #lock.hide{display:none}
 #paused{position:fixed;inset:0;z-index:1001;background:var(--dark);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -980,7 +992,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.22">Confirmation Hub <span class="hver">2.3.22</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.23">Confirmation Hub <span class="hver">2.3.23</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -3174,7 +3186,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.31';
+var HUB_EXPECTED_SERVER = '2.1.32';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4609,7 +4621,7 @@ function rpThread0(g){
     if(m.d === 'in') g.msgs.forEach(function(r){
       if(r.isNew && (String(r.text).trim() === String(m.text).trim() || Math.abs(Date.parse(r.t) - Date.parse(m.t)) < 30000)) isNew = true;
     });
-    return {d:m.d, t:m.t, text:m.text, by:m.by||'', isNew:isNew};
+    return {d:m.d, t:m.t, text:m.text, by:m.by||'', isNew:m.call ? false : isNew, call:m.call||0, id:m.id||'', dur:m.dur||0, st:m.st||'', ivr:m.ivr||0};
   });
   var lastT = Date.parse(list[list.length-1].t);
   inc.forEach(function(r){            /* a reply newer than the last thread read (the thread refreshes every couple of minutes) */
@@ -4617,6 +4629,53 @@ function rpThread0(g){
   });
   list.sort(function(a,b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
   return {msgs:list.slice(-3), thread:true};
+}
+/* ---------- Calls in the last 3 interactions + GHL transcript (v2.3.23) ---------- */
+var TXC = {}, TXOPEN = {};
+function rpDur(s){ s = +s||0; return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+function rpCallSt(m){
+  var st = String(m.st||'').toLowerCase();
+  if(/voice ?mail/.test(st)) return {c:'vm', t:'📼 Voicemail'};
+  if(/no.?answer|miss|busy|cancel|fail|unanswer/.test(st) || (!m.dur && !/complet|answer/.test(st))) return {c:'miss', t:'📵 '+(m.d==='in'?'Missed':'No answer')};
+  return {c:'ok', t:'✅ Answered'};
+}
+function rpCallHtml(m, phone){
+  var s = rpCallSt(m), id = String(m.id||''), canTx = !!id && (m.dur >= 5 || s.c !== 'miss');
+  var who = m.d==='in' ? (m.ivr ? 'IVR call from client' : 'Call from client') : 'Call by Solea team';
+  return '<div class="rp-msg rp-call'+(m.d==='out'?' out':'')+'">'
+    + '<span class="rp-who">📞 '+who+' · '+rpClock(m.t)+'</span>'
+    + '<div class="rp-callrow"><span class="rp-callst '+s.c+'">'+s.t+'</span>'
+    + (m.dur ? '<span class="rp-callst">⏱ '+rpDur(m.dur)+'</span>' : '')
+    + (canTx ? '<button class="btn sm ghost rp-txbtn" onclick="rpTx(\''+esc(id)+'\',\''+esc(phone||'')+'\')">📝 '+(TXOPEN[id] ? 'Hide transcript' : 'Transcript')+'</button>' : '')
+    + '</div>'
+    + (TXOPEN[id] ? '<div class="rp-tx" id="tx-'+esc(id)+'">'+rpTxBody(id)+'</div>' : '')
+    + '</div>';
+}
+function rpTxBody(id){
+  var d = TXC[id];
+  if(!d) return '<span style="color:var(--gray)">⏳ Getting the transcript from GHL…</span>';
+  if(!d.ok) return '<span style="color:#a33">'+esc(d.error || 'No transcript')+'</span>';
+  var lg = d.lang === 'ES' ? '🇪🇸 Spoken in Spanish' : d.lang === 'EN' ? '🇺🇸 Spoken in English' : '';
+  return (lg ? '<div class="tx-lang">'+lg+' · used for the language check</div>' : '')
+    + d.lines.map(function(l){ return '<div class="tl"><span class="ts">'+rpDur(l.s)+'</span><span>'+esc(l.text)+'</span></div>'; }).join('');
+}
+function rpTx(id, phone){
+  if(TXOPEN[id]){ delete TXOPEN[id]; renderReplies(); return; }
+  TXOPEN[id] = true; renderReplies();
+  if(TXC[id] && TXC[id].ok) return;
+  delete TXC[id];
+  fetch(WEBAPP_URL+'?action=transcript&msgId='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone||'')+kq())
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      TXC[id] = (d && d.ok) ? d : {ok:false, error:(d && d.error) || 'The server could not read the transcript.'};
+      rpTxShow(id);
+    })
+    .catch(function(){ TXC[id] = {ok:false, error:'Connection problem — try again.'}; rpTxShow(id); });
+}
+function rpTxShow(id){
+  var el = document.getElementById('tx-'+id);
+  if(el) el.innerHTML = rpTxBody(id); else renderReplies();
 }
 /* ---------- Quick reply (under each thread) ---------- */
 var QR = {};
@@ -4811,6 +4870,7 @@ function renderReplies(){
       + (e.watch ? '' : '<span class="st '+statusClass(e.status)+'">'+esc(e.status||'pending')+'</span>')
       + '<span class="rp-ago">'+rpAgo(last.t)+' · '+rpClock(last.t)+'</span></div>'
       + th.msgs.map(function(m){
+          if(m.call) return rpCallHtml(m, g.phone);
           return '<div class="rp-msg'+(m.d==='out'?' out':'')+(m.isNew?' new':'')+'">'
             + (th.thread ? '<span class="rp-who">'+(m.d==='out' ? (m.by==='auto' ? 'Solea · automatic' : 'Solea team') : 'Client')+' · '+rpClock(m.t)+'</span>' : '')
             + '“'+esc(m.text)+'”</div>';
