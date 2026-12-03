@@ -213,15 +213,18 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .duty.teal{background:var(--primary-soft);border-color:var(--primary);color:#0d5f5d}
 .duty.amber{background:var(--orange);border-color:var(--orange-b);color:#7a5310}
 .duty.rose{background:var(--red);border-color:var(--red-b);color:#8f2f2f}
-.lanes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
-@media(max-width:860px){.lanes{grid-template-columns:1fr}}
+.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:18px}
+@media(max-width:1280px){.lanes{grid-template-columns:1fr 1fr}.lane.two{grid-column:1 / -1}}
+@media(max-width:860px){.lanes{grid-template-columns:1fr}.lane.two{grid-column:auto}}
 .lane-head{border-radius:14px 14px 0 0;padding:12px 18px;color:#fff;font-family:'Montserrat',sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .lane-head h2{font-size:14.5px;font-weight:800}
 .lane-head small{font-size:11.5px;opacity:.85;font-weight:500;display:block}
 .lane.same .lane-head{background:var(--dark)}
 .lane.next .lane-head{background:var(--primary-dark)}
+.lane.two .lane-head{background:#7a6418}
 .lane-head .rcount{background:rgba(255,255,255,.18);border-radius:12px;padding:3px 11px;font-size:11.5px;font-weight:700;cursor:pointer}
 .lane-head .rcount:hover{background:rgba(255,255,255,.32)}
+.tl-closed{background:#fff8dc;border:1px solid var(--gold);color:#6b5a10;border-radius:10px;padding:8px 11px;font-size:12px;margin-bottom:8px;line-height:1.4}
 .lane-body{background:#fff;border:1px solid #e3f0f0;border-top:none;border-radius:0 0 14px 14px;padding:14px}
 .ttask{display:flex;gap:12px;padding:11px 10px;border-radius:12px;border:1px solid transparent;margin-bottom:6px}
 .ttask .t{font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--primary-dark);min-width:46px;padding-top:2px}
@@ -280,6 +283,7 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .hb.risk{background:var(--red);color:#b23c3c;border:1px solid var(--red-b)}
 .hb.warn{background:var(--orange);color:#a86a12;border:1px solid var(--orange-b)}
 .hb.good{background:var(--green);color:#2e7d55}
+.hb.fc{background:#1c2b33;color:#fff;letter-spacing:-1px}
 /* Auto-import panel (Day Board) */
 #imp-panel{border-color:var(--orange-b)}
 #imp-panel .nr-head h2{color:#a86a12}
@@ -992,7 +996,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.29">Confirmation Hub <span class="hver">2.3.29</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.30">Confirmation Hub <span class="hver">2.3.30</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1058,17 +1062,24 @@ button.sqp{cursor:pointer}
     <div class="lanes">
       <div class="lane same">
         <div class="lane-head">
-          <div><h2>☀ Same-Day</h2><small>Today's book · both locations</small></div>
+          <div><h2>☀ Same-Day</h2><small>Today's book</small></div>
           <span class="rcount" id="rc-same" onclick="setTrack('same');showTab('board')">—</span>
         </div>
         <div class="lane-body" id="lane-same"></div>
       </div>
       <div class="lane next">
         <div class="lane-head">
-          <div><h2>🌙 Next-Day</h2><small>Tomorrow's book · both locations</small></div>
+          <div><h2>🌙 Day Before</h2><small>Tomorrow's book</small></div>
           <span class="rcount" id="rc-next" onclick="setTrack('next');showTab('board')">—</span>
         </div>
         <div class="lane-body" id="lane-next"></div>
+      </div>
+      <div class="lane two">
+        <div class="lane-head">
+          <div><h2>📅 2 Days Before</h2><small id="lane-two-sub">The book of 2 days ahead</small></div>
+          <span class="rcount" id="rc-two" onclick="openRoster('two')" title="Open that day's roster">—</span>
+        </div>
+        <div class="lane-body" id="lane-two"></div>
       </div>
     </div>
     <div class="actions"><button class="btn ghost" onclick="resetDay()">↺ Reset today's checkmarks</button></div>
@@ -1512,7 +1523,7 @@ function renderDrBoard(force){
 
 var LOC_NAME = {brickell:'Brickell', sunny:'Sunny Isles'};
 
-var MSGDATA = {"LOCINFO":{"brickell":{"address":"701 S Miami Avenue, Suite 311A, Miami, FL 33130","phone":"(786) 400-2775","landmark_en":"We are located inside Brickell City Centre, 3rd floor, right next to Saks.","landmark_es":"Estamos ubicados dentro de Brickell City Centre, en el tercer piso, justo al lado de Saks."},"sunny":{"address":"18140 Collins Ave, Sunny Isles Beach, FL 33160","phone":"(305) 912-2155","landmark_en":"","landmark_es":""}},"SECTIONS":[{"title":"Same Day Confirmations","items":[{"id":"gm","badge":"g","title":"Good Morning — double confirmation","when":"Morning of the appointment. Securing the double confirmation.","en":"Good morning [Name]! We are locking in your room and specialist for your [Time] appointment at Solea MedSpa today. Please reply 'YES' to secure your slot, so our team is ready for you. Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.","es":"¡Buenos días [Name]! Estamos apartando tu sala y especialista para tu cita de hoy en Solea MedSpa a las [Time]. Responde 'SÍ' para asegurar tu espacio y que nuestro equipo esté listo. Nuestra dirección es {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."},{"id":"nodouble","badge":"o","title":"Didn't double-confirm yet","when":"A couple of hours before the appointment, no reply to the morning message.","en":"Hi [Name]! Solea MedSpa here. We noticed we haven't received your confirmation for your appointment today at [Time]. Please reply “YES” within the next hour. If we don't hear back from you, our system will automatically cancel the appointment. Let us know so we can secure your spot!","es":"¡Hola, [Name]! Solea MedSpa por aquí. Notamos que aún no hemos recibido tu confirmación para la cita de hoy a las [Time]. Por favor, responde “SÍ” en la próxima hora. De lo contrario, nuestro sistema cancelará automáticamente tu cita. ¡Avísanos para asegurar tu lugar!"},{"id":"tyconfirm","badge":"g","title":"Thank you for confirming","when":"Right after the client replies YES on the day of the appointment.","en":"Thank you for confirming! You can park inside the mall and we validate 50% of your parking fee as our client. Located inside Brickell City Centre, 3rd floor, next to Saks: Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.","es":"¡Gracias por confirmar! Puedes estacionarte en el mall y te validamos el 50% de la tarifa por ser cliente. Estamos en el 3er piso, junto a Saks: Nuestra dirección es {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."},{"id":"move_demand","badge":"r","title":"Moving appointment — high demand (same day)","when":"We need to move today's appointment. Offer a free VIP add-on.","en":"[Name], my sincere apologies - due to very high demand we can't see you at [Time] today. We know a last-minute change is frustrating, so we'd like to make it up to you: a FREE add-on to your treatment (normally VIP-only) if we get you in on [NewDate] at [NewTime]. Would that slot work for you?","es":"[Name], le pido una sincera disculpa: por la alta demanda no podremos atenderle hoy a las [Time]. Sabemos que un cambio de último momento es frustrante, así que queremos compensarle con un complemento GRATIS en su tratamiento (normalmente solo para VIP) si le agendamos el [NewDate] a las [NewTime]. ¿Le funciona?"},{"id":"cancel_noconf","badge":"r","title":"Canceling — no final confirmation received","when":"Appointment canceled because the client never double-confirmed.","en":"Hi [Name]! Since we didn't receive your confirmation, your appointment for today was automatically canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you are ready. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.","es":"Hola [Name]. Como no recibimos tu confirmación, tu cita de hoy fue cancelada automáticamente. ¡Entendemos que pueden surgir imprevistos! Solo responde RESCHEDULE para programar una nueva fecha y hora cuando estés listo. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."},{"id":"client_cancel","badge":"o","title":"Client canceled — save the appointment","when":"Client tells us they can't make it.","en":"Hi [Name]! Solea MedSpa here. We have successfully canceled your appointment. We completely understand that plans change! Whenever you're ready to reschedule your self-care time, just let us know. We hope to see you soon!","es":"¡Hola, [Name]! Solea MedSpa por aquí. Hemos cancelado tu cita con éxito. ¡Entendemos perfectamente que los planes cambian! Cuando estés lista para reagendar tu momento de cuidado personal, solo avísanos. ¡Esperamos verte pronto!"},{"id":"eod_reminder","badge":"g","day":"tomorrow","title":"EOD Reminder","when":"End of day. Reminder for everyone booked tomorrow; they'll get the confirmation text in the morning.","en":"Hi [Name]! This is a quick reminder from Solea MedSpa that you have an appointment scheduled for tomorrow at [Time]. Please keep an eye out, as we will send you a message in the morning to confirm your visit. Kindly note that if you don't reply, the system will automatically cancel your appointment. If you have any questions before then, feel free to call us at (305) 927-0969. See you soon!","es":"¡Hola [Name]! Te enviamos este recordatorio de Solea MedSpa: tu cita está programada para mañana a las [Time]. Por favor, mantente muy al pendiente, ya que por la mañana te enviaremos un mensaje para confirmar tu asistencia. Ten en cuenta que si no lo respondes, el sistema cancelará tu cita automáticamente. Si necesitas algo previo, puedes llamarnos al (305) 927-0969. ¡Nos vemos pronto!"}]},{"title":"Next Day Confirmations","items":[{"id":"nextday","badge":"g","title":"Next-day confirmation request","when":"Morning before the appointment — client hasn't confirmed yet.","en":"Hi [Name]! Solea MedSpa here. We want to confirm your appointment for tomorrow, at [Time]. Please reply “YES” to secure your spot for your treatment. We’re excited to see you!","es":"¡Hola, [Name]! Solea MedSpa por aquí. Queremos confirmar tu cita para mañana a las [Time]. Por favor, responde “SÍ” para asegurar tu espacio para tu tratamiento. ¡Te esperamos con gusto!"},{"id":"confirmed_long","badge":"g","title":"Confirmed — full details (next day)","when":"Client confirmed for tomorrow — send the complete brief.","en":"You're confirmed with Solea MedSpa! Please arrive 10-15 min early with your Florida ID (approx. 90 min visit). IMPORTANT: you'll get a text tomorrow to double-confirm; reply to secure your spot. Please come unaccompanied. Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.","es":"¡Tu cita en Solea MedSpa ha sido confirmada! Por favor, llega 10-15 min antes con tu Florida ID (duración ~90 min). IMPORTANTE: mañana recibirás un texto para reconfirmar; responde para asegurar tu lugar. Ven sin acompañantes por espacio limitado. Nuestra dirección es: {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."},{"id":"leaving","badge":"o","title":"Leaving for the day — last chance to confirm","when":"End of day, still no confirmation for tomorrow's appointment.","en":"Good afternoon [Name]! We are closing shortly and still need your confirmation for your Solea MedSpa appointment tomorrow. Will you still be joining us? Please reply YES to secure your spot. Address: {ADDRESS}. (305) 927-0969.","es":"Buenas tardes [Name]. Cerraremos pronto y aún no hemos recibido tu confirmación para tu cita en Solea MedSpa de mañana. ¿Nos acompañarás? Responde SÍ para asegurar tu espacio. Dirección: {ADDRESS}. (305) 927-0969."}]},{"title":"No-show Follow-ups","items":[{"id":"noshow_15","badge":"o","day":"today","title":"No show follow up: 15 mins after appointment","when":"15 minutes after the appointment time — the client hasn't arrived.","en":"Hi [Name]! Solea MedSpa here. We noticed you couldn't make it to your appointment today at [Time]. We hope everything is okay! We'd love to see you soon. Please text us back with your preferred date and time so we can help you reschedule your self-care time.","es":"¡Hola, [Name]! Solea MedSpa por aquí. Notamos que no pudiste asistir a tu cita de hoy a las [Time]. ¡Esperamos que todo esté muy bien! Nos encantaría verte pronto. Cuando estés lista, avísanos para ayudarte a reagendar tu momento de cuidado personal."},{"id":"noshow_nextday","badge":"o","day":"yesterday","title":"No show follow up: next day after appointment","when":"The day after the missed appointment.","en":"Hi [Name]! Solea MedSpa here. We missed you yesterday! We know life gets busy, but your self-care is still super important to us. Let's get you back on the schedule! Reply with 'RESCHEDULE' or let us know what day works best for you. We can't wait to pamper you!","es":"¡Hola, [Name]! Solea MedSpa por aquí. ¡Te extrañamos el día de ayer! Sabemos que a veces el día a día se complica, pero tu cuidado personal sigue siendo súper importante para nosotras. ¡Vamos a agendarte de nuevo! Responde 'REAGENDAR' o avísanos qué día te viene mejor. ¡Tenemos muchas ganas de consentirte!"}]}]};
+var MSGDATA = {"LOCINFO": {"brickell": {"address": "701 S Miami Avenue, Suite 311A, Miami, FL 33130", "phone": "(786) 400-2775", "landmark_en": "We are located inside Brickell City Centre, 3rd floor, right next to Saks.", "landmark_es": "Estamos ubicados dentro de Brickell City Centre, en el tercer piso, justo al lado de Saks."}, "sunny": {"address": "18140 Collins Ave, Sunny Isles Beach, FL 33160", "phone": "(305) 912-2155", "landmark_en": "", "landmark_es": ""}}, "SECTIONS": [{"title": "2 Days Before", "items": [{"id": "d2_confirm", "badge": "g", "title": "2 days before — confirmation request", "when": "Automatic at 10:00 AM (Mon–Fri) to everyone booked 2 days ahead. A YES gets “Confirmed — details” by itself.", "day": "in2", "en": "Hi [Name]! Solea Brickell Spa here. Your appointment is coming up on [Day] at [Time]. Please reply \"YES\" to confirm and secure your spot. Need to change it? Just reply here or call us at +1 (904) 906-5151.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Tu cita es el [Day] a las [Time]. Por favor, responde \"SÍ\" para confirmarla y asegurar tu espacio. ¿Necesitas cambiarla? Respóndenos aquí o llámanos al +1 (904) 906-5151."}, {"id": "d2_details", "badge": "g", "title": "Confirmed — details (2 days before)", "when": "Automatic reply when the client answers YES to the 2-days-before text.", "day": "in2", "en": "It's official—your visit to Solea Brickell Spa is reserved for [Day] at [Time]. We invite you to arrive 10–15 minutes early with your Florida ID to unwind before your session, and plan for roughly 90 minutes total. Due to our intimate suite layout, appointments are for guests only. Keep an eye out for a final confirmation text the day before, as a reply is needed to retain your booking.\n\nAddress: {ADDRESS} | Concierge: +1 (904) 906-5151", "es": "Es oficial: tu visita a Solea Brickell Spa está reservada para el [Day] a las [Time]. Te invitamos a llegar 10–15 minutos antes con tu Florida ID para relajarte antes de tu sesión; calcula unos 90 minutos en total. Por el diseño íntimo de nuestras suites, las citas son exclusivamente para la persona agendada. El día antes recibirás un texto de confirmación final, y será necesario responderlo para conservar tu reserva.\n\nDirección: {ADDRESS} | Concierge: +1 (904) 906-5151"}]}, {"title": "Day Before", "items": [{"id": "d1_final", "badge": "g", "title": "Final confirmation — confirmed 2 days before", "when": "Day before, 9:30 AM: clients who got the 2-days-before text and are Confirmed. A YES marks them ✓✓ and gets “Thank you — final”.", "day": "tomorrow", "en": "Good morning [Name]! We're getting your room and specialist ready for your appointment TOMORROW at [Time] at Solea Brickell Spa. Please reply \"YES\" to give us your final confirmation. Address: {ADDRESS}. Need help? Call us at +1 (904) 906-5151.", "es": "¡Buenos días, [Name]! Estamos preparando tu sala y especialista para tu cita de MAÑANA a las [Time] en Solea Brickell Spa. Responde \"SÍ\" para darnos tu confirmación final. Dirección: {ADDRESS}. ¿Necesitas ayuda? Llámanos al +1 (904) 906-5151."}, {"id": "d1_noconf", "badge": "o", "title": "Not confirmed yet — deposit paid", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (deposit paid).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes or cancel without forfeiting your deposit. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios o cancelar sin perder tu depósito. Concierge: +1 (904) 906-5151"}, {"id": "d1_noconf_nodep", "badge": "o", "title": "Not confirmed yet — no deposit", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (no deposit).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios. Concierge: +1 (904) 906-5151"}, {"id": "d1_thanks", "badge": "g", "title": "Thank you — final confirmation", "when": "Automatic reply to a YES on the day-before texts (2-day flow). The client is marked ✓✓.", "day": "tomorrow", "en": "Thank you for confirming! See you tomorrow at [Time]. We're inside Brickell City Centre, 3rd floor, next to Saks. You can park inside the mall and we validate 50% of your parking fee. Address: {ADDRESS}. Need help? +1 (904) 906-5151.", "es": "¡Gracias por confirmar! Te esperamos mañana a las [Time]. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks. Puedes estacionarte en el mall y te validamos el 50% de la tarifa. Dirección: {ADDRESS}. ¿Necesitas ayuda? +1 (904) 906-5151."}, {"id": "leaving", "badge": "o", "title": "Leaving for the day — last chance", "when": "Day before, 2:00 PM: everyone still without their confirmation for tomorrow (both flows).", "en": "Good afternoon [Name]! We're closing soon and still need your confirmation for your Solea Brickell Spa appointment tomorrow at [Time]. Please reply YES now to keep your spot, or your appointment might be released. +1 (904) 906-5151.", "es": "Buenas tardes, [Name]. Estamos por cerrar y aún necesitamos tu confirmación para tu cita en Solea Brickell Spa de mañana a las [Time]. Responde SÍ ahora para conservar tu espacio; de lo contrario, tu cita podría liberarse. +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "nextday", "badge": "g", "title": "Day-before confirmation — booked late", "when": "Day before, 9:30 AM: clients who did NOT get the 2-days-before text (Tuesday appointments, or booked less than 3 days ahead).", "en": "Hello [Name], this is Solea Brickell Spa. We look forward to welcoming you tomorrow at [Time]. Kindly reply \"YES\" to confirm your visit and secure your suite. Need to make a change? Reply here or reach our concierge at +1 (904) 906-5151.", "es": "Hola [Name], te saluda Solea Brickell Spa. Nos encantará recibirte mañana a las [Time]. Por favor, responde \"SÍ\" para confirmar tu visita y asegurar tu suite. ¿Necesitas hacer algún cambio? Respóndenos aquí o comunícate con nuestro concierge al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "confirmed_long", "badge": "g", "title": "Confirmed — full details (booked late)", "when": "Automatic reply to a YES on the day-before confirmation (booked late).", "en": "You're confirmed with Solea Brickell Spa! Please arrive 10-15 min early with your Florida ID (approx. 90 min visit). IMPORTANT: you'll get a text tomorrow to double-confirm; reply to secure your spot. Please come unaccompanied. Our address is {ADDRESS}. If you need any help, please call us at +1 (904) 906-5151.", "es": "¡Tu cita en Solea Brickell Spa ha sido confirmada! Por favor, llega 10-15 min antes con tu Florida ID (duración ~90 min). IMPORTANTE: mañana recibirás un texto para reconfirmar; responde para asegurar tu lugar. Ven sin acompañantes por espacio limitado. Nuestra dirección es: {ADDRESS}. Si necesitas ayuda, llámanos al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "eod_reminder", "badge": "g", "day": "tomorrow", "title": "EOD Reminder — booked today for tomorrow", "when": "End of day (Mon–Fri): only clients added to the roster today for tomorrow. They get the same-day confirmation in the morning.", "en": "Hi [Name]! This is a quick reminder from Solea Brickell Spa that you have an appointment scheduled for tomorrow at [Time]. Please keep an eye out, as we will send you a message in the morning to confirm your visit. Kindly note that if you don't reply, the system will automatically cancel your appointment. If you have any questions before then, feel free to call us at +1 (904) 906-5151. See you soon!", "es": "¡Hola [Name]! Te enviamos este recordatorio de Solea Brickell Spa: tu cita está programada para mañana a las [Time]. Por favor, mantente muy al pendiente, ya que por la mañana te enviaremos un mensaje para confirmar tu asistencia. Ten en cuenta que si no lo respondes, el sistema cancelará tu cita automáticamente. Si necesitas algo previo, puedes llamarnos al +1 (904) 906-5151. ¡Nos vemos pronto!"}]}, {"title": "Same Day", "items": [{"id": "sd_reminder", "badge": "g", "title": "Same-day reminder — final-confirmed ✓✓", "when": "Morning of the appointment, 9:00 AM: clients who gave their final confirmation the day before. No reply needed.", "en": "Good morning [Name]! A friendly reminder that we'll see you today at [Time] at Solea Brickell Spa. Please arrive 10-15 min early with your Florida ID. We're inside Brickell City Centre, 3rd floor, next to Saks, and we validate 50% of your mall parking. {ADDRESS}. See you soon! (305) 927-0969", "es": "¡Buenos días, [Name]! Te recordamos que te esperamos hoy a las [Time] en Solea Brickell Spa. Llega 10-15 min antes con tu Florida ID. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks, y te validamos el 50% del parqueo del mall. {ADDRESS}. ¡Nos vemos pronto! (305) 927-0969"}, {"id": "gm", "badge": "g", "title": "Same-day confirmation", "when": "Morning of the appointment, 9:00 AM: Confirmed clients without the final ✓✓ (booked late, or no answer the day before).", "en": "Good morning [Name]! Your suite and specialist at Solea Brickell Spa are being prepared for your visit today at [Time]. Kindly reply \"YES\" to give us your final confirmation. We look forward to welcoming you. (305) 927-0969", "es": "¡Buenos días, [Name]! En Solea Brickell Spa estamos preparando tu suite y a tu especialista para tu visita de hoy a las [Time]. Por favor, responde \"SÍ\" para darnos tu confirmación final. Será un placer recibirte. (305) 927-0969"}, {"id": "nodouble", "badge": "o", "title": "Didn’t confirm yet (same day)", "when": "Morning of the appointment, 9:00 AM: pending / Left VM clients.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed we haven't received your confirmation for your appointment today at [Time]. Please reply “YES” within the next hour. If we don't hear back from you, our system will automatically cancel the appointment. Let us know so we can secure your spot!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que aún no hemos recibido tu confirmación para la cita de hoy a las [Time]. Por favor, responde “SÍ” en la próxima hora. De lo contrario, nuestro sistema cancelará automáticamente tu cita. ¡Avísanos para asegurar tu lugar!"}, {"id": "tyconfirm", "badge": "g", "title": "Thank you for confirming (same day)", "when": "Automatic reply when the client answers YES on the day of the appointment (Mon–Fri).", "en": "Thank you for confirming! You can park inside the mall and we validate 50% of your parking fee as our client. Located inside Brickell City Centre, 3rd floor, next to Saks: Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "¡Gracias por confirmar! Puedes estacionarte en el mall y te validamos el 50% de la tarifa por ser cliente. Estamos en el 3er piso, junto a Saks: Nuestra dirección es {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "move_demand", "badge": "r", "title": "Moving appointment — high demand (same day)", "when": "We need to move today's appointment. Offer a free VIP add-on.", "en": "[Name], my sincere apologies - due to very high demand we can't see you at [Time] today. We know a last-minute change is frustrating, so we'd like to make it up to you: a FREE add-on to your treatment (normally VIP-only) if we get you in on [NewDate] at [NewTime]. Would that slot work for you?", "es": "[Name], le pido una sincera disculpa: por la alta demanda no podremos atenderle hoy a las [Time]. Sabemos que un cambio de último momento es frustrante, así que queremos compensarle con un complemento GRATIS en su tratamiento (normalmente solo para VIP) si le agendamos el [NewDate] a las [NewTime]. ¿Le funciona?"}, {"id": "cancel_noconf", "badge": "r", "title": "Canceling — no final confirmation received", "when": "Appointment canceled because the client never double-confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your appointment for today was automatically canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you are ready. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita de hoy fue cancelada automáticamente. ¡Entendemos que pueden surgir imprevistos! Solo responde RESCHEDULE para programar una nueva fecha y hora cuando estés listo. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "client_cancel", "badge": "o", "title": "Client canceled — save the appointment", "when": "Client tells us they can't make it.", "en": "Hi [Name]! Solea Brickell Spa here. We have successfully canceled your appointment. We completely understand that plans change! Whenever you're ready to reschedule your self-care time, just let us know. We hope to see you soon!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Hemos cancelado tu cita con éxito. ¡Entendemos perfectamente que los planes cambian! Cuando estés lista para reagendar tu momento de cuidado personal, solo avísanos. ¡Esperamos verte pronto!"}]}, {"title": "No-show Follow-ups", "items": [{"id": "noshow_15", "badge": "o", "day": "today", "title": "No show follow up: 15 mins after appointment", "when": "15 minutes after the appointment time — the client hasn't arrived.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed you couldn't make it to your appointment today at [Time]. We hope everything is okay! We'd love to see you soon. Please text us back with your preferred date and time so we can help you reschedule your self-care time.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que no pudiste asistir a tu cita de hoy a las [Time]. ¡Esperamos que todo esté muy bien! Nos encantaría verte pronto. Cuando estés lista, avísanos para ayudarte a reagendar tu momento de cuidado personal."}, {"id": "noshow_nextday", "badge": "o", "day": "yesterday", "title": "No show follow up: next day after appointment", "when": "The day after the missed appointment.", "en": "Hi [Name]! Solea Brickell Spa here. We missed you yesterday! We know life gets busy, but your self-care is still super important to us. Let's get you back on the schedule! Reply with 'RESCHEDULE' or let us know what day works best for you. We can't wait to pamper you!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. ¡Te extrañamos el día de ayer! Sabemos que a veces el día a día se complica, pero tu cuidado personal sigue siendo súper importante para nosotras. ¡Vamos a agendarte de nuevo! Responde 'REAGENDAR' o avísanos qué día te viene mejor. ¡Tenemos muchas ganas de consentirte!"}]}]};
 var LOCINFO = MSGDATA.LOCINFO;
 var MSG_SECTIONS = MSGDATA.SECTIONS;
 var MESSAGES = {};
@@ -1572,8 +1583,9 @@ function clearNew(slot, idx){
   toast((r.client||'Client')+' — “new” tag removed · no longer in the EOD Reminder list');
 }
 function tomorrowMiami(){ var d=miamiNow(); d.setDate(d.getDate()+1); return ymd(d); }
+function in2Miami(){ var d=miamiNow(); d.setDate(d.getDate()+2); return ymd(d); }
 function yesterdayMiami(){ var d=miamiNow(); d.setDate(d.getDate()-1); return ymd(d); }
-function trackDate(tr){ return tr==='next' ? tomorrowMiami() : todayMiami(); }
+function trackDate(tr){ return tr==='next' ? tomorrowMiami() : tr==='two' ? in2Miami() : todayMiami(); }
 /* slots use spa shorthand: hours below 8, and 12, are PM */
 function fmtTime(slot){
   var h = +slot.split(':')[0];
@@ -1736,10 +1748,11 @@ setInterval(outboxFlush, 20000);
    #CONF "confirmed at some point" — set automatically the first time a status becomes
    Confirmed / No confirmation required / Showed / Moved, and KEPT even if the row later
    becomes Canceled or Rescheduled. This is what the confirmation rate is measured on. */
-var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)/g;
+var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC/g;
+/* v2.3.30 — 2-day flow tags, set by the server: #D2 = got the “2 days before” text · #FC = final confirmation ✓✓ (YES the day before) */
 /* language tags: #LLOCK = an agent set the language by hand (never overwritten) · #LCHK = the client's messages were already checked ·
    #LSUGES / #LSUGEN = a hint from the messages that was not clear enough to change the language by itself */
-var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)/g;
+var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC/g;       /* #D2 / #FC ride along with the language tags so no save ever drops them */
 function lxOf(n){ return (String(n||'').match(LX_RE)||[]).join(' '); }
 function lxClean(lx){ return String(lx||'').replace(/#LSUG(?:ES|EN)/g,'').replace(/#LLOCK/g,'').replace(/#LCHK/g,'').replace(/\s+/g,' ').trim(); }
 function lxLock(lx){ return (lxClean(lx)+' #LCHK #LLOCK').trim(); }                       /* manual change: locked, no suggestion */
@@ -1764,6 +1777,7 @@ function unpackMeta(r){
   r.added = r.created ? String(r.created).replace(/-/g,'') : ((n.match(/#ADD(\d{8})/)||[])[1]||'');
   r.conf = /#CONF/.test(n) || CONFIRMED_STATUSES.indexOf(r.status)!==-1 || r.status==='Moved';
   r.lx = lxOf(n); r.lock = /#LLOCK/.test(n); r.lsug = lsugOf(n);
+  r.d2 = /#D2/.test(n); r.fc = /#FC/.test(n);
   r.notes = n.replace(TAG_RE,'').trim();
   return r;
 }
@@ -2102,7 +2116,7 @@ function renderBoard(){
       }
       /* booked client — read-only, except status + deposit which stay one-click */
       html += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'">'
-        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+'</span>'
+        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2126,7 +2140,7 @@ function renderBoard(){
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
       html += '<div class="drow'+mStCls(r)+'">'
-        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+'</span>'
+        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2285,7 +2299,7 @@ function dIcons(m){
 })();
 function renderLaneCounts(){
   /* cache only — never hits the network (this runs after every edit) */
-  ['same','next'].forEach(function(tr){
+  ['same','next','two'].forEach(function(tr){
     var list = localRoster(trackDate(tr));
     var pend = list.filter(function(r){ return DONE_STATUSES.indexOf(r.status)===-1; }).length;
     var el = document.getElementById('rc-'+tr);
@@ -2299,37 +2313,42 @@ function renderLaneCounts(){
 var TL = {
 same: [
  {t:'08:50', id:'s_roster', title:'Build today’s roster', desc:'Copy ALL of today’s clients from BOTH Vagaro calendars into the roster — name, time, location, Face/Body, language. This roster is your report for the whole day.', act:{roster:'same'}, cls:'checkpoint'},
- {t:'09:00', id:'s_blast', title:'Same-day SMS blast', desc:'Confirmed clients get “Good Morning — double confirmation”. Pending and Left VM clients get “Didn’t double-confirm yet”. Everyone else is skipped.', act:{send:'sameday_blast', track:'same'}},
+ {t:'09:00', id:'s_blast', title:'Same-day texts', desc:'<b>Automatic</b> (Mon–Sat). Final-confirmed ✓✓ clients get the “Same-day reminder” (no reply needed). Confirmed without ✓✓ (booked late, or no answer the day before) get “Same-day confirmation”. Pending and Left VM get “Didn’t confirm yet”. Everyone else is skipped. A YES gets “Thank you for confirming” by itself (Mon–Fri).', act:{send:'sameday_blast', track:'same'}},
  {t:'09:20', id:'s_calls', title:'Call same-day non-responders', desc:'Priority bottom-up (P4→P3). One voicemail on first miss only, then the follow-up text.', act:{send:'nodouble', track:'same'}},
- {t:'09:45', id:'s_rep1', title:'Report to spa & managers', desc:'4 screenshots: Today·Brickell, Today·Sunny, Week·Brickell, Week·Sunny. The report opens as 4 cards — screenshot each, Next, done.', act:{report:'same'}, cls:'checkpoint'},
- {t:'10:00', id:'s_cp1', title:'CHECKPOINT — roster vs Vagaro', desc:'Line by line, both calendars: new appt → add row · gone → mark row · status changed → update row. Fix mismatches NOW, not at 7 PM.', cls:'checkpoint'},
+ {t:'09:45', id:'s_rep1', title:'Report to spa & managers', desc:'The report opens as cards — screenshot each, Next, done.', act:{report:'same'}, cls:'checkpoint'},
+ {t:'10:00', id:'s_cp1', title:'CHECKPOINT — roster vs Vagaro', desc:'Line by line: new appt → add row · gone → mark row · status changed → update row. Fix mismatches NOW, not at 7 PM.', cls:'checkpoint'},
  {t:'11:00', id:'s_sweep1', title:'Midday sweep', desc:'Chase everyone still pending on today’s book. Watch the cutoff grid.', act:{send:'nodouble', track:'same'}},
  {t:'12:00', id:'s_rep2', title:'CHECKPOINT + Report', desc:'Full roster check, then send the 12:00 snapshot.', act:{report:'same'}, cls:'checkpoint'},
- {t:'13:00', id:'s_sweep2', title:'Afternoon sweep + cutoffs', desc:'Confirm late-afternoon slots. Cancel unresponsive per the cutoff grid.', act:{send:'cancel_noconf', track:'same'}},
+ {t:'13:00', id:'s_sweep2', title:'Afternoon sweep + cutoffs', desc:'Confirm late-afternoon slots. Cancellations are done by hand (nothing is canceled automatically).', act:{send:'cancel_noconf', track:'same'}},
  {t:'14:00', id:'s_rep3', title:'CHECKPOINT + Report', desc:'Full roster check, then send the 14:00 snapshot.', act:{report:'same'}, cls:'checkpoint'},
  {t:'15:00', id:'s_arrivals', title:'Watch approaching arrivals', desc:'Anyone not in the spa halfway before their window → halfway-grace text + call. Alert the spa.'},
  {t:'16:00', id:'s_rep4', title:'CHECKPOINT + Report', desc:'Full roster check, then send the 16:00 snapshot.', act:{report:'same'}, cls:'checkpoint'},
- {t:'17:00', id:'s_noshow', title:'No-show follow-up', desc:'<b>Automatic:</b> the system texts every <b>No-show</b> on today’s roster on the hour (9 AM–8 PM) — nothing to approve. You can still send the list by hand; nobody gets it twice.', act:{send:'noshow_15', track:'same'}},
- {t:'17:15', id:'s_last', title:'Last-slot handling', desc:'Final confirmations and cutoff cancellations for the last slots of the day.', act:{send:'nodouble', track:'same'}},
- {t:'18:00', id:'s_cp5', title:'FINAL CROSS-CHECK', desc:'Full roster vs both Vagaro calendars. Everything reconciled before EOD.', cls:'checkpoint'},
- {t:'19:00', id:'s_eodrem', title:'EOD Reminder — new bookings for tomorrow', desc:'<b>Automatic:</b> at this time the system texts only clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b> — nothing to approve. You can still send the list by hand; nobody gets it twice.', act:{send:'eod_reminder', track:'next'}},
- {t:'19:15', id:'s_eod', title:'END-OF-DAY REPORT', desc:'Built from the roster: confirmed · cancelled · no-shows · reschedules · walk-ins. Submit the EOD form for EACH location, then close the shift.', act:{report:'same'}, cls:'danger'}
+ {t:'17:00', id:'s_noshow', title:'No-show follow-up', desc:'<b>Automatic</b> (Mon–Fri): the system texts every <b>No-show</b> on today’s roster on the hour (9 AM–8 PM) — nothing to approve. You can still send the list by hand; nobody gets it twice.', act:{send:'noshow_15', track:'same'}},
+ {t:'17:15', id:'s_last', title:'Last-slot handling', desc:'Final confirmations for the last slots of the day.', act:{send:'nodouble', track:'same'}},
+ {t:'18:00', id:'s_cp5', title:'FINAL CROSS-CHECK', desc:'Full roster vs the Vagaro calendar. Everything reconciled before EOD.', cls:'checkpoint'},
+ {t:'19:00', id:'s_eodrem', title:'EOD Reminder — new bookings for tomorrow', desc:'<b>Automatic</b> (Mon–Fri): at this time the system texts only clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b> — nothing to approve. You can still send the list by hand; nobody gets it twice.', act:{send:'eod_reminder', track:'next'}},
+ {t:'19:15', id:'s_eod', title:'END-OF-DAY REPORT', desc:'Built from the roster: confirmed · cancelled · no-shows · reschedules · walk-ins. Submit the EOD form, then close the shift.', act:{report:'same'}, cls:'danger'}
 ],
 next: [
- {t:'10:15', id:'n_roster', title:'Build tomorrow’s roster — EVERYTHING', desc:'Copy tomorrow’s VIRTUAL calendar into the roster: every booking, including overbookings (3rd+ per slot). Import the Vagaro file or type them. Confirmation rate is measured on this full list.', act:{roster:'next'}, cls:'checkpoint'},
- {t:'10:30', id:'n_blast', title:'Next-day SMS (24h touch)', desc:'Confirmation request to every unconfirmed client on tomorrow’s book, both locations.', act:{send:'nextday', track:'next'}},
- {t:'11:00', id:'n_calls', title:'Next-day calls', desc:'Call whoever didn’t reply. One voicemail rule. Update statuses as you go.', act:{send:'nextday', track:'next'}},
+ {t:'09:15', id:'n_roster', title:'Check tomorrow’s roster', desc:'Every booking of tomorrow must be on the roster (including overbookings) before the day-before texts. Import the Vagaro file or type them.', act:{roster:'next'}, cls:'checkpoint'},
+ {t:'09:30', id:'n_blast', title:'Day-before texts', desc:'<b>Automatic</b> (Mon–Fri). Clients who got the 2-days-before text: Confirmed → “Final confirmation” · not confirmed → “Not confirmed yet” (with or without the deposit line). Booked late (Tuesday appointments, or less than 3 days ahead) → “Day-before confirmation”. A YES is answered by itself: ✓✓ + “Thank you — final”, or “Confirmed — full details” for the booked-late ones.', act:{send:'nextday', track:'next'}},
+ {t:'11:00', id:'n_calls', title:'Day-before calls', desc:'Call whoever didn’t reply. One voicemail rule. Update statuses as you go.', act:{send:'nextday', track:'next'}},
  {t:'11:30', id:'n_hs', title:'Health & Safety verification', desc:'Every next-day FTV needs H&S documented. The queue picks the Face or Body questionnaire automatically per client.'},
- {t:'12:00', id:'n_triage', title:'Pool triage (first pass)', desc:'Slots marked ⚠ over on tomorrow’s board: start moving the extras to another day with the add-on offer → status Moved. Keep the strongest (as many as the day’s rooms) (confirmed + deposit first).'},
+ {t:'12:00', id:'n_triage', title:'Pool triage (first pass)', desc:'Slots marked ⚠ over on tomorrow’s board: start moving the extras to another day with the add-on offer → status Moved. Keep the strongest (as many as the day’s rooms) (✓✓ and deposit first).'},
  {t:'13:00', id:'n_follow', title:'Follow-up round · canceled & silent', desc:'Rescue canceled clients, re-touch the silent ones. Bottom-up: P3/P4 first.', act:{send:'client_cancel', track:'next'}},
- {t:'14:00', id:'n_dep', title:'Deposit-pending follow-ups', desc:'Push the 20%-off deposit offer to at-risk unconfirmed clients.'},
- {t:'15:00', id:'n_leaving', title:'"Leaving for the Day" text', desc:'To ALL unconfirmed next-day appointments. Then wait 30 minutes.', act:{send:'leaving', track:'next'}},
+ {t:'14:00', id:'n_leaving', title:'“Leaving for the day” — last chance', desc:'<b>Automatic</b> (Mon–Fri) to everyone still without their confirmation for tomorrow (both flows: pending, and 2-day clients without the final ✓✓). Then wait 30 minutes.', act:{send:'leaving', track:'next'}},
+ {t:'15:00', id:'n_dep', title:'Deposit-pending follow-ups', desc:'Push the 20%-off deposit offer to at-risk unconfirmed clients.'},
  {t:'15:30', id:'n_calls2', title:'Second call round', desc:'Call whoever ignored the leaving text. VM rule: one voicemail total.', act:{send:'nodouble', track:'next'}},
- {t:'16:00', id:'n_final', title:'CHECKPOINT — final next-day calls', desc:'Last calls to the remaining unconfirmed. Update the roster as you go.', cls:'checkpoint'},
- {t:'16:30', id:'n_noconf', title:'Cancel the unconfirmed', desc:'Whoever never confirmed: send the "no final confirmation" text, set Canceled, and remove her from BOTH Vagaro calendars.', act:{send:'cancel_noconf', track:'next'}, cls:'danger'},
+ {t:'16:00', id:'n_final', title:'CHECKPOINT — final day-before calls', desc:'Last calls to the remaining unconfirmed. Update the roster as you go. Nothing is canceled automatically: cancellations are done by hand.', cls:'checkpoint'},
  {t:'17:00', id:'n_align', title:'ALIGN TOMORROW TO THE LIVE CALENDAR', desc:'Tomorrow’s board must end with no more than the day’s rooms per slot (normally 2) and no ⚠ over. Extras (confirmed but no room) → Moved with the add-on offer, re-booked on another day in Vagaro. Then the live calendar = the board.', act:{roster:'next'}, cls:'checkpoint'},
- {t:'17:30', id:'n_rep', title:'Next-day status report', desc:'Send tomorrow’s snapshot: confirmation rate (of everything booked) · live calendar · canceled / moved per location + H&S coverage.', act:{report:'next'}, cls:'checkpoint'},
+ {t:'17:30', id:'n_rep', title:'Next-day status report', desc:'Send tomorrow’s snapshot: confirmation rate (of everything booked, ✓✓ included) · live calendar · canceled / moved + H&S coverage.', act:{report:'next'}, cls:'checkpoint'},
  {t:'18:00', id:'n_handoff', title:'Final sweep + handoff list', desc:'Cross-check tomorrow’s board vs the LIVE Vagaro calendar — they must match 1:1. Leave the unresolved list for tomorrow morning.', act:{report:'next'}, cls:'checkpoint'}
+],
+two: [
+ {t:'09:45', id:'t_roster', title:'Check the roster for 2 days ahead', desc:'Every appointment of that day must be on the roster with its phone before the 2-days-before texts (the morning file covers 2 months).', act:{roster:'two'}, cls:'checkpoint'},
+ {t:'10:00', id:'t_blast', title:'2-days-before texts', desc:'<b>Automatic</b> (Mon–Fri) to everyone booked for that day (Confirmed included; front-desk “No confirmation required” is skipped). A YES gets “Confirmed — details” by itself. No texts when that day is a Sunday or Monday (closed): those clients follow the booked-late flow.', act:{send:'twoday_blast', track:'two'}},
+ {t:'12:00', id:'t_replies', title:'Handle the 2-day replies', desc:'Answers that are not a clear YES (questions, changes, cancellations) stay in Replies for you. Update the roster as you go.'},
+ {t:'16:30', id:'t_check', title:'CHECKPOINT — 2 days ahead', desc:'Roster vs the Vagaro calendar for that day: new bookings added, moved or canceled ones updated.', cls:'checkpoint'}
 ]};
 
 function dayKey(){ var d=miamiNow(); return 'solea_tl_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
@@ -2352,7 +2371,7 @@ function tlTap(el, ev){
 function resetDay(){ localStorage.removeItem(dayKey()); renderLanes(); }
 function taskById(id){
   var found=null;
-  ['same','next'].forEach(function(tr){ TL[tr].forEach(function(t){ if(t.id===id) found=t; }); });
+  ['same','next','two'].forEach(function(tr){ TL[tr].forEach(function(t){ if(t.id===id) found=t; }); });
   return found;
 }
 function actButtons(tk){
@@ -2364,11 +2383,11 @@ function actButtons(tk){
   return '<div class="acts">'+out.join('')+'</div>';
 }
 /* Timeline tasks that follow the time of ⚙ Settings → Messages → Default send times */
-var TL_SEND_KIND = {s_blast:'sameday_blast', n_blast:'nextday', n_leaving:'leaving', s_eodrem:'eod_reminder'};   /* No-show: automatic every hour, keeps its own time */
+var TL_SEND_KIND = {s_blast:'sameday_blast', n_blast:'nextday', t_blast:'twoday_blast', n_leaving:'leaving', s_eodrem:'eod_reminder'};   /* No-show: automatic every hour, keeps its own time */
 function renderLanes(){
   var now = miamiNow(), nowM = now.getHours()*60+now.getMinutes();
   var checks = getChecks(), left = 0;
-  ['same','next'].forEach(function(tr){
+  ['same','next','two'].forEach(function(tr){
     var tasks = TL[tr].map(function(t){ var k = TL_SEND_KIND[t.id]; return k ? Object.assign({}, t, {t: sendTimeFor(k)}) : t; })
                      .sort(function(a,b){ return mins(a.t) - mins(b.t); }), cur=-1, html='', hid = tlHiddenGet(), nHid = 0;
     for(var i=0;i<tasks.length;i++){ if(nowM>=mins(tasks[i].t)) cur=i; }
@@ -2391,6 +2410,12 @@ function renderLanes(){
     });
     if(nHid) html += '<button class="tl-hidbtn" onclick="tlShowHidden(\''+tr+'\')">'+(TLSHOW[tr] ? 'Hide them again' : 'Show hidden ('+nHid+')')+'</button>';
     var laneEl = document.getElementById('lane-'+tr);
+    if(tr === 'two'){
+      var d2 = trackDate('two'), dw = new Date(d2+'T12:00:00').getDay(), sub = document.getElementById('lane-two-sub');
+      if(sub) sub.textContent = wkShortDay(d2)+' '+(+d2.split('-')[2])+' · the book of 2 days ahead';
+      if(dw === 0 || dw === 1) html = '<div class="tl-closed">'+(dw === 0 ? 'Sunday' : 'Monday')+' is closed — no 2-days-before texts today. Tuesday clients follow the booked-late flow (Day-before confirmation on Monday).</div>' + html;
+      if(miamiNow().getDay() === 6 || miamiNow().getDay() === 0) html = '<div class="tl-closed">No 2-days-before texts on Saturday or Sunday.</div>' + html;
+    }
     laneEl.innerHTML = html;
     laneEl.classList.toggle('showhid', !!TLSHOW[tr]);
   });
@@ -2566,11 +2591,22 @@ function setRosterLang(date, loc, slot, idx, lang, auto, sug){
   if(date === bdate() && loc === LOC_ID){ rows = readLocal(date, loc).rows; renderBoard(); }
 }
 
-/* Same-day blast (9:00): Confirmed → Good Morning · Pending / Left VM → Didn't double-confirm yet.
+/* v2.3.30 — the text follows the client's flow (same rules as the automatic texts):
+   Same-day (9:00): final-confirmed ✓✓ → Same-day reminder · Confirmed → Same-day confirmation · Pending / Left VM → Didn't confirm yet.
+   Day before (9:30): got the 2-days text (#D2) → Final confirmation (Confirmed) / Not confirmed yet (deposit or not) · booked late → Day-before confirmation.
+   2 days before (10:00): everyone → 2 days before — confirmation request.
    El mensaje se fija al abrir la cola, para que no cambie si luego cambias el estado del cliente. */
 var BLAST_STATUSES = ['Confirmed', '', 'Left VM'];
+function sameDayPick(c){ return c.status === 'Confirmed' ? (c.fc && c.d2 ? 'sd_reminder' : 'gm') : 'nodouble'; }
+function dayBeforePick(c){
+  if(!c.d2) return 'nextday';
+  if(c.status === 'Confirmed') return 'd1_final';
+  return c.dep ? 'd1_noconf' : 'd1_noconf_nodep';
+}
 function pickMessage(baseId, client){
-  if(baseId === 'sameday_blast') return client._pick || (client.status === 'Confirmed' ? 'gm' : 'nodouble');
+  if(baseId === 'sameday_blast') return client._pick || sameDayPick(client);
+  if(baseId === 'nextday') return client._pick || dayBeforePick(client);
+  if(baseId === 'twoday_blast') return 'd2_confirm';
   /* deposit or not, "Good Morning" asks for the confirmation first — "Thank you for confirming" only after the client answers YES */
   return baseId;
 }
@@ -2579,7 +2615,15 @@ function startSend(msgId, track){
   loadRoster(date, {fresh:true}).then(function(list){       /* always the current sheet, never a stale local copy */
     if(msgId === 'sameday_blast'){
       SQ.list = list.filter(function(r){ return BLAST_STATUSES.indexOf(r.status||'') !== -1; });
-      SQ.list.forEach(function(r){ r._pick = (r.status === 'Confirmed') ? 'gm' : 'nodouble'; });
+      SQ.list.forEach(function(r){ r._pick = sameDayPick(r); });
+    } else if(msgId === 'nextday'){
+      /* booked late: still pending · 2-day flow: pending, or Confirmed without the final ✓✓ */
+      SQ.list = list.filter(function(r){ return (r.d2 && r.status === 'Confirmed' && !r.fc) || DONE_STATUSES.indexOf(r.status) === -1; });
+      SQ.list.forEach(function(r){ r._pick = dayBeforePick(r); });
+    } else if(msgId === 'twoday_blast'){
+      SQ.list = list.filter(function(r){ return r.status === 'Confirmed' || DONE_STATUSES.indexOf(r.status) === -1; });
+    } else if(msgId === 'leaving'){
+      SQ.list = list.filter(function(r){ return (r.d2 && r.status === 'Confirmed' && !r.fc) || DONE_STATUSES.indexOf(r.status) === -1; });
     } else if(msgId === 'noshow_15'){
       SQ.list = list.filter(function(r){ return r.status === 'No-show'; });
     } else if(msgId === 'eod_reminder'){
@@ -2598,7 +2642,7 @@ function renderSend(){
   if(!SQ.list.length){
     box.innerHTML = '<div class="sq-empty"><div class="big">🎉</div>'
       + '<div style="font-family:Montserrat;font-weight:800;font-size:18px;color:var(--dark)">Nobody left to text</div>'
-      + '<div style="margin-top:6px">'+(SQ.msgId==='noshow_15' ? 'Nobody is marked No-show for '+fmtDate(SQ.date)+'.' : SQ.msgId==='eod_reminder' ? 'No clients were added to the roster today for '+fmtDate(SQ.date)+'.' : 'Everyone on the '+(SQ.override ? fmtDate(SQ.date) : (SQ.track==='same'?'same-day':'next-day'))+' roster is already confirmed, canceled or rescheduled.')+'</div>'
+      + '<div style="margin-top:6px">'+(SQ.msgId==='noshow_15' ? 'Nobody is marked No-show for '+fmtDate(SQ.date)+'.' : SQ.msgId==='eod_reminder' ? 'No clients were added to the roster today for '+fmtDate(SQ.date)+'.' : 'Everyone on the '+(SQ.override ? fmtDate(SQ.date) : (SQ.track==='same'?'same-day':SQ.track==='two'?'2-days-ahead':'next-day'))+' roster is already '+(SQ.msgId==='twoday_blast'?'texted, canceled or rescheduled.':'confirmed, canceled or rescheduled.'))+'</div>'
       + '<div class="sq-endbtns"><button class="btn primary" onclick="closeSend()">Close</button></div></div>';
     return;
   }
@@ -2683,6 +2727,13 @@ document.addEventListener('keydown', function(e){
   else if(e.key === 'Home'){ e.preventDefault(); items[0].focus(); }
   else if(e.key === 'End'){ e.preventDefault(); items[items.length-1].focus(); }
 });
+/* [Day] → "Friday, Dec 5" / "viernes 5 de diciembre" (same as the server) */
+function dayLabel(date, lang){
+  var p = String(date||'').split('-'); if(p.length !== 3) return '';
+  var dt = new Date(Date.UTC(+p[0], +p[1]-1, +p[2])), w = dt.getUTCDay(), m = +p[1]-1, d = +p[2];
+  return lang === 'es' ? ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][w]+' '+d+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m]
+                       : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][w]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]+' '+d;
+}
 function fillMessage(text, c, date, lang){
   var L = LOCINFO[c.loc];
   var lm = lang==='es' ? L.landmark_es : L.landmark_en;
@@ -2690,6 +2741,7 @@ function fillMessage(text, c, date, lang){
     .replace(/\[Name\]/g, firstName(c.client))
     .replace(/\[Time\]/g, fmtTime(c.slot))
     .replace(/\[Date\]/g, fmtDate(date))
+    .replace(/\[Day\]/g, dayLabel(date, lang))
     .replace(/\{ADDRESS\}/g, L.address)
     .replace(/\{PHONE\}/g, L.phone)
     .replace(/\{LANDMARK\}/g, lm)
@@ -2729,7 +2781,7 @@ var RZ = {date:'', loc:'brickell', rows:[], removed:[]};
 /* arg: 'same' | 'next' | 'YYYY-MM-DD' | undefined (= the date shown on the Roster tab) */
 function openRoster(arg){
   var date;
-  if(arg === 'same' || arg === 'next') date = trackDate(arg);
+  if(arg === 'same' || arg === 'next' || arg === 'two') date = trackDate(arg);
   else if(arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)) date = arg;
   else date = bdate() || todayMiami();
   RZ.date = date; RZ.loc = LOC_ID; RZ.removed = [];
@@ -3287,7 +3339,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.35';
+var HUB_EXPECTED_SERVER = '2.1.36';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3518,13 +3570,13 @@ function renderSending(){
     + '<button class="start-btn'+(on?' on':'')+'" onclick="toggleSending()">'+(on?'⛔ Turn sending OFF':'✅ Turn sending ON')+'</button></div>'
     + '<div class="set-note" style="margin:6px 0 10px">While it is OFF nothing can be sent or scheduled, and messages already scheduled stay on hold. With it ON, lists you send by hand still need your approval; the automatic messages below go out by themselves.</div>'
     + '<div class="set-sub" style="margin-top:14px">Automatic messages <span class="set-note">(sent by the system, no approval needed)</span></div>'
-    + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Every day at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client.')
-    + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client. (It does not use the No-show time of Default send times.)')
-    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (same-day · next-day · leaving)', 'Only on the days ticked below, and only if a <b>Brickell appointments file</b> was imported <b>that day</b> (📥 Import in the hub or the Solea Imports Drive folder). After each import the language of today’s and tomorrow’s clients is checked first. <b>Same-day</b> at '+sendTimeFor('sameday_blast')+' (if the file comes later, until 12 PM): Confirmed (with or without deposit) → “Good Morning — double confirmation” · pending / Left VM → “Didn’t double-confirm yet”. <b>Next-day</b> at '+sendTimeFor('nextday')+' (if later, until the “Leaving for the day” time, '+sendTimeFor('leaving')+'): tomorrow’s unconfirmed clients → “Next-day confirmation request”. <b>Leaving for the day</b> at '+sendTimeFor('leaving')+' (if later, until 4 PM): tomorrow’s clients still unconfirmed → “Leaving for the day”. 15 minutes before the same-day texts, Telegram sends a 🛫 pre-flight check (file, sending, GHL, language, warnings). Nobody gets the same kind of text twice in a day, including texts sent by hand. <b>Safeguards:</b> the file must include the day being texted; clients with an import warning not marked ✓ Reviewed (time changed / not in the file) are skipped; and 10 minutes before, Telegram shows the list with a ⛔ Cancel button (owner only) — only the clients on that list are texted; anyone added later is left for you. “New” clients (booked today for tomorrow) never get the next-day or leaving texts: they get the EOD Reminder. A file imported in the morning (before the same-day time) never marks anyone as “new”: those bookings were made on earlier days. <b>Brickell only</b> for now.')
+    + autoRow('AUTO_EOD', c.autoEod, 'EOD Reminder', 'Monday to Friday at '+sendTimeFor('eod_reminder')+' (Miami) the system texts the clients whose appointment was added to the roster <b>today</b> and is for <b>tomorrow</b>. One text per client. Not on Saturday or Sunday.')
+    + autoRow('AUTO_NOSHOW', c.autoNoshow, 'No-show follow-up', 'Monday to Friday, every hour on the hour, 9 AM to 8 PM (Miami), the system texts every client of <b>today</b> marked <b>No-show</b>. One text per client. Not on Saturday or Sunday. (It does not use the No-show time of Default send times.)')
+    + autoRow('AUTO_CONFIRM_SEND', !!c.autoConfirm, 'Automatic confirmation texts (2 days before · day before · same day)', 'Only on the days ticked below (keep Monday to Saturday: Saturday sends only the same-day texts of Saturday appointments; Sunday never sends), and only if a <b>Brickell appointments file</b> was imported <b>that day</b> that includes the day being texted. After each import the language of today’s and tomorrow’s clients is checked first. <b>2 days before</b> at '+sendTimeFor('twoday_blast')+': everyone booked for that day (Confirmed included) → “2 days before — confirmation request” (the client is marked as 2-day flow). <b>Day before</b> at '+sendTimeFor('nextday')+': 2-day clients → “Final confirmation” (Confirmed) or “Not confirmed yet” (with or without the deposit line, from the $ column) · clients who did not get the 2-days text (Tuesday appointments, or booked less than 3 days ahead) → “Day-before confirmation”. <b>Leaving for the day</b> at '+sendTimeFor('leaving')+': tomorrow’s clients still without their confirmation (2-day clients without ✓✓ included). <b>Same day</b> at '+sendTimeFor('sameday_blast')+': final-confirmed ✓✓ → “Same-day reminder” (no reply needed) · other Confirmed → “Same-day confirmation” · pending / Left VM → “Didn’t confirm yet”. Nothing is ever canceled automatically. <b>Telegram at 8:30 AM:</b> one message with the pre-flight check and the list of every automatic text of the day, each kind with its ⛔ Cancel button (owner only) — only the clients on that list are texted; anyone added later is left for you (if the file arrives late, a list comes 10 minutes before). On Mondays it also lists the weekend replies. Nobody gets the same kind of text twice, including texts sent by hand. Clients with an import warning not marked ✓ Reviewed are skipped. “New” clients (booked today for tomorrow) get the EOD Reminder instead of the day-before texts; a file imported in the morning never marks anyone as “new”. <b>Brickell only.</b>')
     + '<div class="set-row" style="margin:-2px 0 12px 74px;flex-wrap:wrap"><b>Days:</b> '
       + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-acday="'+(i+1)+'" '+((c.autoConfirmDays||['1','2','3','4','5','6']).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveAutoConfirmDays()"> '+d+'</label>'; }).join('') + '</div>'
-    + autoRow('AUTO_CONFLONG', c.autoNextDay !== false, 'Confirmed — full details (next day)', 'When a client with an appointment <b>tomorrow</b> answers a clear <b>YES</b> to “Next-day confirmation request” or “Leaving for the day”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Confirmed — full details”. Once per client, only the day before (7 AM–8 PM). A YES that arrives too late is only marked Confirmed, with no text. Canceled clients are never reactivated. <b>Brickell only</b> for now.')
-    + autoRow('AUTO_TYCONFIRM', c.autoThanks !== false, 'Thank you for confirming (double confirmation)', 'When a client of <b>today</b> answers a clear <b>YES</b> to “Good Morning — double confirmation” or “Didn’t double-confirm yet”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Thank you for confirming”. Once per client, 7 AM–8 PM, only before their appointment. Unclear answers (questions, “no”, change of time…) stay in Replies for a person. <b>Brickell only</b> for now.')
+    + autoRow('AUTO_CONFLONG', c.autoNextDay !== false, 'Automatic replies — 2 days before & day before', 'Monday to Friday, 7 AM–8 PM. A clear <b>YES</b> to “2 days before” → <b>Confirmed</b> + “Confirmed — details”. A YES to “Final confirmation”, “Not confirmed yet” or “Leaving” (2-day clients) → <b>Confirmed ✓✓</b> + “Thank you — final”. A YES to “Day-before confirmation” or “Leaving” (booked late) → <b>Confirmed</b> + “Confirmed — full details”. Once per client. A YES that arrives too late is only marked Confirmed. Unclear answers stay in Replies for a person. Canceled clients are never reactivated. <b>Brickell only.</b>')
+    + autoRow('AUTO_TYCONFIRM', c.autoThanks !== false, 'Automatic replies — same day', 'Monday to Friday, 7 AM–8 PM: when a client of <b>today</b> answers a clear <b>YES</b> to “Same-day confirmation” or “Didn’t confirm yet”, the system sets them <b>Confirmed</b> (if they were pending or Left VM) and texts “Thank you for confirming”, only before their appointment. <b>Saturday and Sunday nothing is answered:</b> a clear YES of a client of that day is only set <b>Confirmed</b>, silently (with either of these two switches ON), and Telegram does not alert replies — the Monday 8:30 message lists them. <b>Brickell only.</b>')
     + '<div class="set-note" style="margin:2px 0 10px">They only run while <b>Sending</b> is ON and only for the spas allowed below. Texts come from <b>Messages → ✏ Edit message texts</b>. Everything sent shows in the SENT tab of the Google Sheet as “auto”.</div>'
     + '<div class="set-row"><b>Spas allowed to send:</b> '+chk+'</div>'
     + '<div class="set-row" style="margin-top:10px"><b>Sender number:</b> <input type="text" id="cfg-from" class="set-txt" placeholder="+17864002775 — blank = GHL default" value="'+esc(c.sendFrom||'')+'"> <button class="btn ghost sm" onclick="saveFrom()">Save</button></div>'
@@ -3554,9 +3606,9 @@ function autoRow(key, on, title, desc){
 var SW_INFO = {
   AUTO_EOD:    {f:'autoEod',    name:'The automatic EOD Reminder'},
   AUTO_NOSHOW: {f:'autoNoshow', name:'The automatic No-show follow-up'},
-  AUTO_TYCONFIRM: {f:'autoThanks', name:'The automatic “Thank you for confirming”'},
-  AUTO_CONFIRM_SEND: {f:'autoConfirm', name:'The automatic confirmation texts (same-day · next-day · leaving)'},
-  AUTO_CONFLONG:  {f:'autoNextDay', name:'The automatic “Confirmed — full details (next day)”'},
+  AUTO_TYCONFIRM: {f:'autoThanks', name:'The automatic same-day replies (“Thank you for confirming”)'},
+  AUTO_CONFIRM_SEND: {f:'autoConfirm', name:'The automatic confirmation texts (2 days before · day before · same day)'},
+  AUTO_CONFLONG:  {f:'autoNextDay', name:'The automatic replies to the 2-days-before and day-before texts'},
   OPP_SYNC:    {f:'oppSync',    name:'Opportunity sync', off:'Confirmed clients will no longer be moved to “Appointment Confirmed” in GHL. Nothing already moved is undone.', on:'When a client becomes Confirmed, their GHL opportunity will be moved to “Appointment Confirmed”.'},
   LANG_DETECT: {f:'langDetect', name:'Automatic language detection', off:'New clients keep the default language (EN). You can still change it by hand.', on:'New clients’ language will be set from their last messages in GHL.'},
   REPLY_ALERTS: {f:'replyAlerts', name:'Telegram alerts for replies', off:'You will no longer get a Telegram message when a roster client writes something that needs attention.', on:'You will get a Telegram message when a Brickell roster client writes something that needs attention (9 AM–6 PM).'},
@@ -3591,9 +3643,10 @@ function saveFrom(){
   cfgSet('GHL_FROM_NUMBER', v, v ? 'Sender number saved' : 'Sender number cleared').then(loadSrvCfg).then(renderSending);
 }
 /* ---------- Messages: default send times ---------- */
-var SEND_KINDS = [['sameday_blast','Same-day blast (Good Morning)','on the day of the appointment','09:00'],
-                  ['nextday','Next-day confirmation','the day before','10:30'],
-                  ['leaving','Leaving for the day','the day before','15:00'],
+var SEND_KINDS = [['sameday_blast','Same-day texts (reminder / confirmation)','on the day of the appointment','09:00'],
+                  ['nextday','Day-before texts','the day before','09:30'],
+                  ['twoday_blast','2 days before — confirmation','2 days before','10:00'],
+                  ['leaving','Leaving for the day','the day before','14:00'],
                   ['eod_reminder','EOD Reminder','the day before','19:00'],
                   ['noshow_15','No-show follow-up','on the day of the appointment','17:00']];
 function sendTimeFor(kind){
@@ -4170,8 +4223,8 @@ function tySend(){
    (same day + same message + same phone) and anyone whose location is not enabled.
    At the scheduled time the server re-checks every client against the roster and skips whoever no longer fits.
    ================================================================ */
-var GSEND = {sameday_blast:'Same-day blast', nextday:'Next-day confirmation', leaving:'Leaving for the day', cancel_noconf:'Cancel — no confirmation', eod_reminder:'EOD Reminder', noshow_15:'No-show follow-up'};
-var GSCHED = {sameday_blast:1, nextday:1, leaving:1, eod_reminder:1, noshow_15:1};      /* the cancellation text is never scheduled */
+var GSEND = {sameday_blast:'Same-day texts', nextday:'Day-before texts', twoday_blast:'2 days before — confirmation', leaving:'Leaving for the day', cancel_noconf:'Cancel — no confirmation', eod_reminder:'EOD Reminder', noshow_15:'No-show follow-up'};
+var GSCHED = {sameday_blast:1, nextday:1, twoday_blast:1, leaving:1, eod_reminder:1, noshow_15:1};      /* the cancellation text is never scheduled */
 var GS = {items:[], date:'', kind:'', title:'', enabled:false, locs:[], sending:false, done:false, abort:false, mode:'now', sdate:'', stime:'', sched:false};
 function gsKey(){ return localStorage.getItem('solea_hub_key') || ''; }
 function addDays(dstr, n){ var p = dstr.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+n); return ymd(d); }
@@ -4189,7 +4242,7 @@ function miamiToISO(date, hhmm){
   return new Date(res).toISOString();
 }
 function gsDefaultWhen(kind, apptDate){
-  var off = {sameday_blast:0, nextday:-1, leaving:-1, eod_reminder:-1, noshow_15:0}[kind];
+  var off = {sameday_blast:0, nextday:-1, twoday_blast:-2, leaving:-1, eod_reminder:-1, noshow_15:0}[kind];
   return {date:addDays(apptDate, off == null ? 0 : off), time:sendTimeFor(kind)};
 }
 function gsOpen(){
@@ -4207,7 +4260,7 @@ function gsOpen(){
       SQ.list.forEach(function(c){
         var mid = pickMessage(SQ.msgId, c), lang = sqLang(c);
         var text = fillMessage(MESSAGES[mid][lang], c, SQ.date, lang), variants;
-        if(SQ.msgId === 'sameday_blast'){      /* the right text is chosen by the status the client has at send time */
+        if(SQ.msgId === 'sameday_blast' && mid !== 'sd_reminder'){      /* the right text is chosen by the status the client has at send time */
           variants = [{when:'confirmed', msgId:'gm', text:fillMessage(MESSAGES.gm[lang], c, SQ.date, lang)},
                       {when:'pending', msgId:'nodouble', text:fillMessage(MESSAGES.nodouble[lang], c, SQ.date, lang)}];
         } else variants = [{when:'any', msgId:mid, text:text}];
@@ -4252,7 +4305,7 @@ function gsRender(){
     + '<input type="date" value="'+GS.sdate+'" onchange="GS.sdate=this.value;gsRender()" style="margin:0 6px"> at '
     + '<input type="time" value="'+GS.stime+'" onchange="GS.stime=this.value;gsRender()" style="margin:0 6px"> <b>Miami time</b> — '+esc(gsWhenLabel())
     + '<div style="font-size:12px;margin-top:6px">This list is your approval. At that time the server checks each client again and <b>skips</b> anyone whose status, appointment time or language changed. You can cancel pending messages from the Timeline tab.'
-    + (GS.kind==='sameday_blast' ? ' The text switches between “Good Morning” (confirmed) and “not confirmed yet” according to the status the client has at that moment.' : '')+'</div></div>';
+    + (GS.kind==='sameday_blast' ? ' The text switches between “Same-day confirmation” (confirmed) and “Didn’t confirm yet” according to the status the client has at that moment (final-confirmed ✓✓ clients always get the reminder).' : '')+'</div></div>';
   if(!GS.items.length) html += '<div class="imp-note">Nobody on this queue.</div>';
   else{
     html += '<table class="rep"><tr><th></th><th>Client</th><th>Message</th><th></th></tr>';
@@ -4363,7 +4416,7 @@ function gsSchedChunk(chunk, iso){
    9) SCHEDULED LIST — shown in the Timeline tab (pending + results of the last 3 days)
    ================================================================ */
 var SCHED = {rows:[], err:'', last:0};
-var KIND_LABEL = {sameday_blast:'Same-day blast', nextday:'Next-day confirmation', leaving:'Leaving for the day', eod_reminder:'EOD Reminder', noshow_15:'No-show follow-up'};
+var KIND_LABEL = {sameday_blast:'Same-day texts', nextday:'Day-before texts', twoday_blast:'2 days before', leaving:'Leaving for the day', eod_reminder:'EOD Reminder', noshow_15:'No-show follow-up'};
 function loadSched(){
   if(!online() || !gsKey()) return Promise.resolve();
   return fetch(WEBAPP_URL+'?action=scheduled'+kq()).then(function(r){ return r.json(); })
@@ -5690,7 +5743,8 @@ function msgDayFor(id){
   var m = MESSAGES[id];
   if(m && m.day === 'yesterday') return yesterdayMiami();      /* seguimiento de no-show del día siguiente */
   if(m && m.day === 'today') return todayMiami();              /* seguimiento de no-show a los 15 min */
-  if(m && m.day === 'tomorrow') return tomorrowMiami();        /* EOD Reminder: clientes de mañana */
+  if(m && m.day === 'tomorrow') return tomorrowMiami();        /* textos del día antes: clientes de mañana */
+  if(m && m.day === 'in2') return in2Miami();                  /* textos de 2 días antes */
   var next = MSG_SECTIONS.some(function(sec){
     return /^next day/i.test(sec.title) && sec.items.some(function(m){ return m.id === id; });
   });
@@ -5744,7 +5798,7 @@ function renderMsgModal(){
   document.getElementById('mm-en').classList.toggle('active', msgLang==='en');
   document.getElementById('mm-es').classList.toggle('active', msgLang==='es');
   document.getElementById('mm-text').innerHTML =
-    esc(currentMsgText()).replace(/\[(Name|Time|Date|NewDate|NewTime)\]/g,'<span class="ph">[$1]</span>');
+    esc(currentMsgText()).replace(/\[(Name|Time|Date|Day|NewDate|NewTime)\]/g,'<span class="ph">[$1]</span>');
   msgSendRender();
 }
 function setMsgLang(l){ msgLang=l; renderMsgModal(); }
@@ -5756,7 +5810,8 @@ function msgClientChanged(){
   renderMsgModal();
 }
 /* ---------- Send the open template to the selected client through GHL ---------- */
-var SERVER_MSG_IDS = ['gm','nodouble','tyconfirm','confirmed_long','nextday','leaving','cancel_noconf','eod_reminder','noshow_15'];
+var SERVER_MSG_IDS = ['gm','nodouble','tyconfirm','confirmed_long','nextday','leaving','cancel_noconf','eod_reminder','noshow_15',
+                      'd2_confirm','d2_details','d1_final','d1_noconf','d1_noconf_nodep','d1_thanks','sd_reminder'];
 var MSGSEND = {busy:false, note:''};
 function msgSendState(){
   if(!MESSAGES[msgCur]) return {ok:false, why:''};
@@ -6046,6 +6101,8 @@ function loadNoReply(force){
     }).catch(function(){});
 }
 /* ✅✅ = the client answered YES to today's double-confirmation text; the system confirmed them and sent "Thank you for confirming" */
+/* v2.3.30 — ✓✓ final confirmation (YES the day before, 2-day flow): read from the row's notes (#FC) */
+function fcBadge(r){ return /#FC/.test((r && r.notes) || '') ? '<span class="hb fc" title="Final confirmation ✓✓ — replied YES the day before">✓✓</span>' : ''; }
 function dcBadge(phone){
   if(phone && NR.nd && NR.ndDate === bdate() && NR.nd[phone]){                 /* tomorrow: confirmed by reply → "full details" sent */
     var tn = NR.nd[phone];
