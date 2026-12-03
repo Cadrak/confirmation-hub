@@ -112,8 +112,6 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .slot-head{display:flex;align-items:center;gap:12px;background:var(--primary-soft);padding:9px 16px;flex-wrap:wrap}
 .slot-head .time{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--primary-dark)}
 .slot-head .stat{font-size:12px;color:var(--gray)}
-.slot-head .tgt{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gray)}
-.slot-head .tgt input{width:44px;border:1px solid #cfe3e2;border-radius:8px;padding:3px 6px;text-align:center;font-weight:700}
 .addrow{background:var(--primary);color:#fff;border:none;border-radius:14px;width:26px;height:26px;font-size:16px;font-weight:800;cursor:pointer;line-height:1}
 .brow{display:grid;grid-template-columns:minmax(115px,1.2fr) minmax(92px,.9fr) 60px 72px 34px minmax(100px,.95fr) minmax(138px,1.1fr) 34px;gap:6px;padding:7px 12px;border-top:1px solid #eef5f5;align-items:center}
 /* DAY BOARD rows (read-mostly) */
@@ -589,6 +587,18 @@ select.agent option{color:#1c2b33;background:#fff}
 .set-tabs button.active{color:var(--dark);border-bottom-color:var(--primary)}
 .set-pane{display:none}
 .set-pane.active{display:block}
+/* v2.3.31 — Settings password (Rooms, Messages, Reports) */
+.set-tabs button.lk::after{content:' 🔒';font-size:11px}
+.adm-lock{display:none;padding:26px 6px 18px}
+.adm-lock.active{display:block}
+.adm-box{max-width:340px;margin:0 auto;text-align:center;background:#f7fbfb;border:1px solid #e3f0f0;border-radius:16px;padding:24px 20px}
+.adm-ico{font-size:30px;margin-bottom:6px}
+.adm-box h3{font-family:'Montserrat',sans-serif;font-size:16px;margin-bottom:6px}
+.adm-box p{font-size:13px;color:var(--gray);margin-bottom:14px;line-height:1.45}
+.adm-box input{width:100%;border:1px solid #cfe3e2;border-radius:12px;padding:10px 14px;font-size:16px;text-align:center;margin-bottom:10px;background:#fff}
+.adm-box .btn{width:100%}
+#adm-msg{font-size:12.5px;color:#a03636;margin-top:10px;min-height:18px}
+#adm-bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 8px}
 .set-pill{display:inline-block;border-radius:12px;padding:4px 12px;font-size:12.5px;font-weight:800;font-family:'Montserrat',sans-serif}
 .set-chk{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:13px;cursor:pointer}
 .set-num{width:72px;border:1px solid #cfe3e2;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center}
@@ -780,10 +790,6 @@ button.sqp{cursor:pointer}
   .slot-head .time{font-size:14.5px;white-space:nowrap}
   .slot-head .stat{display:none}
   .slot-head .mstat{display:inline;font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .slot-head .tgt{gap:2px;flex:0 0 auto}
-  .slot-head .tgt .tlb{display:none}
-  .slot-head .tgt .mtg{display:inline;font-style:normal;font-size:13px}
-  .slot-head .tgt input{width:34px;padding:4px 2px;min-height:30px}
   /* client card: 2 lines + optional note, colour stripe by status */
   .drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 10px 7px 10px;border-top:1px solid #e6eeee;border-left:4px solid var(--stc,var(--blue-b))}
   .drow > .dtag,.drow > .dep,.drow > .dnote,.drow > .blockbtn.ed{display:none}
@@ -996,7 +1002,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.30">Confirmation Hub <span class="hver">2.3.30</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.31">Confirmation Hub <span class="hver">2.3.31</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1138,6 +1144,17 @@ button.sqp{cursor:pointer}
       <button id="stab-messages" onclick="setSettingsTab('messages')"><span class="m-em">💬 </span>Messages</button>
       <button id="stab-reports" onclick="setSettingsTab('reports')"><span class="m-em">📊 </span>Reports</button>
       <button id="stab-system" onclick="setSettingsTab('system')"><span class="m-em">🖥️ </span>System</button>
+    </div>
+    <div id="adm-bar" style="display:none"></div>
+    <div class="adm-lock" id="adm-lock">
+      <div class="adm-box">
+        <div class="adm-ico">🔒</div>
+        <h3>Manager password</h3>
+        <p>Rooms, Messages and Reports are locked. Enter the Settings password to open them. It is saved on this device.</p>
+        <input id="adm-pass" type="password" autocomplete="off" placeholder="Settings password" onkeydown="if(event.key==='Enter')adminSubmit()">
+        <button class="btn primary" onclick="adminSubmit()">Unlock</button>
+        <div id="adm-msg"></div>
+      </div>
     </div>
 
     <div class="set-pane active" id="spane-general">
@@ -1412,6 +1429,7 @@ function drFlush(){
     .then(function(d){
       DR_BUSY = false;
       if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ localStorage.setItem('solea_dr_pending', JSON.stringify(drPending().filter(function(q){ return !(q.date===p.date && q.loc===p.loc); }))); adminFail(); return; }
       if(d && d.ok){
         localStorage.setItem('solea_dr_pending', JSON.stringify(drPending().filter(function(q){ return !(q.date===p.date && q.loc===p.loc && String(q.rooms)===String(p.rooms)); })));
         if(drPending().length) drFlush();
@@ -1450,6 +1468,7 @@ function wrFlush(){
     .then(function(d){
       WR_BUSY = false;
       if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ localStorage.setItem('solea_wr_pending', JSON.stringify(wrPending().filter(function(q){ return !(q.loc===p.loc && q.dow===p.dow); }))); adminFail(); return; }
       if(d && d.ok){
         localStorage.setItem('solea_wr_pending', JSON.stringify(wrPending().filter(function(q){ return !(q.loc===p.loc && q.dow===p.dow && String(q.rooms)===String(p.rooms)); })));
         if(wrPending().length) wrFlush();
@@ -2092,7 +2111,6 @@ function renderBoard(){
       + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
       + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
       + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>'
-      + '<span class="tgt"><span class="tlb">Rooms</span><i class="mtg" aria-hidden="true">⚙</i><input type="number" min="0" max="12" value="'+s.target+'"'+(dayRoomsGet(bdate(), LOC_ID)!=null?' disabled title="This day has its own rooms rule — change it in ⚙ Settings → Rooms per day"':'')+' onchange="setTarget(\''+slot+'\', this.value)"></span>'
       + '</div>';
     for(var i=0;i<count;i++){
       var r = rows[slot+'|'+i] || {client:'',source:'',notes:'',status:'',blocked:false};
@@ -3339,7 +3357,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.36';
+var HUB_EXPECTED_SERVER = '2.1.37';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3374,6 +3392,7 @@ function saveAppSetting(key, obj){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); return false; }
+      if(d && d.error === 'admin'){ adminFail(); return false; }
       if(!d || !d.ok){ toast('⚠ Not saved: '+((d && d.error) || 'no answer')); return false; }
       return true;
     }).catch(function(){ toast('⚠ Could not reach the server'); return false; });
@@ -3391,6 +3410,7 @@ function cfgSet(name, value, okMsg){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); return null; }
+      if(d && d.error === 'admin'){ adminFail(); return null; }
       if(!d || !d.ok){ toast('⚠ Not saved: '+((d && d.error) || 'no answer')); return null; }
       if(okMsg) toast(okMsg);
       return d;
@@ -3406,11 +3426,16 @@ function openSettings(){
   mSetSync(true);
 }
 function closeSettings(){ byId('settings-modal').classList.remove('open'); mSetSync(false); }
-function setSettingsTab(t){
+function setSettingsTab(t, noCheck){
   SET_TAB = t;
+  var locked = !!ADMIN_TABS[t] && !adminOpen();
   ['general','rooms','messages','reports','system'].forEach(function(x){
-    byId('stab-'+x).classList.toggle('active', x === t); byId('spane-'+x).classList.toggle('active', x === t);
+    byId('stab-'+x).classList.toggle('active', x === t); byId('spane-'+x).classList.toggle('active', x === t && !locked);
   });
+  byId('adm-lock').classList.toggle('active', locked);
+  adminTabsMark(); adminBar(t);
+  if(!noCheck && online() && (ADMIN_TABS[t] || ADM.set === null)) adminCheck();
+  if(locked){ byId('adm-msg').textContent = ''; setTimeout(function(){ var i = byId('adm-pass'); if(i && settingsOpen()) i.focus(); }, 60); return; }
   var live = function(tab){ return settingsOpen() && SET_TAB === tab; };
   if(t === 'rooms'){
     renderRoomsDefault(); renderSettingsRooms(true);
@@ -3420,6 +3445,78 @@ function setSettingsTab(t){
   if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); }
   if(t === 'system') loadStatus();
   if(t === 'general'){ renderStatusEditor(); renderSunnyRow(); loadSrvCfg(); }
+}
+/* ---------- v2.3.31 — Settings password ----------
+   Rooms, Messages and Reports open only with the manager password (ADMIN_PASS in Apps Script → Script Properties).
+   Asked once per device: the server gives back a session token (never the password), kept in this browser.
+   The server refuses changes from those tabs without the token, so the lock is not only on screen.
+   Apps Script: cerrarSesionesAdmin() closes every device · cerrarTodasLasSesiones() also asks for the hub key again.
+   With no ADMIN_PASS set, the tabs stay open and show a note. */
+var ADMIN_TABS = {rooms:1, messages:1, reports:1};
+var ADM = {set:null, checking:false};
+function adminTok(){ return localStorage.getItem('solea_admin_tok') || ''; }
+function adminOpen(){ return !online() || ADM.set === false || !!adminTok(); }
+function adminTabsMark(){
+  Object.keys(ADMIN_TABS).forEach(function(t){ var b = byId('stab-'+t); if(b) b.classList.toggle('lk', online() && !adminOpen()); });
+}
+function adminBar(t){
+  var bar = byId('adm-bar'); if(!bar) return;
+  if(!ADMIN_TABS[t] || !online() || !adminOpen() || ADM.set === null && !adminTok()){ bar.innerHTML = ''; bar.style.display = 'none'; return; }
+  bar.style.display = '';
+  bar.innerHTML = ADM.set === false
+    ? '<span class="set-note">⚠ No Settings password yet: anyone with the hub key can change these tabs. Add <b>ADMIN_PASS</b> in Apps Script → Script Properties.</span>'
+    : '<span class="set-note">🔓 Unlocked on this device</span> <button class="btn ghost sm" onclick="adminLock()" title="Ask for the password again on this device">🔒 Lock</button>';
+}
+function adminRefresh(){
+  adminTabsMark();
+  if(settingsOpen()) setSettingsTab(SET_TAB, true);
+}
+function adminCheck(){
+  if(!online() || !gsKey() || ADM.checking) return Promise.resolve();
+  ADM.checking = true;
+  return fetch(WEBAPP_URL+'?action=adminchk'+kq()+'&admin='+encodeURIComponent(adminTok())).then(function(r){ return r.json(); })
+    .then(function(d){
+      ADM.checking = false;
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok || typeof d.set !== 'boolean') return;      /* older script: nothing to check */
+      var was = adminOpen() + '|' + ADM.set;
+      ADM.set = d.set;
+      if(d.set && !d.valid && adminTok()){ localStorage.removeItem('solea_admin_tok'); toast('🔒 The Settings password is needed again'); }
+      if(was !== adminOpen() + '|' + ADM.set) adminRefresh();
+    }).catch(function(){ ADM.checking = false; });
+}
+function adminSubmit(){
+  var i = byId('adm-pass'), msg = byId('adm-msg'), v = i.value; if(!v) return;
+  if(!online()){ msg.textContent = 'The hub is in local mode.'; return; }
+  msg.textContent = 'Checking…';
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'adminauth', pass:v, agent:AGENT}))})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      i.value = '';
+      if(d && d.ok){
+        msg.textContent = '';
+        ADM.set = d.set !== false;
+        if(d.admin) localStorage.setItem('solea_admin_tok', d.admin);
+        toast(ADM.set ? '🔓 Unlocked on this device' : 'No Settings password is set yet');
+        adminRefresh(); return;
+      }
+      if(d && d.error === 'locked') msg.textContent = 'Too many wrong tries. Wait '+(d.wait || 15)+' min and try again.';
+      else if(d && d.error === 'pass') msg.textContent = 'Wrong password.'+(d.left > 0 && d.left <= 3 ? ' '+d.left+' tr'+(d.left === 1 ? 'y' : 'ies')+' left before a 15-minute lock.' : '');
+      else msg.textContent = 'Could not check it'+(d && d.error ? ' ('+d.error+')' : '')+'. Try again.';
+    }).catch(function(){ msg.textContent = 'Could not reach the server. Check the connection and try again.'; });
+}
+function adminLock(){
+  localStorage.removeItem('solea_admin_tok');
+  closeTemplates();
+  toast('🔒 Locked on this device');
+  adminRefresh();
+}
+function adminFail(){                            /* the server refused the token (sessions were closed) */
+  localStorage.removeItem('solea_admin_tok');
+  closeTemplates();
+  toast('🔒 The Settings password is needed again');
+  adminRefresh();
 }
 /* ---------- Client statuses editor ---------- */
 var STATUS_COLORS = [['x1','Yellow'],['x2','Teal'],['x3','Coral'],['x4','Slate'],['x5','Green'],['x6','Indigo']];
@@ -3552,6 +3649,7 @@ function clearSlotNumbers(loc){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ adminFail(); return; }
       if(!d || !d.ok){ toast('⚠ Not saved: '+((d && d.error) || 'no answer')); return; }
       clearLocalTargets(loc); repaintRooms(); renderRoomsDefault(); toast(LOC_NAME[loc]+' — time slots back to the normal number');
     }).catch(function(){ toast('⚠ Could not reach the server'); });
@@ -3744,6 +3842,7 @@ function testReportNow(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ adminFail(); return; }
       toast(d && d.ok ? 'Test report sent to Telegram ('+d.sent+' messages)' : '⚠ Test failed: '+((d && d.error) === 'wait' ? 'wait a few seconds' : ((d && d.error) || 'no answer')));
     }).catch(function(){ toast('⚠ Could not reach the server'); });
 }
@@ -4054,7 +4153,7 @@ function stationRun(en){
    The server also checks the key on every read and write, so hiding the page is not the only protection.
    ================================================================ */
 var AUTH = {ok:false, booted:false};
-function withKey(o){ o.hubKey = gsKey(); return o; }
+function withKey(o){ o.hubKey = gsKey(); var a = adminTok(); if(a) o.admin = a; return o; }
 function kq(){ return '&key='+encodeURIComponent(gsKey()); }
 function showLock(msg){
   AUTH.ok = false;
@@ -4067,9 +4166,11 @@ function authFail(msg){
   localStorage.removeItem('solea_hub_key');
   showLock(msg || 'The key is wrong or was changed. Enter it again.');
 }
+/* v2.3.31 — the server answers with a session token; this device keeps the token, never the key itself.
+   Apps Script can close every session (cerrarSesionesHub) and the hub asks for the key again. */
 function authCheck(key){                       /* resolves 'ok' | 'key' | 'offline' */
   return fetch(WEBAPP_URL+'?action=auth&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
-    .then(function(d){ return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
+    .then(function(d){ if(d && d.ok && key) localStorage.setItem('solea_hub_key', d.token || key); return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
     .catch(function(){ return 'offline'; });
 }
 /* KILL SWITCH — the owner can pause the whole hub from the server (Apps Script). The server blocks every
@@ -4100,7 +4201,7 @@ function lockSubmit(){
   document.getElementById('lock-msg').textContent = 'Checking…';
   authCheck(v).then(function(res){
     if(res === 'off'){ pausedShow(true); return; }
-    if(res === 'ok'){ localStorage.setItem('solea_hub_key', v); unlockOk(); }
+    if(res === 'ok'){ unlockOk(); }
     else if(res === 'key') showLock('Wrong key. Try again.');
     else showLock('Could not reach the server. Check the connection and try again.');
   });
@@ -4536,7 +4637,7 @@ function rpIntent(txt){
 function askReplyKey(){
   RPL.keyAsked = true;
   var k = prompt('Replies key (ask your manager). It is saved on this device:', '');
-  if(k && k.trim()){ localStorage.setItem('solea_hub_key', k.trim()); loadReplies(); }
+  if(k && k.trim()){ authCheck(k.trim()).then(function(res){ if(res === 'ok') loadReplies(); else if(res === 'key') toast('⚠ Wrong key'); }); }
 }
 function loadReplies(){
   if(!online()) return Promise.resolve();
