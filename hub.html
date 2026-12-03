@@ -119,6 +119,9 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 @media(max-width:900px){.drow{grid-template-columns:1fr 1fr;padding:10px 12px}}
 .drow .dname{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .dname:hover{color:var(--primary-dark);text-decoration:underline}
+.drow .dname:has(.rslink){display:flex;align-items:center}
+.drow .dname:has(.rslink) > *{flex-shrink:0}
+.drow .dname:has(.rslink) > .nm{flex-shrink:1;min-width:2.5em;overflow:hidden;text-overflow:ellipsis}
 .drow .dtag{font-size:11.5px;color:var(--gray);background:#f2f7f7;border-radius:10px;padding:3px 9px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drow .dtag.src{font-weight:700}
 .drow .dtag.src-solea{background:var(--green);color:#2e7d4f}
@@ -295,6 +298,9 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .imp-card ul{margin:4px 0 0 18px;padding:0;color:var(--dark)}
 .imp-card li{margin:2px 0}
 .imp-card .imp-err{color:#a03636;font-weight:700}
+.imp-card .imp-ok{color:#2e7d4f}
+.rslink{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#e9e4f7;color:#4d3580;font-size:.78em;font-weight:600;cursor:pointer;white-space:nowrap;vertical-align:1px}
+.rslink:hover{background:#dcd3f2}
 .prio{display:flex;gap:10px;flex-wrap:wrap}
 .pcard{flex:1;min-width:130px;border:2px solid;border-radius:12px;text-align:center;padding:9px 8px;font-family:'Montserrat',sans-serif}
 .pcard b{display:block;font-size:14px;font-weight:800}
@@ -797,6 +803,8 @@ button.sqp{cursor:pointer}
   .drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 10px 7px 10px;border-top:1px solid #e6eeee;border-left:4px solid var(--stc,var(--blue-b))}
   .drow > .dtag,.drow > .dep,.drow > .dnote,.drow > .blockbtn.ed{display:none}
   .drow .dname{flex:1 1 0;min-width:0;font-size:15px}
+  .rslink .rst{display:none}
+  .rslink{margin-left:4px;padding:0 5px}
   .drow > select{flex:0 0 auto;width:auto;max-width:44%;min-height:40px;font-size:12.5px;padding:6px 4px}
   .drow .mline{display:flex;flex-basis:100%;align-items:center;gap:8px;min-width:0}
   .drow .mph{font-size:13px;font-weight:700;color:var(--primary-dark);text-decoration:none;white-space:nowrap;padding:8px 0}
@@ -1010,7 +1018,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.34">Confirmation Hub <span class="hver">2.3.34</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.35">Confirmation Hub <span class="hver">2.3.35</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1584,7 +1592,7 @@ function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'
 function todayMiami(){ return ymd(miamiNow()); }
 function stampToday(){ return todayMiami().replace(/-/g,''); }
 function newBadge(r){
-  return (r.created && r.created === todayMiami())
+  return (r.created && r.created === todayMiami() && !/#FROM\d/.test(r.notes||''))
     ? '<span title="Added to the roster today — click to remove the tag (the client will no longer appear in the EOD Reminder list)" style="margin-right:4px;cursor:pointer" onclick="event.stopPropagation();clearNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>'
     : '';
 }
@@ -1594,6 +1602,26 @@ function clearNew(slot, idx){
   r.created = '-'; r._ts = Date.now();
   queueSave(slot, idx); renderBoard();
   toast((r.client||'Client')+' — “new” tag removed · no longer in the EOD Reminder list');
+}
+/* rescheduled / moved: the old appointment carries #TO<date>T<time>, the new one #FROM<date>T<time> (set by the server).
+   Shown next to the name; a click opens that day in the Day Board. */
+function linkOf(notes, kind){
+  var m = String(notes||'').match(kind === 'TO' ? /#TO(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/ : /#FROM(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+  return m ? {date:m[1]+'-'+m[2]+'-'+m[3], slot:(+m[4])+':'+m[5]} : null;
+}
+function linkBadge(r){
+  var out = '';
+  [['FROM','↩️ ','Rescheduled from '], ['TO','➡️ ','Rebooked for ']].forEach(function(k){
+    var l = linkOf(r.notes, k[0]); if(!l) return;
+    var when = fmtDate(l.date)+' '+fmtTime(l.slot), p = l.date.split('-');
+    out += '<span class="rslink" title="'+k[2]+when+' — click to open that day" onclick="event.stopPropagation();goDay(\''+l.date+'\')">'+k[1]+(+p[1])+'/'+(+p[2])+'<span class="rst"> '+esc(l.slot)+'</span></span>';
+  });
+  return out;
+}
+function goDay(d){
+  var el = document.getElementById('bdate'); if(!el) return;
+  if(TAB !== 'board') showTab('board');
+  el.value = d; loadBoard();
 }
 function tomorrowMiami(){ var d=miamiNow(); d.setDate(d.getDate()+1); return ymd(d); }
 function in2Miami(){ var d=miamiNow(); d.setDate(d.getDate()+2); return ymd(d); }
@@ -1762,11 +1790,11 @@ setInterval(outboxFlush, 20000);
    #CONF "confirmed at some point" — set automatically the first time a status becomes
    Confirmed / No confirmation required / Showed / Moved, and KEPT even if the row later
    becomes Canceled or Rescheduled. This is what the confirmation rate is measured on. */
-var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC/g;
+var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}/g;
 /* v2.3.30 — 2-day flow tags, set by the server: #D2 = got the “2 days before” text · #FC = final confirmation ✓✓ (YES the day before) */
 /* language tags: #LLOCK = an agent set the language by hand (never overwritten) · #LCHK = the client's messages were already checked ·
    #LSUGES / #LSUGEN = a hint from the messages that was not clear enough to change the language by itself */
-var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC/g;       /* #D2 / #FC ride along with the language tags so no save ever drops them */
+var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}/g;       /* #D2 / #FC / reschedule links ride along with the language tags so no save ever drops them */
 function lxOf(n){ return (String(n||'').match(LX_RE)||[]).join(' '); }
 function lxClean(lx){ return String(lx||'').replace(/#LSUG(?:ES|EN)/g,'').replace(/#LLOCK/g,'').replace(/#LCHK/g,'').replace(/\s+/g,' ').trim(); }
 function lxLock(lx){ return (lxClean(lx)+' #LCHK #LLOCK').trim(); }                       /* manual change: locked, no suggestion */
@@ -2129,7 +2157,7 @@ function renderBoard(){
       }
       /* booked client — read-only, except status + deposit which stay one-click */
       html += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'">'
-        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+'</span>'
+        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2153,7 +2181,7 @@ function renderBoard(){
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
       html += '<div class="drow'+mStCls(r)+'">'
-        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+esc(r.client)+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+'</span>'
+        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -3373,7 +3401,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.38';
+var HUB_EXPECTED_SERVER = '2.1.39';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6043,7 +6071,7 @@ window.addEventListener('load', fitHeader);
    partial-name phones, or a file that could not be imported. "✓ Reviewed" hides it on every device.
    Also: the phone directory is shared through the server (sheet PHONES).
    ================================================================ */
-var IMPS = {rows:[], at:0, busy:false, newest:'', open:true};
+var IMPS = {rows:[], at:0, busy:false, newest:'', open:true, rsDone:{}, rsList:[]};
 IMPS.open = localStorage.getItem('solea_imp_open') !== '0';
 function impToggle(){ IMPS.open = !IMPS.open; localStorage.setItem('solea_imp_open', IMPS.open ? '1' : '0'); renderImports(); }
 function loadImports(){
@@ -6067,6 +6095,23 @@ function loadImports(){
     .catch(function(){})
     .then(function(){ IMPS.busy = false; renderImports(); });
 }
+/* "Rescheduled?" from the auto-import: the old row becomes Rescheduled and the server links it to the new one */
+function rsMark(btn, n){
+  var x = IMPS.rsList[n]; if(!x) return;
+  var loc = x.loc, date = x.from, slot = x.fromSlot, name = x.name;
+  if(!online()){ toast('Offline — try again when connected'); return; }
+  btn.disabled = true; btn.textContent = '…';
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'reschedmark', loc:loc, date:date, slot:slot, name:name, agent:AGENT}))})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok){ toast('⚠ '+((d && d.error) || 'Could not update it')); btn.disabled = false; btn.textContent = '🔁 Mark old as Rescheduled'; return; }
+      IMPS.rsDone[loc+'|'+date+'|'+slot+'|'+name] = 1;
+      toast(name+' — '+fmtDate(date)+' marked Rescheduled'+(d.linked ? ' · linked to the new appointment' : ''));
+      loadBoard(); renderImports();
+    })
+    .catch(function(){ toast('⚠ Could not reach the server'); btn.disabled = false; btn.textContent = '🔁 Mark old as Rescheduled'; });
+}
 function impSeen(id){
   IMPS.rows.forEach(function(r){ if(r.id === id) r.seen = true; });
   renderImports();
@@ -6079,10 +6124,17 @@ function renderImports(){
   var list = IMPS.rows.filter(function(r){ return !r.seen && (r.status === 'review' || r.status === 'error'); }).reverse();
   if(!online() || !list.length){ el.style.display = 'none'; return; }
   var html = '<div class="nr-head" onclick="impToggle()"><h2>📥 Auto-import '+(IMPS.open?'▾':'▸')+'</h2><span class="nr-sub">'+list.length+' file'+(list.length===1?'':'s')+' to review · Solea Imports folder</span></div>';
+  IMPS.rsList = [];
   if(IMPS.open) html += list.map(function(r){
     var rv = r.review || {}, li = [];
     if(r.status === 'error') li.push('<li class="imp-err">Not imported: '+esc(rv.error || r.summary)+' <span style="color:var(--gray);font-weight:400">— the file is in Solea Imports → Errors</span></li>');
     (rv.moved||[]).forEach(function(x){ li.push('<li>⏱ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' at '+fmtTime(x.slot)+' in Vagaro, but on the roster at '+esc(x.note)+'. Fix the time (✎) or set the old row to Rescheduled.</li>'); });
+    (rv.linked||[]).forEach(function(x){ li.push('<li class="imp-ok">🔁 <b>'+esc(x.name)+'</b> — '+esc(x.status)+' on '+fmtDate(x.from)+' '+fmtTime(x.fromSlot)+' → new appointment '+fmtDate(x.date)+' '+fmtTime(x.slot)+'. Phone, language, Face/Body, deposit, source and notes carried over.</li>'); });
+    (rv.resched||[]).forEach(function(x){
+      var done = IMPS.rsDone[x.loc+'|'+x.from+'|'+x.fromSlot+'|'+x.name], n = IMPS.rsList.push(x) - 1;
+      li.push('<li>🔁 <b>'+esc(x.name)+'</b> — new appointment '+fmtDate(x.date)+' '+fmtTime(x.slot)+' in Vagaro, but still on the roster on '+fmtDate(x.from)+' '+fmtTime(x.fromSlot)+(x.status?' ('+esc(x.status)+')':'')+'. Rescheduled?'
+        + (done ? ' <b style="color:#2e7d4f">✓ marked Rescheduled</b>' : ' <button class="btn ghost sm" onclick="rsMark(this,'+n+')">🔁 Mark old as Rescheduled</button>')+'</li>');
+    });
     (rv.missing||[]).forEach(function(x){ li.push('<li>❓ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is on the roster but NOT in the file. Canceled or moved in Vagaro?</li>'); });
     (rv.conflict||[]).forEach(function(x){ li.push('<li>⚠ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is <b>Confirmed in Vagaro</b> but <b>'+esc(x.status)+'</b> in the hub. Check which one is right.</li>'); });
     (rv.phonesCheck||[]).forEach(function(x){ li.push('<li>📞 <b>'+esc(x.name)+'</b> ('+fmtDate(x.date)+' · '+(LOC_NAME[x.loc]||x.loc)+') — only part of the name matches: '+esc(x.cand)+'. Add it by hand if it is her.</li>'); });
