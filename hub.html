@@ -211,19 +211,22 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .duty.teal{background:var(--primary-soft);border-color:var(--primary);color:#0d5f5d}
 .duty.amber{background:var(--orange);border-color:var(--orange-b);color:#7a5310}
 .duty.rose{background:var(--red);border-color:var(--red-b);color:#8f2f2f}
-.lanes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:18px}
-@media(max-width:1280px){.lanes{grid-template-columns:1fr 1fr}.lane.two{grid-column:1 / -1}}
-@media(max-width:860px){.lanes{grid-template-columns:1fr}.lane.two{grid-column:auto}}
-.lane-head{border-radius:14px 14px 0 0;padding:12px 18px;color:#fff;font-family:'Montserrat',sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.lane-head h2{font-size:14.5px;font-weight:800}
-.lane-head small{font-size:11.5px;opacity:.85;font-weight:500;display:block}
-.lane.same .lane-head{background:var(--dark)}
-.lane.next .lane-head{background:var(--primary-dark)}
-.lane.two .lane-head{background:#7a6418}
-.lane-head .rcount{background:rgba(255,255,255,.18);border-radius:12px;padding:3px 11px;font-size:11.5px;font-weight:700;cursor:pointer}
-.lane-head .rcount:hover{background:rgba(255,255,255,.32)}
+.tl-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.tl-day{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:none;border-radius:14px;padding:11px 16px;color:#fff;font-family:'Montserrat',sans-serif;cursor:pointer;text-align:left;position:relative;transition:opacity .15s,box-shadow .15s}
+.tl-day.same{background:var(--dark)}
+.tl-day.next{background:var(--primary-dark)}
+.tl-day.two{background:#7a6418}
+.tl-day .tl-dn{font-size:14px;font-weight:800}
+.tl-day .tl-dd{font-size:11.5px;opacity:.85;font-weight:500}
+.tl-day .rcount{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.18);border-radius:12px;padding:3px 11px;font-size:11.5px;font-weight:700}
+.tl-day .rcount:hover{background:rgba(255,255,255,.32)}
+.tl-days.filt .tl-day{opacity:.45}
+.tl-days.filt .tl-day.on{opacity:1;box-shadow:0 0 0 3px rgba(31,200,196,.35)}
+.tl-agenda{background:#fff;border:1px solid #e3f0f0;border-radius:14px;padding:14px;margin-top:12px}
+.ttask .dtag{display:inline-block;border-radius:8px;padding:1px 8px;margin-right:7px;font-size:10.5px;font-weight:800;color:#fff;vertical-align:1px;letter-spacing:.2px}
+.dtag.same{background:var(--dark)}.dtag.next{background:var(--primary-dark)}.dtag.two{background:#7a6418}
+.ttask.d-same .t{color:var(--dark)}.ttask.d-two .t{color:#7a6418}
 .tl-closed{background:#fff8dc;border:1px solid var(--gold);color:#6b5a10;border-radius:10px;padding:8px 11px;font-size:12px;margin-bottom:8px;line-height:1.4}
-.lane-body{background:#fff;border:1px solid #e3f0f0;border-top:none;border-radius:0 0 14px 14px;padding:14px}
 .ttask{display:flex;gap:12px;padding:11px 10px;border-radius:12px;border:1px solid transparent;margin-bottom:6px}
 .ttask .t{font-family:'Montserrat',sans-serif;font-weight:800;font-size:13px;color:var(--primary-dark);min-width:46px;padding-top:2px}
 .ttask .bd{flex:1}
@@ -817,8 +820,13 @@ button.sqp{cursor:pointer}
   .drow.empty .blockbtn,.drow.blocked .blockbtn{width:34px;height:30px}
   .drow.blocked{border-left-color:#1c2b33}
   /* Timeline: compact tasks, tap to open */
-  .lanes{gap:12px;margin-top:12px}
-  .lane-body{padding:8px}
+  .tl-days{gap:6px;margin-top:12px}
+  .tl-day{padding:8px 9px;border-radius:12px}
+  .tl-day .tl-dn{font-size:12px}
+  .tl-day .tl-dd{font-size:10.5px}
+  .tl-day .rcount{position:static;margin-top:4px;padding:2px 7px;font-size:10px}
+  .tl-agenda{padding:8px;margin-top:10px}
+  .ttask .dtag{font-size:10px;padding:1px 6px;margin-right:5px}
   .ttask{gap:10px;padding:9px 8px;margin-bottom:4px;cursor:pointer;align-items:flex-start}
   .ttask input[type=checkbox]{width:22px;height:22px;margin-top:0;flex:0 0 auto}
   .ttask .t{min-width:40px;font-size:12.5px;padding-top:2px}
@@ -956,7 +964,7 @@ button.sqp{cursor:pointer}
   .rbar .btn.sm[aria-label="Refresh"]{width:var(--pill-h);padding:0;justify-content:center}
   .rbar #rp-status{flex:1 1 100%;margin-left:0;font-size:11px;text-align:right}
   .show-help .m-help{font-size:12px}
-  @media(max-width:420px){ .dbar .m-day{display:none} }
+  @media(max-width:420px){ .dbar .m-day{display:none} .dbar .switch button{padding:0 8px} .dbar .msgday{gap:6px} }
   @media(max-width:374px){
     .dbar .switch button,.boardbar .switch button{padding:0 7px;font-size:11.5px}
     .dbar .dpill{padding:0 7px;font-size:11.5px}
@@ -1002,7 +1010,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.31">Confirmation Hub <span class="hver">2.3.31</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.32">Confirmation Hub <span class="hver">2.3.32</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1032,6 +1040,7 @@ button.sqp{cursor:pointer}
       <div class="switch" style="border-color:#cfe3e2">
         <button id="trk-same" class="active" onclick="setTrack('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="blbl">-Day</span></button>
         <button id="trk-next" onclick="setTrack('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="blbl">-Day</span></button>
+        <button id="trk-two" onclick="setTrack('two')" style="color:var(--gray)" title="The book of 2 days ahead (gets the 2-days-before texts)"><span class="m-em">📅 </span>In 2<span class="blbl">&nbsp;Days</span></button>
       </div>
       <span class="dpill"><span class="dpill-t" id="bdate-pill"></span><input type="date" id="bdate" onchange="loadBoard()"></span>
       <button class="btn primary sm" onclick="openRoster()" title="Edit roster" aria-label="Edit roster">✏️<span class="blbl"> Edit roster</span></button>
@@ -1048,11 +1057,12 @@ button.sqp{cursor:pointer}
   <!-- ============ TIMELINE ============ -->
   <div class="tabpane" id="tab-timeline">
     <div class="msgbar dbar" style="margin-bottom:0">
-      <div class="msgday" title="Choose which day's clients the Start sending queues use. Auto = each lane uses its own day.">
+      <div class="msgday" title="Choose which day's clients the Start sending queues use. Auto = each task uses its own day.">
         <div class="switch" style="border-color:#cfe3e2">
           <button id="tlt-same" onclick="setTlDay('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="m-day">-Day</span></button>
           <button id="tlt-next" onclick="setTlDay('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="m-day">-Day</span></button>
-          <button type="button" class="m-auto" id="tlt-mauto" onclick="setTlDay('auto')">🔁 Auto</button>
+          <button id="tlt-two" onclick="setTlDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
+          <button type="button" class="m-auto" id="tlt-mauto" onclick="setTlDay('auto')" title="Auto: each task uses its own day">🔁<span class="m-day">&nbsp;Auto</span></button>
         </div>
         <span class="dpill"><span class="dpill-t" id="tldate-pill"></span><input type="date" id="tldate" onchange="setTlDay('date', this.value)"></span>
         <span id="tlauto-tag" class="rep-tag">Auto</span>
@@ -1065,29 +1075,12 @@ button.sqp{cursor:pointer}
       <div class="sched-tools" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><button class="btn ghost sm" onclick="loadSched()">↻ Refresh</button><span id="sched-status" style="font-size:11.5px;color:var(--gray)"></span></div>
       <div id="sched-list"></div>
     </div>
-    <div class="lanes">
-      <div class="lane same">
-        <div class="lane-head">
-          <div><h2>☀ Same-Day</h2><small>Today's book</small></div>
-          <span class="rcount" id="rc-same" onclick="setTrack('same');showTab('board')">—</span>
-        </div>
-        <div class="lane-body" id="lane-same"></div>
-      </div>
-      <div class="lane next">
-        <div class="lane-head">
-          <div><h2>🌙 Day Before</h2><small>Tomorrow's book</small></div>
-          <span class="rcount" id="rc-next" onclick="setTrack('next');showTab('board')">—</span>
-        </div>
-        <div class="lane-body" id="lane-next"></div>
-      </div>
-      <div class="lane two">
-        <div class="lane-head">
-          <div><h2>📅 2 Days Before</h2><small id="lane-two-sub">The book of 2 days ahead</small></div>
-          <span class="rcount" id="rc-two" onclick="openRoster('two')" title="Open that day's roster">—</span>
-        </div>
-        <div class="lane-body" id="lane-two"></div>
-      </div>
+    <div class="tl-days">
+      <button class="tl-day same" id="tld-same" onclick="tlFilter('same')" title="Show only today's tasks (click again for all)"><span class="tl-dn">☀ Today</span><span class="tl-dd" id="tldd-same"></span><span class="rcount" id="rc-same" onclick="event.stopPropagation();setTrack('same');showTab('board')" title="Open the Day Board">—</span></button>
+      <button class="tl-day next" id="tld-next" onclick="tlFilter('next')" title="Show only the day-before tasks (click again for all)"><span class="tl-dn">🌙 Tomorrow</span><span class="tl-dd" id="tldd-next"></span><span class="rcount" id="rc-next" onclick="event.stopPropagation();setTrack('next');showTab('board')" title="Open the Day Board">—</span></button>
+      <button class="tl-day two" id="tld-two" onclick="tlFilter('two')" title="Show only the 2-days-before tasks (click again for all)"><span class="tl-dn">📅 In 2 days</span><span class="tl-dd" id="tldd-two"></span><span class="rcount" id="rc-two" onclick="event.stopPropagation();setTrack('two');showTab('board')" title="Open the Day Board">—</span></button>
     </div>
+    <div class="tl-agenda" id="tl-agenda"></div>
     <div class="actions"><button class="btn ghost" onclick="resetDay()">↺ Reset today's checkmarks</button></div>
   </div>
 
@@ -1104,7 +1097,8 @@ button.sqp{cursor:pointer}
         <div class="switch" style="border-color:#cfe3e2">
           <button id="mtrk-same" onclick="setMsgDay('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="m-day">-Day</span></button>
           <button id="mtrk-next" onclick="setMsgDay('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="m-day">-Day</span></button>
-          <button type="button" class="m-auto" id="mtrk-mauto" onclick="setMsgDay('auto')">🔁 Auto</button>
+          <button id="mtrk-two" onclick="setMsgDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
+          <button type="button" class="m-auto" id="mtrk-mauto" onclick="setMsgDay('auto')" title="Auto: each message uses its own day">🔁<span class="m-day">&nbsp;Auto</span></button>
         </div>
         <span class="dpill"><span class="dpill-t" id="mdate-pill"></span><input type="date" id="mdate" onchange="setMsgDay('date', this.value)"></span>
         <span id="mauto-tag" class="rep-tag">Auto</span>
@@ -1645,6 +1639,7 @@ function setTrack(tr){
   TRACK = tr; localStorage.setItem('solea_hub_track', tr);
   document.getElementById('trk-same').classList.toggle('active', tr==='same');
   document.getElementById('trk-next').classList.toggle('active', tr==='next');
+  document.getElementById('trk-two').classList.toggle('active', tr==='two');
   document.getElementById('bdate').value = trackDate(tr);
   loadBoard();
 }
@@ -2321,12 +2316,12 @@ function renderLaneCounts(){
     var list = localRoster(trackDate(tr));
     var pend = list.filter(function(r){ return DONE_STATUSES.indexOf(r.status)===-1; }).length;
     var el = document.getElementById('rc-'+tr);
-    if(el) el.textContent = list.length + ' clients · ' + pend + ' pending';
+    if(el){ el.textContent = isMobile() ? list.length + ' · ' + pend + ' pend.' : list.length + ' clients · ' + pend + ' pending'; el.title = list.length + ' clients · ' + pend + ' pending — open the Day Board'; }
   });
 }
 
 /* ================================================================
-   2) TIMELINE — one agent, two tracks
+   2) TIMELINE — one agent, three days (one agenda in time order)
    ================================================================ */
 var TL = {
 same: [
@@ -2402,40 +2397,59 @@ function actButtons(tk){
 }
 /* Timeline tasks that follow the time of ⚙ Settings → Messages → Default send times */
 var TL_SEND_KIND = {s_blast:'sameday_blast', n_blast:'nextday', t_blast:'twoday_blast', n_leaving:'leaving', s_eodrem:'eod_reminder'};   /* No-show: automatic every hour, keeps its own time */
+/* v2.3.32 — one agenda: the three days' tasks in time order, each tagged Today / Tomorrow / In 2 days.
+   The day chips on top filter it (click again = all) and their counter opens that day's board. */
+var TL_DAYTAG = {same:'Today', next:'Tomorrow', two:'In 2 days'};
+var TLF = localStorage.getItem('solea_tl_filter') || 'all';
+function tlFilter(tr){
+  TLF = (TLF === tr) ? 'all' : tr;
+  try{ localStorage.setItem('solea_tl_filter', TLF); }catch(e){}
+  renderLanes();
+}
 function renderLanes(){
   var now = miamiNow(), nowM = now.getHours()*60+now.getMinutes();
-  var checks = getChecks(), left = 0;
+  var checks = getChecks(), left = 0, hid = tlHiddenGet(), nHid = 0, html = '', order = {same:0, next:1, two:2};
+  var all = [];
   ['same','next','two'].forEach(function(tr){
-    var tasks = TL[tr].map(function(t){ var k = TL_SEND_KIND[t.id]; return k ? Object.assign({}, t, {t: sendTimeFor(k)}) : t; })
-                     .sort(function(a,b){ return mins(a.t) - mins(b.t); }), cur=-1, html='', hid = tlHiddenGet(), nHid = 0;
-    for(var i=0;i<tasks.length;i++){ if(nowM>=mins(tasks[i].t)) cur=i; }
-    tasks.forEach(function(tk,i){
-      var cls='ttask';
-      if(tk.cls) cls+=' '+tk.cls;
-      if(i<cur) cls+=' past';
-      if(i===cur) cls+=' current';
-      if(checks[tk.id]) cls+=' done';
-      if(!checks[tk.id] && mins(tk.t)<=nowM) left++;
-      var isHid = !!hid[tk.id]; if(isHid){ nHid++; cls += ' hid'; }
-      var open = TLOPEN[tk.id]; if(open === undefined) open = (i===cur && !checks[tk.id]);
-      if(open) cls += ' open';
-      html += '<div class="'+cls+'" data-id="'+tk.id+'" onclick="tlTap(this, event)">'
-        + '<input type="checkbox" '+(checks[tk.id]?'checked':'')+' onchange="setCheck(\''+tk.id+'\', this.checked)">'
-        + '<div class="t">'+tk.t+'</div>'
-        + '<div class="bd"><div class="title">'+(i===cur ? '<span class="now-tag">⏰ Now</span>' : '')+tk.title+'</div><div class="tx"><div class="txi"><div class="desc">'+tk.desc+'</div>'+actButtons(tk)
-        + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'👁 Unhide':'🙈 Hide')+'</button></div></div></div>'
-        + '</div>';
-    });
-    if(nHid) html += '<button class="tl-hidbtn" onclick="tlShowHidden(\''+tr+'\')">'+(TLSHOW[tr] ? 'Hide them again' : 'Show hidden ('+nHid+')')+'</button>';
-    var laneEl = document.getElementById('lane-'+tr);
-    if(tr === 'two'){
-      var d2 = trackDate('two'), dw = new Date(d2+'T12:00:00').getDay(), sub = document.getElementById('lane-two-sub');
-      if(sub) sub.textContent = wkShortDay(d2)+' '+(+d2.split('-')[2])+' · the book of 2 days ahead';
-      if(dw === 0 || dw === 1) html = '<div class="tl-closed">'+(dw === 0 ? 'Sunday' : 'Monday')+' is closed — no 2-days-before texts today. Tuesday clients follow the booked-late flow (Day-before confirmation on Monday).</div>' + html;
-      if(miamiNow().getDay() === 6 || miamiNow().getDay() === 0) html = '<div class="tl-closed">No 2-days-before texts on Saturday or Sunday.</div>' + html;
-    }
-    laneEl.innerHTML = html;
-    laneEl.classList.toggle('showhid', !!TLSHOW[tr]);
+    TL[tr].forEach(function(t){ var k = TL_SEND_KIND[t.id]; all.push(Object.assign({}, t, k ? {t: sendTimeFor(k)} : {}, {tr: tr})); });
+  });
+  all.sort(function(a,b){ return (mins(a.t) - mins(b.t)) || (order[a.tr] - order[b.tr]); });
+  all.forEach(function(tk){ if(!checks[tk.id] && mins(tk.t) <= nowM) left++; });       /* the tab badge counts every day */
+  var tasks = all.filter(function(tk){ return TLF === 'all' || tk.tr === TLF; });
+  var curT = -1;
+  tasks.forEach(function(tk){ var m = mins(tk.t); if(nowM >= m) curT = m; });
+  tasks.forEach(function(tk){
+    var m = mins(tk.t), cls = 'ttask d-'+tk.tr, isCur = (m === curT);
+    if(tk.cls) cls += ' '+tk.cls;
+    if(m < curT) cls += ' past';
+    if(isCur) cls += ' current';
+    if(checks[tk.id]) cls += ' done';
+    var isHid = !!hid[tk.id]; if(isHid){ nHid++; cls += ' hid'; }
+    var open = TLOPEN[tk.id]; if(open === undefined) open = (isCur && !checks[tk.id]);
+    if(open) cls += ' open';
+    html += '<div class="'+cls+'" data-id="'+tk.id+'" onclick="tlTap(this, event)">'
+      + '<input type="checkbox" '+(checks[tk.id]?'checked':'')+' onchange="setCheck(\''+tk.id+'\', this.checked)">'
+      + '<div class="t">'+tk.t+'</div>'
+      + '<div class="bd"><div class="title">'+(isCur ? '<span class="now-tag">⏰ Now</span>' : '')+'<span class="dtag '+tk.tr+'">'+TL_DAYTAG[tk.tr]+'</span>'+tk.title+'</div><div class="tx"><div class="txi"><div class="desc">'+tk.desc+'</div>'+actButtons(tk)
+      + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'👁 Unhide':'🙈 Hide')+'</button></div></div></div>'
+      + '</div>';
+  });
+  if(!tasks.length) html = '<div class="tl-closed">No tasks.</div>';
+  if(nHid) html += '<button class="tl-hidbtn" onclick="tlShowHidden(\'all\')">'+(TLSHOW.all ? 'Hide them again' : 'Show hidden ('+nHid+')')+'</button>';
+  if(TLF === 'all' || TLF === 'two'){
+    var d2 = trackDate('two'), dw = new Date(d2+'T12:00:00').getDay(), wd = now.getDay();
+    if(wd === 6 || wd === 0) html = '<div class="tl-closed">📅 No 2-days-before texts on Saturday or Sunday.</div>' + html;
+    else if(dw === 0 || dw === 1) html = '<div class="tl-closed">📅 '+(dw === 0 ? 'Sunday' : 'Monday')+' is closed — no 2-days-before texts today. Tuesday clients follow the booked-late flow (Day-before confirmation on Monday).</div>' + html;
+  }
+  var ag = document.getElementById('tl-agenda');
+  ag.innerHTML = html;
+  ag.classList.toggle('showhid', !!TLSHOW.all);
+  var box = document.querySelector('.tl-days');
+  if(box) box.classList.toggle('filt', TLF !== 'all');
+  ['same','next','two'].forEach(function(tr){
+    var c = document.getElementById('tld-'+tr); if(c) c.classList.toggle('on', TLF === tr);
+    var dd = document.getElementById('tldd-'+tr), d = trackDate(tr);
+    if(dd) dd.textContent = wkShortDay(d)+' '+(+d.split('-')[2]);
   });
   var tl = document.getElementById('tl-left');
   tl.textContent = left ? left : '';
@@ -2555,6 +2569,7 @@ var TLDAY = {mode:'auto', date:''};
 function tlOverrideDate(){
   if(TLDAY.mode === 'same') return todayMiami();
   if(TLDAY.mode === 'next') return tomorrowMiami();
+  if(TLDAY.mode === 'two') return in2Miami();
   if(TLDAY.mode === 'date') return TLDAY.date;
   return '';
 }
@@ -2563,7 +2578,7 @@ function setTlDay(mode, val){
     if(!val) mode = 'auto';
     else{
       TLDAY.date = val;
-      mode = (val === todayMiami()) ? 'same' : (val === tomorrowMiami()) ? 'next' : 'date';
+      mode = (val === todayMiami()) ? 'same' : (val === tomorrowMiami()) ? 'next' : (val === in2Miami()) ? 'two' : 'date';
     }
   }
   TLDAY.mode = mode;
@@ -2574,6 +2589,7 @@ function renderTlDay(){
   var a = document.getElementById('tlt-same'); if(!a) return;
   a.classList.toggle('active', m === 'same');
   document.getElementById('tlt-next').classList.toggle('active', m === 'next');
+  document.getElementById('tlt-two').classList.toggle('active', m === 'two');
   document.getElementById('tldate').value = isMobile() ? (o || todayMiami()) : o;      /* phone: always show the day in use */
   var ma = document.getElementById('tlt-mauto'); if(ma) ma.classList.toggle('active', m === 'auto');
   dpillSet('tldate', o || todayMiami());
@@ -5421,8 +5437,9 @@ var PACK_ALL = [
 var PACK = PACK_ALL;
 function openReport(track){
   PACK = PACK_ALL.filter(function(p){ return LOCS().indexOf(p.loc) !== -1; });
-  REP.track = track || TRACK;
-  REP.date = trackDate(REP.track);
+  var rtr = track || TRACK;
+  REP.date = trackDate(rtr);
+  REP.track = rtr === 'two' ? 'hist' : rtr;          /* "In 2 Days" board → the normal report of that day */
   REP.i = 0; REP.loading = false;
   /* paint from cache immediately, refresh when the sheet answers */
   REP.list = localRoster(REP.date);
@@ -5813,6 +5830,7 @@ var MSGDAY = {mode:'auto', date:''};
 function msgOverrideDate(){
   if(MSGDAY.mode === 'same') return todayMiami();
   if(MSGDAY.mode === 'next') return tomorrowMiami();
+  if(MSGDAY.mode === 'two') return in2Miami();
   if(MSGDAY.mode === 'date') return MSGDAY.date;
   return '';
 }
@@ -5821,7 +5839,7 @@ function setMsgDay(mode, val){
     if(!val) mode = 'auto';
     else{
       MSGDAY.date = val;
-      mode = (val === todayMiami()) ? 'same' : (val === tomorrowMiami()) ? 'next' : 'date';
+      mode = (val === todayMiami()) ? 'same' : (val === tomorrowMiami()) ? 'next' : (val === in2Miami()) ? 'two' : 'date';
     }
   }
   MSGDAY.mode = mode;
@@ -5832,6 +5850,7 @@ function renderMsgDay(){
   var m = MSGDAY.mode, o = msgOverrideDate();
   document.getElementById('mtrk-same').classList.toggle('active', m === 'same');
   document.getElementById('mtrk-next').classList.toggle('active', m === 'next');
+  document.getElementById('mtrk-two').classList.toggle('active', m === 'two');
   document.getElementById('mdate').value = isMobile() ? (o || todayMiami()) : o;       /* phone: always show the day in use */
   var ma = document.getElementById('mtrk-mauto'); if(ma) ma.classList.toggle('active', m === 'auto');
   dpillSet('mdate', o || todayMiami());
