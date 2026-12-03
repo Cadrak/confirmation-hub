@@ -1010,7 +1010,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.32">Confirmation Hub <span class="hver">2.3.32</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.33">Confirmation Hub <span class="hver">2.3.33</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -4235,10 +4235,10 @@ function authStart(){
 
 /* ================================================================
    REPLIES → "Confirm + send thank-you" (always approved by the agent, one client at a time)
-   Today's appointment → "Thank you for confirming" · tomorrow's → the full confirmation brief.
+   Today's appointment → "Thank you for confirming" · tomorrow's → the full confirmation brief · in 2 days → “Confirmed — details”.
    ================================================================ */
 function thankMsgId(e){
-  return e.date === todayMiami() ? 'tyconfirm' : (e.date === tomorrowMiami() ? 'confirmed_long' : '');
+  return e.date === todayMiami() ? 'tyconfirm' : (e.date === tomorrowMiami() ? 'confirmed_long' : (e.date === in2Miami() ? 'd2_details' : ''));
 }
 /* a short, unambiguous YES — anything with a question, a number, a "but" or a long text is left to the agent */
 function rpClearYes(txt){
@@ -4277,7 +4277,7 @@ function tySetLang(l){
 }
 function tyRender(){
   var g = RPL.groups[TY.i], e = g.e, last = g.msgs[g.msgs.length-1];
-  var when = (e.date===todayMiami() ? 'Today' : 'Tomorrow') + ' ' + fmtTime(e.slot) + ' · ' + LOC_NAME[e.loc];
+  var when = rpDayLbl(e.date) + ' ' + fmtTime(e.slot) + ' · ' + LOC_NAME[e.loc];
   document.getElementById('gs-body').innerHTML =
       '<div class="tp-title" style="font-size:19px">✓ Confirm + send thank-you</div>'
     + '<div class="tp-desc" style="font-size:13px"><b>'+esc(e.client)+'</b> · '+esc(when)+' · ☎ '+fmtPhone(g.phone)+'</div>'
@@ -4630,7 +4630,7 @@ function schedCancel(ids){
 
 /* ================================================================
    7) REPLIES — client SMS answers from GoHighLevel (read by the Apps Script, matched here by phone)
-   A reply is shown only if its phone matches a roster client of yesterday / today / tomorrow.
+   A reply is shown only if its phone matches a roster client of yesterday / today / tomorrow / in 2 days (v2.3.33).
    "Seen" is remembered per browser.
    ================================================================ */
 var GHL_LOC = 'Jo8wAqjoEpXEZuJq62xM';
@@ -4641,7 +4641,8 @@ function rpSeenWrite(o){
   if(ks.length > 600){ ks.sort(); ks.slice(0, ks.length-500).forEach(function(k){ delete o[k]; }); }
   localStorage.setItem('solea_replies_seen', JSON.stringify(o));
 }
-function rpDates(){ return [todayMiami(), tomorrowMiami(), yesterdayMiami()]; }   /* priority order */
+function rpDates(){ return [todayMiami(), tomorrowMiami(), in2Miami(), yesterdayMiami()]; }   /* priority order */
+function rpDayLbl(d){ return d===todayMiami() ? 'Today' : d===tomorrowMiami() ? 'Tomorrow' : d===in2Miami() ? 'In 2 days ('+wkShortDay(d)+')' : fmtDate(d); }
 /* a hint only — the agent always decides */
 function rpIntent(txt){
   var s = String(txt||'').toLowerCase(), W = '(?:^|[^a-záéíóúñ])', E = '(?:$|[^a-záéíóúñ])';
@@ -5135,7 +5136,7 @@ function renderReplies(){
     var canThanks = !e.watch && intent==='yes' && last.isNew && rpClearYes(last.text) && !!thankMsgId(e) && !!RPL.server.sendEnabled
       && (RPL.server.sendLocs||[]).indexOf(e.loc)!==-1 && !offBook(e.status) && e.status!=='No-show' && e.status!=='Showed';
     var when = e.watch ? '📌 Tracked number · '+watchLeft(e.until)
-             : (e.date===todayMiami() ? 'Today' : e.date===tomorrowMiami() ? 'Tomorrow' : fmtDate(e.date)) + ' ' + fmtTime(e.slot) + ' · ' + LOC_NAME[e.loc];
+             : rpDayLbl(e.date) + ' ' + fmtTime(e.slot) + ' · ' + LOC_NAME[e.loc];
     html += '<div class="rpcard'+(g.isNew?' new':'')+'">'
       + '<div class="rp-top"><b>'+esc(e.client)+'</b><span class="rp-when">'+esc(when)+'</span>'
       + (e.watch ? '' : '<span class="st '+statusClass(e.status)+'">'+esc(e.status||'pending')+'</span>')
