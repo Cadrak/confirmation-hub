@@ -992,7 +992,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.28">Confirmation Hub <span class="hver">2.3.28</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.29">Confirmation Hub <span class="hver">2.3.29</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1139,6 +1139,7 @@ button.sqp{cursor:pointer}
           </div>
           <span class="set-note">The spa shown in the Day Board, Week, Timeline and Replies.</span>
         </div>
+        <div id="sunny-row"></div>
       </div>
       <div class="set-sec">
         <h3>Your name</h3>
@@ -1522,6 +1523,33 @@ Object.keys(MESSAGES).forEach(function(k){ MSG_LABEL[k] = MESSAGES[k].title.spli
 /* ================= SHARED HELPERS ================= */
 var AGENT  = localStorage.getItem('solea_hub_agent') || '';
 var LOC_ID = localStorage.getItem('solea_hub_loc') || 'brickell';
+/* v2.3.29 — Sunny Isles can be switched off (Settings → General → Location): the hub then works with Brickell only.
+   Nothing is deleted; the server leaves Sunny out of reports, sending and Drive imports too. */
+function sunnyOff(){ return (typeof SCFG !== 'undefined' && SCFG && typeof SCFG.sunnyOff === 'boolean') ? SCFG.sunnyOff : localStorage.getItem('solea_sunny_off') === '1'; }
+function LOCS(){ return sunnyOff() ? ['brickell'] : ['brickell','sunny']; }
+if(localStorage.getItem('solea_sunny_off') === '1' && LOC_ID === 'sunny') LOC_ID = 'brickell';
+function applySunny(){
+  var off = sunnyOff();
+  localStorage.setItem('solea_sunny_off', off ? '1' : '0');
+  ['loc-s','rz-loc-s'].forEach(function(id){ var b = document.getElementById(id); if(b) b.style.display = off ? 'none' : ''; });
+  if(off && LOC_ID === 'sunny') setLocation('brickell');
+  renderSunnyRow();
+}
+function renderSunnyRow(){
+  var el = document.getElementById('sunny-row'); if(!el) return;
+  if(typeof SCFG === 'undefined' || !SCFG || SCFG.old || typeof SCFG.sunnyOff !== 'boolean'){ el.innerHTML = ''; return; }
+  var off = SCFG.sunnyOff;
+  el.innerHTML = '<div class="set-row" style="margin-top:10px;align-items:flex-start"><span class="set-pill '+(off?'st-bad':'st-conf')+'" style="min-width:64px;text-align:center">'+(off?'OFF':'ON')+'</span>'
+    + '<div style="flex:1"><b>Sunny Isles</b><div class="set-note">While it is <b>OFF</b> the hub works with <b>Brickell only</b>: the Sunny Isles buttons are hidden, and Sunny Isles is left out of the reports (hub and Telegram), the sending permissions and the Drive imports (files in the “Sunny Isles” folder stay there untouched). Nothing in the sheet is deleted: turning it ON brings everything back.</div></div>'
+    + '<button class="btn ghost sm" onclick="toggleSunny()">'+(off?'Turn ON':'Turn OFF')+'</button></div>';
+}
+function toggleSunny(){
+  var off = !!SCFG.sunnyOff;
+  if(!confirm(off ? 'Turn Sunny Isles ON?\n\nIt comes back in the hub, the reports, sending permissions and Drive imports.'
+                  : 'Turn Sunny Isles OFF?\n\nThe hub, reports, sending and Drive imports will work with Brickell only. Nothing is deleted.')) return;
+  cfgSet('SUNNY_OFF', off ? 'false' : 'true', 'Sunny Isles is now '+(off ? 'ON' : 'OFF')).then(loadSrvCfg);
+}
+setTimeout(function(){ applySunny(); loadSrvCfg(); }, 0);
 var TRACK  = localStorage.getItem('solea_hub_track') || 'same';
 var TAB    = localStorage.getItem('solea_hub_tab') || 'board';
 
@@ -1754,7 +1782,7 @@ function isEmptyRow(r){
 /* ---------- LOCAL-FIRST: the browser cache is always read first, the sheet syncs behind it ---------- */
 function localRoster(date){
   var out = [];
-  ['brickell','sunny'].forEach(function(loc){
+  LOCS().forEach(function(loc){
     var d = readLocal(date, loc);
     Object.keys(d.rows).forEach(function(k){
       var r = d.rows[k];
@@ -1799,10 +1827,10 @@ function loadRoster(date, opts){
   var fresh = opts && opts.fresh;
   if(!online() || !fresh) {
     /* kick a background sync so the cache is current for the next call */
-    if(online()) Promise.all([syncFromSheet(date,'brickell'), syncFromSheet(date,'sunny')]).then(function(){ renderLaneCounts(); }).catch(function(){});
+    if(online()) Promise.all(LOCS().map(function(l){ return syncFromSheet(date,l); })).then(function(){ renderLaneCounts(); }).catch(function(){});
     return Promise.resolve(localRoster(date));
   }
-  return Promise.all([syncFromSheet(date,'brickell'), syncFromSheet(date,'sunny')])
+  return Promise.all(LOCS().map(function(l){ return syncFromSheet(date,l); }))
     .then(function(){ return localRoster(date); })
     .catch(function(){ return localRoster(date); });
 }
@@ -3259,7 +3287,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.34';
+var HUB_EXPECTED_SERVER = '2.1.35';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3303,7 +3331,7 @@ var SCFG = null;
 function loadSrvCfg(){
   if(!online() || !gsKey()) return Promise.resolve();
   return fetch(WEBAPP_URL+'?action=cfg'+kq()).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.error === 'key'){ authFail(); return; } SCFG = (d && typeof d.sendEnabled === 'boolean') ? d : {old:true}; })
+    .then(function(d){ if(d && d.error === 'key'){ authFail(); return; } SCFG = (d && typeof d.sendEnabled === 'boolean') ? d : {old:true}; applySunny(); })
     .catch(function(){});
 }
 function cfgSet(name, value, okMsg){
@@ -3339,7 +3367,7 @@ function setSettingsTab(t){
   if(t === 'messages'){ renderSending(); renderTimes(); loadSrvCfg().then(function(){ if(live('messages')) renderSending(); }); }
   if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); }
   if(t === 'system') loadStatus();
-  if(t === 'general') renderStatusEditor();
+  if(t === 'general'){ renderStatusEditor(); renderSunnyRow(); loadSrvCfg(); }
 }
 /* ---------- Client statuses editor ---------- */
 var STATUS_COLORS = [['x1','Yellow'],['x2','Teal'],['x3','Coral'],['x4','Slate'],['x5','Green'],['x6','Indigo']];
@@ -3441,7 +3469,7 @@ function renderSettingsRooms(force){
 function renderRoomsDefault(){
   var el = byId('settings-rooms-default'); if(!el) return;
   var tg = (WEEK.remote && WEEK.remote.targets) || {}, html = '';
-  ['brickell','sunny'].forEach(function(loc){
+  LOCS().forEach(function(loc){
     var n = 0; Object.keys(tg).forEach(function(k){ if(k.indexOf(loc+'|') === 0 && +tg[k] !== defRooms(loc)) n++; });
     html += '<div class="set-row" style="margin-bottom:8px"><b style="min-width:110px">'+LOC_NAME[loc]+'</b>'
       + '<input type="number" min="0" max="12" class="set-num" value="'+defRooms(loc)+'" onchange="saveRoomsDefault(\''+loc+'\',this.value)"> <span>rooms per time slot</span>'
@@ -3483,7 +3511,7 @@ function renderSending(){
   if(!c){ el.innerHTML = '<div class="set-note">Loading…</div>'; return; }
   if(c.old){ el.innerHTML = '<div class="callout-stop">The script (Code.gs) is an older version. Update it with the latest Code.gs to use these controls.</div>'; return; }
   var on = c.sendEnabled;
-  var chk = ['brickell','sunny'].map(function(l){
+  var chk = LOCS().map(function(l){
     return '<label class="set-chk"><input type="checkbox" data-loc="'+l+'" '+((c.sendLocs||[]).indexOf(l) !== -1 ? 'checked' : '')+' onchange="saveSendLocs()"> '+LOC_NAME[l]+'</label>';
   }).join('');
   el.innerHTML = '<div class="set-row"><span class="set-pill '+(on?'st-conf':'st-bad')+'">'+(on?'Sending is ON':'Sending is OFF')+'</span>'
@@ -3619,7 +3647,7 @@ function renderReportsCfg(){
   html += '<div class="set-sub" style="margin-top:14px">Days</div><div class="set-row">'
     + DAYS_LBL.map(function(d,i){ return '<label class="set-chk"><input type="checkbox" data-day="'+(i+1)+'" '+((c.reportDays||[]).indexOf(String(i+1)) !== -1 ? 'checked' : '')+' onchange="saveReportDays()"> '+d+'</label>'; }).join('') + '</div>';
   html += '<div class="set-sub" style="margin-top:14px">Spas in the report</div><div class="set-row">'
-    + ['brickell','sunny'].map(function(l){ return '<label class="set-chk"><input type="checkbox" data-rloc="'+l+'" '+((c.reportLocs||[]).indexOf(l) !== -1 ? 'checked' : '')+' onchange="saveReportLocs()"> '+LOC_NAME[l]+'</label>'; }).join('') + '</div>';
+    + LOCS().map(function(l){ return '<label class="set-chk"><input type="checkbox" data-rloc="'+l+'" '+((c.reportLocs||[]).indexOf(l) !== -1 ? 'checked' : '')+' onchange="saveReportLocs()"> '+LOC_NAME[l]+'</label>'; }).join('') + '</div>';
   html += '<div class="set-sub" style="margin-top:14px">Client names</div><div class="set-row"><select class="set-sel" onchange="saveReportNames(this.value)">'
     + [['short','Short — “Ana P.”'],['full','Full name'],['none','No names']].map(function(o){ return '<option value="'+o[0]+'"'+(c.reportNames===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')
     + '</select><span class="set-note">Telegram does not encrypt bot messages end to end.</span></div>';
@@ -3813,7 +3841,7 @@ var SPA_FIELDS = [['address','Address'],['phone','Phone'],['landmark_en','Landma
 function renderSpaInfo(){
   var el = byId('tpl-pane-spa'); if(!el) return;
   el.innerHTML = '<div class="set-note" style="margin-bottom:10px">These fill <b>{ADDRESS}</b>, <b>{PHONE}</b> and <b>{LANDMARK}</b> in the message texts. Phone numbers typed directly inside a message text (like the front desk number) are edited in the message itself.</div>'
-    + ['brickell','sunny'].map(function(loc){
+    + LOCS().map(function(loc){
         return '<div class="set-sec" style="padding:10px 0"><h3>'+LOC_NAME[loc]+'</h3>'
           + SPA_FIELDS.map(function(f){ return '<div class="set-row" style="margin-bottom:6px"><span style="min-width:150px">'+f[1]+'</span><input type="text" class="set-txt" style="width:430px" id="spa-'+loc+'-'+f[0]+'" value="'+esc(LOCINFO[loc][f[0]])+'"></div>'; }).join('')
           + '<div class="set-row"><button class="btn primary sm" onclick="spaSave(\''+loc+'\')">✓ Save '+LOC_NAME[loc]+'</button><button class="btn ghost sm" onclick="spaReset(\''+loc+'\')">↺ Original</button></div></div>';
@@ -4534,7 +4562,7 @@ var LDT = {busy:false, fail:{}, pause:0, strikes:0};
 function ldNext(){
   var today = todayMiami(), out = null;
   [today, tomorrowMiami()].some(function(date){
-    return ['brickell','sunny'].some(function(loc){
+    return LOCS().some(function(loc){
       var d = readLocal(date, loc);
       return Object.keys(d.rows).some(function(k){
         var r = d.rows[k], n = r.notes || '', ph = (n.match(/#TEL(\d{10})/)||[])[1];
@@ -4568,7 +4596,7 @@ var LLK = {shown:{}};                                        /* unlocked in this
 function langLockList(){
   var out = [];
   [todayMiami(), tomorrowMiami()].forEach(function(date){
-    ['brickell','sunny'].forEach(function(loc){
+    LOCS().forEach(function(loc){
       var d = readLocal(date, loc);
       Object.keys(d.rows).forEach(function(k){
         var r = d.rows[k], n = r.notes || '', key = date+'|'+loc+'|'+k;
@@ -4613,7 +4641,7 @@ function langLockSet(key, on){
 function langRefreshList(){
   var out = [], seen = {}, locked = 0;
   [todayMiami(), tomorrowMiami()].forEach(function(date){
-    ['brickell','sunny'].forEach(function(loc){
+    LOCS().forEach(function(loc){
       var d = readLocal(date, loc);
       Object.keys(d.rows).forEach(function(k){
         var r = d.rows[k], n = r.notes || '', ph = (n.match(/#TEL(\d{10})/)||[])[1];
@@ -4995,7 +5023,7 @@ function refreshReplies(){
   loadReplies();
   if(++RPL.tick % 3 === 0){          /* every ~3 min: refresh the rosters other agents may have changed */
     var jobs = [];
-    rpDates().forEach(function(d){ ['brickell','sunny'].forEach(function(l){ jobs.push(syncFromSheet(d, l).catch(function(){})); }); });
+    rpDates().forEach(function(d){ LOCS().forEach(function(l){ jobs.push(syncFromSheet(d, l).catch(function(){})); }); });
     Promise.all(jobs).then(matchReplies);
   }
 }
@@ -5092,7 +5120,7 @@ function gatherRoster(from, to){
   var days = datesBetween(from, to);
   function localRows(){
     var out = [];
-    days.forEach(function(date){ ['brickell','sunny'].forEach(function(loc){
+    days.forEach(function(date){ LOCS().forEach(function(loc){
       var d = readLocal(date, loc);
       Object.keys(d.rows).forEach(function(k){ var r=d.rows[k];
         out.push({date:date, loc:loc, slot:r.slot, idx:r.idx, client:r.client||'', source:r.source||'', notes:r.notes||'', status:r.status||'', blocked:!!r.blocked, created:r.created||''}); });
@@ -5230,13 +5258,15 @@ function closeRoster(){ RZ.after = null; document.getElementById('roster-modal')
 var REP = {track:'same', list:[], date:'', i:0};
 /* The report pack: 4 screenshot-ready cards —
    1 Today·Brickell  2 Today·Sunny  3 Week·Brickell  4 Week·Sunny */
-var PACK = [
+var PACK_ALL = [
   {kind:'day',  loc:'brickell'},
   {kind:'day',  loc:'sunny'},
   {kind:'week', loc:'brickell'},
   {kind:'week', loc:'sunny'}
 ];
+var PACK = PACK_ALL;
 function openReport(track){
+  PACK = PACK_ALL.filter(function(p){ return LOCS().indexOf(p.loc) !== -1; });
   REP.track = track || TRACK;
   REP.date = trackDate(REP.track);
   REP.i = 0; REP.loading = false;
@@ -5404,7 +5434,7 @@ function overlayLocal(rows, days){
   var out = rows.slice(), idx = {}, pending = outboxRead();
   out.forEach(function(r,i){ idx[r.date+'|'+r.loc+'|'+r.slot+'|'+r.idx] = i; });
   days.forEach(function(date){
-    ['brickell','sunny'].forEach(function(loc){
+    LOCS().forEach(function(loc){
       var d = readLocal(date, loc), busy = (INFLIGHT[date+'|'+loc]||0) > 0;
       Object.keys(d.rows).forEach(function(k){
         var lr = d.rows[k];
