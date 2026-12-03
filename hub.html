@@ -301,6 +301,12 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .imp-card .imp-ok{color:#2e7d4f}
 .rslink{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#e9e4f7;color:#4d3580;font-size:.78em;font-weight:600;cursor:pointer;white-space:nowrap;vertical-align:1px}
 .rslink:hover{background:#dcd3f2}
+.newoff{margin-right:4px;cursor:pointer;filter:grayscale(1);opacity:.28}
+.newoff:hover{filter:none;opacity:.8}
+.dep-cell{display:flex;gap:4px;align-items:center}
+.rz-new{border:1px solid #dfeaea;background:#fff;border-radius:9px;height:30px;min-width:30px;padding:0 4px;font-size:14px;cursor:pointer;filter:grayscale(1);opacity:.4}
+.rz-new.on{filter:none;opacity:1;background:#eef7ff;border-color:#9cc7ee}
+.rz-newm{display:none}
 .prio{display:flex;gap:10px;flex-wrap:wrap}
 .pcard{flex:1;min-width:130px;border:2px solid;border-radius:12px;text-align:center;padding:9px 8px;font-family:'Montserrat',sans-serif}
 .pcard b{display:block;font-size:14px;font-weight:800}
@@ -367,7 +373,7 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .sq-empty .big{font-size:40px;margin-bottom:8px}
 
 /* ROSTER ENTRY */
-.rz-grid{display:grid;grid-template-columns:1.2fr 96px 78px 62px 34px 110px 118px 1fr 132px 30px;gap:6px;align-items:center;margin-bottom:7px}
+.rz-grid{display:grid;grid-template-columns:1.2fr 96px 78px 62px 68px 110px 118px 1fr 132px 30px;gap:6px;align-items:center;margin-bottom:7px}
 .rz-locsw{border-color:#cfe3e2}
 .rz-locsw button{color:var(--gray);padding:6px 16px}
 .rz-locsw button.active{background:var(--dark);color:#fff}
@@ -907,7 +913,7 @@ button.sqp{cursor:pointer}
   #roster-modal .rz-foot.menu .rz-more{background:var(--dark);color:#fff}
   /* each client = small card, 3 lines: name + time · phone + status · Face/Body, language, deposit, source, 📝, ✕ (+ notes when open) */
   #roster-modal .rz-grid:not(.rz-head){grid-template-columns:42px 42px 42px 1fr 42px 42px;
-    grid-template-areas:"nm nm nm nm tm tm" "ph ph ph st st st" "mt mt dp sr nb dl" "nt nt nt nt nt nt";
+    grid-template-areas:"nm nm nm nm tm tm" "ph ph ph st st nw" "mt mt dp sr nb dl" "nt nt nt nt nt nt";
     gap:5px;padding:7px 6px 7px 12px;margin-bottom:7px;border:1px solid #e6eeee;background:#fff}
   #roster-modal .rz-grid > :nth-child(1){grid-area:nm;font-weight:700}
   #roster-modal .rz-grid > :nth-child(2){grid-area:tm}
@@ -930,6 +936,9 @@ button.sqp{cursor:pointer}
   #roster-modal .rz-grid.rz-nopen .rz-nb{background:var(--primary-soft);border-color:var(--primary);filter:none;opacity:1}
   #roster-modal .rz-mt .lsug{font-size:10.5px}
   #roster-modal .rz-grid .dep{height:42px;border-radius:10px}
+  #roster-modal .rz-grid .dep-cell .rz-new{display:none}
+  #roster-modal .rz-grid > .rz-newm{display:block;grid-area:nw;height:42px;min-width:42px;border-radius:10px;font-size:18px}
+  #roster-modal .rz-grid .dep-cell .dep{flex:1}
   #roster-modal .rz-grid .dep span{font-size:0}
   #roster-modal .rz-grid .dep span::after{content:'💲';font-size:18px;filter:grayscale(1);opacity:.3}
   #roster-modal .rz-grid .dep.on{background:var(--green);border-color:var(--green-b)}
@@ -1018,7 +1027,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.35">Confirmation Hub <span class="hver">2.3.35</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.36">Confirmation Hub <span class="hver">2.3.36</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1328,7 +1337,7 @@ button.sqp{cursor:pointer}
     </div>
     <div class="tp-desc" id="rz-sub"></div>
     <div class="rz-grid rz-head">
-      <div>Name</div><div>Time</div><div>Face / Body</div><div>Lang</div><div>Dep.</div><div>Source</div><div>Phone</div><div>Notes</div><div>Status</div><div></div>
+      <div>Name</div><div>Time</div><div>Face / Body</div><div>Lang</div><div>Dep. · New</div><div>Source</div><div>Phone</div><div>Notes</div><div>Status</div><div></div>
     </div>
     <div id="rz-rows"></div>
     <div class="rz-hint">Import: Vagaro → Reports → Appointments Summary (.xlsx). Imports into <b id="imp-loc-name">this location</b>. · 📞 Phones: Vagaro → Reports → Customers (Mobile column) — matched to the roster by full name, any location. · 📂 Or just drop both files in the <b>Solea Imports</b> Drive folder (Brickell / Sunny Isles subfolders) — they import by themselves in ~2 min.</div>
@@ -1591,10 +1600,21 @@ function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function todayMiami(){ return ymd(miamiNow()); }
 function stampToday(){ return todayMiami().replace(/-/g,''); }
+/* "created" = today → 🆕. A "+" is a New set by hand that the server has not stamped yet (it always wins, and lasts today only). */
+function isNewRow(r){ return !!r && (r.created === '+' || r.created === todayMiami()); }
 function newBadge(r){
-  return (r.created && r.created === todayMiami() && !/#FROM\d/.test(r.notes||''))
-    ? '<span title="Added to the roster today — click to remove the tag (the client will no longer appear in the EOD Reminder list)" style="margin-right:4px;cursor:pointer" onclick="event.stopPropagation();clearNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>'
-    : '';
+  if(isNewRow(r))
+    return '<span title="New today — click to remove the tag (the client will no longer appear in the EOD Reminder list)" style="margin-right:4px;cursor:pointer" onclick="event.stopPropagation();clearNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>';
+  /* tomorrow's board: a faded 🆕 to mark the client as New by hand (EOD Reminder tonight) */
+  if(bdate() === tomorrowMiami() && !offBook(r.status))
+    return '<span class="newoff" title="Mark as New today — the client gets the EOD Reminder tonight instead of the day-before texts" onclick="event.stopPropagation();markNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>';
+  return '';
+}
+function markNew(slot, idx){
+  var r = rowOf(slot, idx);
+  r.created = '+'; r._ts = Date.now();
+  queueSave(slot, idx); renderBoard();
+  toast((r.client||'Client')+' — marked 🆕 New today · gets the EOD Reminder tonight');
 }
 /* click on 🆕: the "created" date is wiped (a "-" tells the server to clear it), so the client leaves the EOD Reminder list */
 function clearNew(slot, idx){
@@ -1816,7 +1836,7 @@ function unpackMeta(r){
   r.type = /#BODY/.test(n) ? 'Body' : 'Face';
   r.dep  = /#DEP/.test(n);
   r.phone = (n.match(/#TEL(\d+)/)||[])[1]||'';
-  r.added = r.created ? String(r.created).replace(/-/g,'') : ((n.match(/#ADD(\d{8})/)||[])[1]||'');
+  r.added = r.created === '+' ? stampToday() : r.created ? String(r.created).replace(/-/g,'') : ((n.match(/#ADD(\d{8})/)||[])[1]||'');
   r.conf = /#CONF/.test(n) || CONFIRMED_STATUSES.indexOf(r.status)!==-1 || r.status==='Moved';
   r.lx = lxOf(n); r.lock = /#LLOCK/.test(n); r.lsug = lsugOf(n);
   r.d2 = /#D2/.test(n); r.fc = /#FC/.test(n);
@@ -2935,6 +2955,13 @@ function rzWhenSynced(fn){
   if(!RZ.syncing) return fn();
   RZ.after = fn; toast('Saving as soon as the sheet check finishes…');
 }
+/* 🆕 in the roster editor: rows added here are New by default; a tap sets / removes it (a manual New lasts today only) */
+function rzIsNew(r){ return r.created === '+' || r.created === todayMiami() || (!r.src && !r.created); }
+function rzNewTip(r){ return rzIsNew(r) ? 'New today (EOD Reminder tonight if the appointment is tomorrow) — tap to remove' : 'Tap to mark as New today (EOD Reminder tonight if the appointment is tomorrow)'; }
+function rzNew(i){
+  var r = RZ.rows[i]; if(!r) return;
+  rzSet(i, 'created', rzIsNew(r) ? '-' : '+'); rzRender();
+}
 function rzBlank(){ RZ.rows.push({name:'', slot:SLOTS[RZ.loc][0], loc:RZ.loc, type:'Face', lang:'EN', lx:'', dep:false, conf:false, phone:'', created:'', source:defSource(), notes:'', status:'', src:null}); }
 function rzAdd(){
   rzBlank(); rzRender();
@@ -2992,8 +3019,9 @@ function rzRowHtml(r,i){
       + '<select onchange="rzSet('+i+',\'type\',this.value)">'+opts(TYPES, r.type)+'</select>'
       + '<span class="lg-cell"><select onchange="rzSet('+i+',\'lang\',this.value)">'+opts(LANGS, r.lang)+'</select>'
         + (lsugOf(r.lx) && !/#LLOCK/.test(r.lx||'') && lsugOf(r.lx) !== r.lang ? '<b class="lsug" title="Suggested from this client’s messages — click to use it" onclick="rzLsug('+i+')">?'+lsugOf(r.lx)+'</b>' : '') + '</span>'
-      + '<label class="dep'+(r.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(r.dep?'checked':'')
+      + '<span class="dep-cell"><label class="dep'+(r.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(r.dep?'checked':'')
         + ' onchange="rzSet('+i+',\'dep\',this.checked);rzRender()"><span>$</span></label>'
+        + '<button type="button" class="rz-new'+(rzIsNew(r)?' on':'')+'" title="'+rzNewTip(r)+'" onclick="rzNew('+i+')">🆕</button></span>'
       + '<select onchange="rzSet('+i+',\'source\',this.value)">'+opts(SOURCES.indexOf(r.source)===-1&&r.source?SOURCES.concat([r.source]):SOURCES, r.source).replace('>pending<','>— source —<')+'</select>'
       + '<input type="text" placeholder="Phone" inputmode="tel" value="'+esc(fmtPhone(r.phone))+'" oninput="rzSet('+i+',\'phone\',this.value)">'
       + '<input type="text" placeholder="Notes" value="'+esc(r.notes)+'" oninput="rzSet('+i+',\'notes\',this.value)">'
@@ -3005,6 +3033,7 @@ function rzRowHtml(r,i){
         + (lsugOf(r.lx) && !/#LLOCK/.test(r.lx||'') && lsugOf(r.lx) !== r.lang ? '<b class="lsug" title="Suggested from this client’s messages — tap to use it" onclick="rzLsug('+i+')">?'+lsugOf(r.lx)+'</b>' : '')
       + '</span>'
       + '<button type="button" class="rz-nb'+(String(r.notes||'').trim()?' has':'')+'" title="Notes" aria-label="Show / hide notes" onclick="rzNotes('+i+')">📝</button>'
+      + '<button type="button" class="rz-new rz-newm'+(rzIsNew(r)?' on':'')+'" title="'+rzNewTip(r)+'" onclick="rzNew('+i+')">🆕</button>'
       + '</div>';
 }
 /* Filas guardadas agrupadas por horario; las filas nuevas (sin guardar) van aparte, al final,
@@ -3078,6 +3107,7 @@ function rzSave(){
     var row = {slot:r.slot, idx:idx, client:r.name.trim(), source:r.source||'', status:r.status,
                notes: packMeta({lang:r.lang, type:r.type, dep:r.dep, conf:r.conf, lx:r.lx, phone:(normPhone(r.phone)||phoneFor(r.name)), notes:(r.notes||'').trim()}),
                blocked:false, created:(r.created || (r.src ? '' : todayMiami())), _ts:Date.now()};
+    if(row.created === '-' && !r.src) row.created = '';      /* a new row unticked as New: simply no date */
     stampConf(row);
     d.rows[r.slot+'|'+idx] = row;
     r.src = {loc:loc, slot:r.slot, idx:idx};
@@ -3401,7 +3431,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.39';
+var HUB_EXPECTED_SERVER = '2.1.40';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
