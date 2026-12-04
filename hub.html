@@ -1036,7 +1036,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.37">Confirmation Hub <span class="hver">2.3.37</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.38">Confirmation Hub <span class="hver">2.3.38</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1266,6 +1266,11 @@ button.sqp{cursor:pointer}
       <div class="set-sec">
         <h3>System status</h3>
         <div id="settings-status"></div>
+      </div>
+      <div class="set-sec">
+        <h3>Session</h3>
+        <div class="set-row"><button class="btn ghost" onclick="signOut()">🚪 Sign out of this device</button>
+          <span class="set-note">This device forgets the hub key and the Settings password; the hub asks for the key again. Other devices stay signed in.</span></div>
       </div>
     </div>
   </div>
@@ -4252,6 +4257,13 @@ function showLock(msg){
   document.getElementById('lock-msg').textContent = msg || '';
   var i = document.getElementById('lock-key'); i.value = '';
   setTimeout(function(){ i.focus(); }, 50);
+}
+/* Settings → System → Sign out: only this device (the server sessions of the others are untouched) */
+function signOut(){
+  if(!confirm('Sign out of this device? The hub will ask for the key again.')) return;
+  ['solea_hub_key','solea_admin_tok','solea_hub_role'].forEach(function(k){ localStorage.removeItem(k); });
+  closeSettings();
+  showLock('Signed out. Enter the hub key to continue.');
 }
 function setRole(role){
   var m = role === 'mgr';
