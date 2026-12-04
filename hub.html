@@ -1005,6 +1005,69 @@ button.sqp{cursor:pointer}
   .ttask .tx{transition:none}
   .ttask.current{animation:none}
 }
+/* ===== v2.3.41: dark mode · keyboard · swipe · undo · health pill · search ===== */
+/* dark mode = the content inverted (keeps every status colour readable). Only the content and the windows:
+   the header (with the phone bottom bar), the footer, the lock screen and the toasts stay as they are. Pictures are flipped back. */
+html.dark,html.dark body,html.dark .hub-root{background:#11191d}
+html.dark .hub-root > .container,html.dark .hub-root > .modal-bg{filter:invert(.92) hue-rotate(180deg)}
+html.dark .hub-root > .container img,html.dark .hub-root > .modal-bg img,
+html.dark .hub-root > .container video,html.dark .hub-root > .modal-bg canvas,html.dark .hub-root > .container canvas{filter:invert(1) hue-rotate(180deg)}
+html.dark .hub-root > .modal-bg{background:rgba(235,240,242,.55)}
+html.dark .hub-root > .container *,html.dark .hub-root > .modal-bg *{box-shadow:none!important}
+@media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
+.kb-hint{font-size:11.5px;color:var(--gray);padding:8px 4px 0;text-align:right}
+.kb-hint b{color:var(--dark)}
+html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #health-dot{display:none!important}
+.undo-bar{position:fixed;left:50%;bottom:-80px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:22px;padding:8px 8px 8px 20px;
+  font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;z-index:310;transition:bottom .3s;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;max-width:92vw}
+.undo-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.undo-bar.show{bottom:26px}
+.undo-bar button{background:var(--primary);color:#fff;border:none;border-radius:16px;padding:6px 14px;font:inherit;cursor:pointer}
+.hpill{border:1px solid #3d4f58;background:none;border-radius:16px;padding:5px 11px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.hpill.ok{color:#5fd39a}
+.hpill.ok .hp-t{color:#cfe3e2}
+.hpill.bad{color:#fff;background:#c0392b;border-color:#c0392b;animation:hpPulse 2s ease-in-out 3}
+@keyframes hpPulse{50%{opacity:.6}}
+.qr-sug{border-color:var(--primary)!important;color:var(--primary-dark)}
+.imp-done{color:#2e7d4f;margin-left:6px}
+#search-modal .modal{max-width:820px}
+.srch-in{width:100%;border:2px solid #cfe3e2;border-radius:14px;padding:12px 16px;font-size:16px;margin:6px 0 14px;font-family:inherit}
+.srch-in:focus{outline:none;border-color:var(--primary)}
+.srch-tip{color:var(--gray);font-size:13px;padding:6px 2px}
+.srch-count{font-size:12px;color:var(--gray);margin-bottom:8px}
+.srch-card{border:1px solid #dfeaea;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.srch-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px;font-family:'Montserrat',sans-serif}
+.srch-head b{font-size:15px}
+.srch-ph{font-size:13px;color:var(--dark)}
+.srch-ph.none{color:var(--gray);font-style:italic}
+.srch-st{font-size:12px;color:var(--gray)}
+.srch-row{display:grid;grid-template-columns:150px 70px 150px 1fr;gap:8px;align-items:center;padding:6px 8px;border-radius:9px;cursor:pointer;font-size:13px}
+.srch-row:hover{background:var(--primary-soft)}
+.srch-row:not(.fut){opacity:.78}
+.srch-d{font-weight:700}
+.srch-today{color:var(--primary-dark);font-size:11px;text-transform:uppercase}
+.srch-s{font-size:11.5px;font-weight:700;border-radius:9px;padding:3px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srch-s.st-conf{background:var(--green);color:#2e7d4f}.srch-s.st-none{background:var(--blue);color:#245a92}.srch-s.st-vm{background:var(--orange);color:#9a6410}
+.srch-s.st-show{background:#d7f0e3;color:#1c6b46}.srch-s.st-bad{background:var(--red);color:#a03636}.srch-s.st-resched{background:var(--purple);color:#6d3a8e}
+.srch-s.st-moved,.srch-s.st-csr{background:#e9e4f7;color:#4d3580}
+.srch-m{color:var(--gray);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch-msgs{margin-top:8px;font-size:12.5px}
+.srch-msgs summary{cursor:pointer;color:var(--primary-dark);font-weight:700}
+.srch-msg{padding:3px 0 3px 8px;color:var(--dark)}
+.srch-msg.rep{color:#245a92}
+.srch-err{color:#a03636;font-weight:700}
+@media(max-width:760px){
+  .kb-hint{display:none}
+  #board .drow[data-k]{touch-action:pan-y;transition:background .15s}
+  #board .drow.swiping{transition:none;position:relative;z-index:2}
+  #board .drow.sw-r{background:var(--green)!important}
+  #board .drow.sw-l{background:var(--orange)!important}
+  .undo-bar.show{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .hpill{padding:4px 8px;margin-right:6px;border:none}
+  .hpill .hp-t{display:none}
+  .srch-row{grid-template-columns:1fr auto;grid-template-areas:"d s" "t t" "m m";gap:2px 8px}
+  .srch-d{grid-area:d}.srch-s{grid-area:s}.srch-t{grid-area:t;font-size:12px;color:var(--gray)}.srch-m{grid-area:m;white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -1036,9 +1099,10 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.40">Confirmation Hub <span class="hver">2.3.40</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.41">Confirmation Hub <span class="hver">2.3.41</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
+        <button class="hpill" id="health-dot" onclick="healthOpen()" title="System status" style="display:none"></button>
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
         <div class="clock"><div class="time" id="clock">--:--</div><div class="date" id="cdate">Miami</div></div>
         <button class="hbtn" id="settings-btn" onclick="openSettings()" title="Settings">⚙️ Settings</button>
@@ -1072,6 +1136,7 @@ button.sqp{cursor:pointer}
       <span class="dpill"><span class="dpill-t" id="bdate-pill"></span><input type="date" id="bdate" onchange="loadBoard()"></span>
       <button class="btn primary sm" onclick="openRoster()" title="Edit roster" aria-label="Edit roster">✏️<span class="blbl"> Edit roster</span></button>
       <button class="btn gold sm" onclick="openReport()" title="Report" aria-label="Report">📊<span class="blbl"> Report</span></button>
+      <button class="btn ghost sm srch-btn" onclick="openSearch()" title="Find a client (all dates) · shortcut /" aria-label="Find a client">🔍<span class="blbl"> Search</span></button>
       <div class="sync"><div class="dot" id="sync-dot"></div><span id="sync-txt">local mode</span></div>
     </div>
     <div class="daycap" id="daycap"></div>
@@ -1195,6 +1260,17 @@ button.sqp{cursor:pointer}
         <div class="set-row">
           <span class="agent" id="agent-label" onclick="changeAgent()" title="Click to change">👤 set name</span>
           <span class="set-note">Saved with every update you make.</span>
+        </div>
+      </div>
+      <div class="set-sec">
+        <h3>Appearance</h3>
+        <div class="set-row">
+          <div class="switch">
+            <button id="thm-light" onclick="setTheme('light')">☀️ Light</button>
+            <button id="thm-dark" onclick="setTheme('dark')">🌙 Dark</button>
+            <button id="thm-auto" onclick="setTheme('auto')">Auto</button>
+          </div>
+          <span class="set-note">Only on this device. Auto follows the phone or computer setting.</span>
         </div>
       </div>
       <div class="set-sec">
@@ -1394,7 +1470,18 @@ button.sqp{cursor:pointer}
   </div>
 </div>
 
+<!-- ===== Client search ===== -->
+<div class="modal-bg" id="search-modal">
+  <div class="modal wide">
+    <button class="close-x" onclick="closeSearch()">×</button>
+    <div class="tp-title">🔍 Find a client</div>
+    <input id="srch-q" class="srch-in" type="search" placeholder="Name or phone…" autocomplete="off" oninput="searchType()" onkeydown="if(event.key==='Escape')closeSearch()">
+    <div id="srch-body"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+<div class="undo-bar" id="undo-bar"></div>
 
 <footer><span class="ft-l">Solea Medical Spa · Confirmation Hub</span><span class="ft-sep"> — </span><span class="ft-r"><span class="ft-by">Designed and developed by Andres</span> · © <span id="ft-year">2026</span> · Internal use only<span class="ft-ver" id="ft-ver" onclick="signOut()"></span></span></footer>
 
@@ -1568,7 +1655,7 @@ function renderDrBoard(force){
 
 var LOC_NAME = {brickell:'Brickell', sunny:'Sunny Isles'};
 
-var MSGDATA = {"LOCINFO": {"brickell": {"address": "701 S Miami Avenue, Suite 311A, Miami, FL 33130", "phone": "(786) 400-2775", "landmark_en": "We are located inside Brickell City Centre, 3rd floor, right next to Saks.", "landmark_es": "Estamos ubicados dentro de Brickell City Centre, en el tercer piso, justo al lado de Saks."}, "sunny": {"address": "18140 Collins Ave, Sunny Isles Beach, FL 33160", "phone": "(305) 912-2155", "landmark_en": "", "landmark_es": ""}}, "SECTIONS": [{"title": "2 Days Before", "items": [{"id": "d2_confirm", "badge": "g", "title": "2 days before — confirmation request", "when": "Automatic at 10:00 AM (Mon–Fri) to everyone booked 2 days ahead. A YES gets “Confirmed — details” by itself.", "day": "in2", "en": "Hi [Name]! Solea Brickell Spa here. Your appointment is coming up on [Day] at [Time]. Please reply \"YES\" to confirm and secure your spot. Need to change it? Just reply here or call us at +1 (904) 906-5151.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Tu cita es el [Day] a las [Time]. Por favor, responde \"SÍ\" para confirmarla y asegurar tu espacio. ¿Necesitas cambiarla? Respóndenos aquí o llámanos al +1 (904) 906-5151."}, {"id": "d2_details", "badge": "g", "title": "Confirmed — details (2 days before)", "when": "Automatic reply when the client answers YES to the 2-days-before text.", "day": "in2", "en": "It's official—your visit to Solea Brickell Spa is reserved for [Day] at [Time]. We invite you to arrive 10–15 minutes early with your Florida ID to unwind before your session, and plan for roughly 90 minutes total. Due to our intimate suite layout, appointments are for guests only. Keep an eye out for a final confirmation text the day before, as a reply is needed to retain your booking.\n\nAddress: {ADDRESS} | Concierge: +1 (904) 906-5151", "es": "Es oficial: tu visita a Solea Brickell Spa está reservada para el [Day] a las [Time]. Te invitamos a llegar 10–15 minutos antes con tu Florida ID para relajarte antes de tu sesión; calcula unos 90 minutos en total. Por el diseño íntimo de nuestras suites, las citas son exclusivamente para la persona agendada. El día antes recibirás un texto de confirmación final, y será necesario responderlo para conservar tu reserva.\n\nDirección: {ADDRESS} | Concierge: +1 (904) 906-5151"}, {"id": "cancel_noconf_d2", "badge": "r", "day": "in2", "title": "Canceling — no confirmation received (2 days before)", "when": "2 days before: the appointment is canceled because the client never confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your Solea Brickell Spa appointment on [Day] at [Time] has been canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you're ready. If you need any help, please call our concierge at +1 (904) 906-5151.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita en Solea Brickell Spa del [Day] a las [Time] fue cancelada. ¡Entendemos que pueden surgir imprevistos! Solo responde REAGENDAR para programar una nueva fecha y hora cuando estés lista. Si necesitas ayuda, llama a nuestro concierge al +1 (904) 906-5151."}]}, {"title": "Day Before", "items": [{"id": "d1_final", "badge": "g", "title": "Final confirmation — confirmed 2 days before", "when": "Day before, 9:30 AM: clients who got the 2-days-before text and are Confirmed. A YES marks them ✓✓ and gets “Thank you — final”.", "day": "tomorrow", "en": "Good morning [Name]! We're getting your room and specialist ready for your appointment TOMORROW at [Time] at Solea Brickell Spa. Please reply \"YES\" to give us your final confirmation. Address: {ADDRESS}. Need help? Call us at +1 (904) 906-5151.", "es": "¡Buenos días, [Name]! Estamos preparando tu sala y especialista para tu cita de MAÑANA a las [Time] en Solea Brickell Spa. Responde \"SÍ\" para darnos tu confirmación final. Dirección: {ADDRESS}. ¿Necesitas ayuda? Llámanos al +1 (904) 906-5151."}, {"id": "d1_noconf", "badge": "o", "title": "Not confirmed yet — deposit paid", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (deposit paid).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes or cancel without forfeiting your deposit. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios o cancelar sin perder tu depósito. Concierge: +1 (904) 906-5151"}, {"id": "d1_noconf_nodep", "badge": "o", "title": "Not confirmed yet — no deposit", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (no deposit).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios. Concierge: +1 (904) 906-5151"}, {"id": "d1_thanks", "badge": "g", "title": "Thank you — final confirmation", "when": "Automatic reply to a YES on the day-before texts (2-day flow). The client is marked ✓✓.", "day": "tomorrow", "en": "Thank you for confirming! See you tomorrow at [Time]. We're inside Brickell City Centre, 3rd floor, next to Saks. You can park inside the mall and we validate 50% of your parking fee. Address: {ADDRESS}. Need help? +1 (904) 906-5151.", "es": "¡Gracias por confirmar! Te esperamos mañana a las [Time]. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks. Puedes estacionarte en el mall y te validamos el 50% de la tarifa. Dirección: {ADDRESS}. ¿Necesitas ayuda? +1 (904) 906-5151."}, {"id": "leaving", "badge": "o", "title": "Leaving for the day — last chance", "when": "Day before, 2:00 PM: everyone still without their confirmation for tomorrow (both flows).", "en": "Good afternoon [Name]! We're closing soon and still need your confirmation for your Solea Brickell Spa appointment tomorrow at [Time]. Please reply YES now to keep your spot, or your appointment might be released. +1 (904) 906-5151.", "es": "Buenas tardes, [Name]. Estamos por cerrar y aún necesitamos tu confirmación para tu cita en Solea Brickell Spa de mañana a las [Time]. Responde SÍ ahora para conservar tu espacio; de lo contrario, tu cita podría liberarse. +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "nextday", "badge": "g", "title": "Day-before confirmation — booked late", "when": "Day before, 9:30 AM: clients who did NOT get the 2-days-before text (Tuesday appointments, or booked less than 3 days ahead).", "en": "Hello [Name], this is Solea Brickell Spa. We look forward to welcoming you tomorrow at [Time]. Kindly reply \"YES\" to confirm your visit and secure your suite. Need to make a change? Reply here or reach our concierge at +1 (904) 906-5151.", "es": "Hola [Name], te saluda Solea Brickell Spa. Nos encantará recibirte mañana a las [Time]. Por favor, responde \"SÍ\" para confirmar tu visita y asegurar tu suite. ¿Necesitas hacer algún cambio? Respóndenos aquí o comunícate con nuestro concierge al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "confirmed_long", "badge": "g", "title": "Confirmed — full details (booked late)", "when": "Automatic reply to a YES on the day-before confirmation (booked late).", "en": "You're confirmed with Solea Brickell Spa! Please arrive 10-15 min early with your Florida ID (approx. 90 min visit). IMPORTANT: you'll get a text tomorrow to double-confirm; reply to secure your spot. Please come unaccompanied. Our address is {ADDRESS}. If you need any help, please call us at +1 (904) 906-5151.", "es": "¡Tu cita en Solea Brickell Spa ha sido confirmada! Por favor, llega 10-15 min antes con tu Florida ID (duración ~90 min). IMPORTANTE: mañana recibirás un texto para reconfirmar; responde para asegurar tu lugar. Ven sin acompañantes por espacio limitado. Nuestra dirección es: {ADDRESS}. Si necesitas ayuda, llámanos al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "eod_reminder", "badge": "g", "day": "tomorrow", "title": "EOD Reminder — booked today for tomorrow", "when": "End of day (Mon–Fri): only clients added to the roster today for tomorrow. They get the same-day confirmation in the morning.", "en": "Hi [Name]! This is a quick reminder from Solea Brickell Spa that you have an appointment scheduled for tomorrow at [Time]. Please keep an eye out, as we will send you a message in the morning to confirm your visit. Kindly note that if you don't reply, the system will automatically cancel your appointment. If you have any questions before then, feel free to call us at +1 (904) 906-5151. See you soon!", "es": "¡Hola [Name]! Te enviamos este recordatorio de Solea Brickell Spa: tu cita está programada para mañana a las [Time]. Por favor, mantente muy al pendiente, ya que por la mañana te enviaremos un mensaje para confirmar tu asistencia. Ten en cuenta que si no lo respondes, el sistema cancelará tu cita automáticamente. Si necesitas algo previo, puedes llamarnos al +1 (904) 906-5151. ¡Nos vemos pronto!"}, {"id": "cancel_noconf_d1", "badge": "r", "day": "tomorrow", "title": "Canceling — no final confirmation received (day before)", "when": "Day before: tomorrow's appointment canceled because the client never confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your Solea Brickell Spa appointment for tomorrow at [Time] has been canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you're ready. If you need any help, please call our concierge at +1 (904) 906-5151.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita en Solea Brickell Spa de mañana a las [Time] fue cancelada. ¡Entendemos que pueden surgir imprevistos! Solo responde REAGENDAR para programar una nueva fecha y hora cuando estés lista. Si necesitas ayuda, llama a nuestro concierge al +1 (904) 906-5151."}]}, {"title": "Same Day", "items": [{"id": "sd_reminder", "badge": "g", "title": "Same-day reminder — final-confirmed ✓✓", "when": "Morning of the appointment, 9:00 AM: clients who gave their final confirmation the day before. No reply needed.", "en": "Good morning [Name]! A friendly reminder that we'll see you today at [Time] at Solea Brickell Spa. Please arrive 10-15 min early with your Florida ID. We're inside Brickell City Centre, 3rd floor, next to Saks, and we validate 50% of your mall parking. {ADDRESS}. See you soon! (305) 927-0969", "es": "¡Buenos días, [Name]! Te recordamos que te esperamos hoy a las [Time] en Solea Brickell Spa. Llega 10-15 min antes con tu Florida ID. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks, y te validamos el 50% del parqueo del mall. {ADDRESS}. ¡Nos vemos pronto! (305) 927-0969"}, {"id": "gm", "badge": "g", "title": "Same-day confirmation", "when": "Morning of the appointment, 9:00 AM: Confirmed clients without the final ✓✓ (booked late, or no answer the day before).", "en": "Good morning [Name]! Your suite and specialist at Solea Brickell Spa are being prepared for your visit today at [Time]. Kindly reply \"YES\" to give us your final confirmation. We look forward to welcoming you. (305) 927-0969", "es": "¡Buenos días, [Name]! En Solea Brickell Spa estamos preparando tu suite y a tu especialista para tu visita de hoy a las [Time]. Por favor, responde \"SÍ\" para darnos tu confirmación final. Será un placer recibirte. (305) 927-0969"}, {"id": "nodouble", "badge": "o", "title": "Didn’t confirm yet (same day)", "when": "Morning of the appointment, 9:00 AM: pending / Left VM clients.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed we haven't received your confirmation for your appointment today at [Time]. Please reply “YES” within the next hour. If we don't hear back from you, our system will automatically cancel the appointment. Let us know so we can secure your spot!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que aún no hemos recibido tu confirmación para la cita de hoy a las [Time]. Por favor, responde “SÍ” en la próxima hora. De lo contrario, nuestro sistema cancelará automáticamente tu cita. ¡Avísanos para asegurar tu lugar!"}, {"id": "tyconfirm", "badge": "g", "title": "Thank you for confirming (same day)", "when": "Automatic reply when the client answers YES on the day of the appointment (Mon–Fri).", "en": "Thank you for confirming! You can park inside the mall and we validate 50% of your parking fee as our client. Located inside Brickell City Centre, 3rd floor, next to Saks: Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "¡Gracias por confirmar! Puedes estacionarte en el mall y te validamos el 50% de la tarifa por ser cliente. Estamos en el 3er piso, junto a Saks: Nuestra dirección es {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "move_demand", "badge": "r", "title": "Moving appointment — high demand (same day)", "when": "We need to move today's appointment. Offer a free VIP add-on.", "en": "[Name], my sincere apologies - due to very high demand we can't see you at [Time] today. We know a last-minute change is frustrating, so we'd like to make it up to you: a FREE add-on to your treatment (normally VIP-only) if we get you in on [NewDate] at [NewTime]. Would that slot work for you?", "es": "[Name], le pido una sincera disculpa: por la alta demanda no podremos atenderle hoy a las [Time]. Sabemos que un cambio de último momento es frustrante, así que queremos compensarle con un complemento GRATIS en su tratamiento (normalmente solo para VIP) si le agendamos el [NewDate] a las [NewTime]. ¿Le funciona?"}, {"id": "cancel_noconf", "badge": "r", "title": "Canceling — no final confirmation received", "when": "Appointment canceled because the client never double-confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your appointment for today was automatically canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you are ready. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita de hoy fue cancelada automáticamente. ¡Entendemos que pueden surgir imprevistos! Solo responde RESCHEDULE para programar una nueva fecha y hora cuando estés listo. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "client_cancel", "badge": "o", "title": "Client canceled — save the appointment", "when": "Client tells us they can't make it.", "en": "Hi [Name]! Solea Brickell Spa here. We have successfully canceled your appointment. We completely understand that plans change! Whenever you're ready to reschedule your self-care time, just let us know. We hope to see you soon!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Hemos cancelado tu cita con éxito. ¡Entendemos perfectamente que los planes cambian! Cuando estés lista para reagendar tu momento de cuidado personal, solo avísanos. ¡Esperamos verte pronto!"}]}, {"title": "No-show Follow-ups", "items": [{"id": "noshow_15", "badge": "o", "day": "today", "title": "No show follow up: 15 mins after appointment", "when": "15 minutes after the appointment time — the client hasn't arrived.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed you couldn't make it to your appointment today at [Time]. We hope everything is okay! We'd love to see you soon. Please text us back with your preferred date and time so we can help you reschedule your self-care time.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que no pudiste asistir a tu cita de hoy a las [Time]. ¡Esperamos que todo esté muy bien! Nos encantaría verte pronto. Cuando estés lista, avísanos para ayudarte a reagendar tu momento de cuidado personal."}, {"id": "noshow_nextday", "badge": "o", "day": "yesterday", "title": "No show follow up: next day after appointment", "when": "The day after the missed appointment.", "en": "Hi [Name]! Solea Brickell Spa here. We missed you yesterday! We know life gets busy, but your self-care is still super important to us. Let's get you back on the schedule! Reply with 'RESCHEDULE' or let us know what day works best for you. We can't wait to pamper you!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. ¡Te extrañamos el día de ayer! Sabemos que a veces el día a día se complica, pero tu cuidado personal sigue siendo súper importante para nosotras. ¡Vamos a agendarte de nuevo! Responde 'REAGENDAR' o avísanos qué día te viene mejor. ¡Tenemos muchas ganas de consentirte!"}]}]};
+var MSGDATA = {"LOCINFO": {"brickell": {"address": "701 S Miami Avenue, Suite 311A, Miami, FL 33130", "phone": "(786) 400-2775", "landmark_en": "We are located inside Brickell City Centre, 3rd floor, right next to Saks.", "landmark_es": "Estamos ubicados dentro de Brickell City Centre, en el tercer piso, justo al lado de Saks."}, "sunny": {"address": "18140 Collins Ave, Sunny Isles Beach, FL 33160", "phone": "(305) 912-2155", "landmark_en": "", "landmark_es": ""}}, "SECTIONS": [{"title": "2 Days Before", "items": [{"id": "d2_confirm", "badge": "g", "title": "2 days before — confirmation request", "when": "Automatic at 10:00 AM (Mon–Fri) to everyone booked 2 days ahead. A YES gets “Confirmed — details” by itself.", "day": "in2", "en": "Hi [Name]! Solea Brickell Spa here. Your appointment is coming up on [Day] at [Time]. Please reply \"YES\" to confirm and secure your spot. Need to change it? Just reply here or call us at +1 (904) 906-5151.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Tu cita es el [Day] a las [Time]. Por favor, responde \"SÍ\" para confirmarla y asegurar tu espacio. ¿Necesitas cambiarla? Respóndenos aquí o llámanos al +1 (904) 906-5151."}, {"id": "d2_details", "badge": "g", "title": "Confirmed — details (2 days before)", "when": "Automatic reply when the client answers YES to the 2-days-before text.", "day": "in2", "en": "It's official—your visit to Solea Brickell Spa is reserved for [Day] at [Time]. We invite you to arrive 10–15 minutes early with your Florida ID to unwind before your session, and plan for roughly 90 minutes total. Due to our intimate suite layout, appointments are for guests only. Keep an eye out for a final confirmation text the day before, as a reply is needed to retain your booking.\n\nAddress: {ADDRESS} | Concierge: +1 (904) 906-5151", "es": "Es oficial: tu visita a Solea Brickell Spa está reservada para el [Day] a las [Time]. Te invitamos a llegar 10–15 minutos antes con tu Florida ID para relajarte antes de tu sesión; calcula unos 90 minutos en total. Por el diseño íntimo de nuestras suites, las citas son exclusivamente para la persona agendada. El día antes recibirás un texto de confirmación final, y será necesario responderlo para conservar tu reserva.\n\nDirección: {ADDRESS} | Concierge: +1 (904) 906-5151"}, {"id": "cancel_noconf_d2", "badge": "r", "day": "in2", "title": "Canceling — no confirmation received (2 days before)", "when": "2 days before: the appointment is canceled because the client never confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your Solea Brickell Spa appointment on [Day] at [Time] has been canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you're ready. If you need any help, please call our concierge at +1 (904) 906-5151.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita en Solea Brickell Spa del [Day] a las [Time] fue cancelada. ¡Entendemos que pueden surgir imprevistos! Solo responde REAGENDAR para programar una nueva fecha y hora cuando estés lista. Si necesitas ayuda, llama a nuestro concierge al +1 (904) 906-5151."}]}, {"title": "Day Before", "items": [{"id": "d1_final", "badge": "g", "title": "Final confirmation — confirmed 2 days before", "when": "Day before, 9:30 AM: clients who got the 2-days-before text and are Confirmed. A YES marks them ✓✓ and gets “Thank you — final”.", "day": "tomorrow", "en": "Good morning [Name]! We're getting your room and specialist ready for your appointment TOMORROW at [Time] at Solea Brickell Spa. Please reply \"YES\" to give us your final confirmation. Address: {ADDRESS}. Need help? Call us at +1 (904) 906-5151.", "es": "¡Buenos días, [Name]! Estamos preparando tu sala y especialista para tu cita de MAÑANA a las [Time] en Solea Brickell Spa. Responde \"SÍ\" para darnos tu confirmación final. Dirección: {ADDRESS}. ¿Necesitas ayuda? Llámanos al +1 (904) 906-5151."}, {"id": "d1_noconf", "badge": "o", "title": "Not confirmed yet — deposit paid", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (deposit paid).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes or cancel without forfeiting your deposit. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios o cancelar sin perder tu depósito. Concierge: +1 (904) 906-5151"}, {"id": "d1_noconf_nodep", "badge": "o", "title": "Not confirmed yet — no deposit", "when": "Day before, 9:30 AM: got the 2-days-before text but never confirmed (no deposit).", "day": "tomorrow", "en": "Warm greetings from Solea Brickell Spa, [Name]. We haven't received your confirmation for tomorrow at [Time] yet. Please reply \"YES\" today to hold your spot before our system releases the reservation. As a courtesy reminder, this is your final opportunity to make any changes. Concierge: +1 (904) 906-5151", "es": "Un cálido saludo de Solea Brickell Spa, [Name]. Aún no hemos recibido tu confirmación para mañana a las [Time]. Por favor, responde \"SÍ\" hoy para conservar tu espacio antes de que nuestro sistema libere la reserva. Como cortesía, te recordamos que esta es tu última oportunidad para hacer cambios. Concierge: +1 (904) 906-5151"}, {"id": "d1_thanks", "badge": "g", "title": "Thank you — final confirmation", "when": "Automatic reply to a YES on the day-before texts (2-day flow). The client is marked ✓✓.", "day": "tomorrow", "en": "Thank you for confirming! See you tomorrow at [Time]. We're inside Brickell City Centre, 3rd floor, next to Saks. You can park inside the mall and we validate 50% of your parking fee. Address: {ADDRESS}. Need help? +1 (904) 906-5151.", "es": "¡Gracias por confirmar! Te esperamos mañana a las [Time]. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks. Puedes estacionarte en el mall y te validamos el 50% de la tarifa. Dirección: {ADDRESS}. ¿Necesitas ayuda? +1 (904) 906-5151."}, {"id": "leaving", "badge": "o", "title": "Leaving for the day — last chance", "when": "Day before, 2:00 PM: everyone still without their confirmation for tomorrow (both flows).", "en": "Good afternoon [Name]! We're closing soon and still need your confirmation for your Solea Brickell Spa appointment tomorrow at [Time]. Please reply YES now to keep your spot, or your appointment might be released. +1 (904) 906-5151.", "es": "Buenas tardes, [Name]. Estamos por cerrar y aún necesitamos tu confirmación para tu cita en Solea Brickell Spa de mañana a las [Time]. Responde SÍ ahora para conservar tu espacio; de lo contrario, tu cita podría liberarse. +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "nextday", "badge": "g", "title": "Day-before confirmation — booked late", "when": "Day before, 9:30 AM: clients who did NOT get the 2-days-before text (Tuesday appointments, or booked less than 3 days ahead).", "en": "Hello [Name], this is Solea Brickell Spa. We look forward to welcoming you tomorrow at [Time]. Kindly reply \"YES\" to confirm your visit and secure your suite. Need to make a change? Reply here or reach our concierge at +1 (904) 906-5151.", "es": "Hola [Name], te saluda Solea Brickell Spa. Nos encantará recibirte mañana a las [Time]. Por favor, responde \"SÍ\" para confirmar tu visita y asegurar tu suite. ¿Necesitas hacer algún cambio? Respóndenos aquí o comunícate con nuestro concierge al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "confirmed_long", "badge": "g", "title": "Confirmed — full details (booked late)", "when": "Automatic reply to a YES on the day-before confirmation (booked late).", "en": "You're confirmed with Solea Brickell Spa! Please arrive 10-15 min early with your Florida ID (approx. 90 min visit). IMPORTANT: you'll get a text tomorrow to double-confirm; reply to secure your spot. Please come unaccompanied. Our address is {ADDRESS}. If you need any help, please call us at +1 (904) 906-5151.", "es": "¡Tu cita en Solea Brickell Spa ha sido confirmada! Por favor, llega 10-15 min antes con tu Florida ID (duración ~90 min). IMPORTANTE: mañana recibirás un texto para reconfirmar; responde para asegurar tu lugar. Ven sin acompañantes por espacio limitado. Nuestra dirección es: {ADDRESS}. Si necesitas ayuda, llámanos al +1 (904) 906-5151.", "day": "tomorrow"}, {"id": "eod_reminder", "badge": "g", "day": "tomorrow", "title": "EOD Reminder — booked today for tomorrow", "when": "End of day (Mon–Fri): only clients added to the roster today for tomorrow. They get the same-day confirmation in the morning.", "en": "Hi [Name]! This is a quick reminder from Solea Brickell Spa that you have an appointment scheduled for tomorrow at [Time]. Please keep an eye out, as we will send you a message in the morning to confirm your visit. Kindly note that if you don't reply, the system will automatically cancel your appointment. If you have any questions before then, feel free to call us at +1 (904) 906-5151. See you soon!", "es": "¡Hola [Name]! Te enviamos este recordatorio de Solea Brickell Spa: tu cita está programada para mañana a las [Time]. Por favor, mantente muy al pendiente, ya que por la mañana te enviaremos un mensaje para confirmar tu asistencia. Ten en cuenta que si no lo respondes, el sistema cancelará tu cita automáticamente. Si necesitas algo previo, puedes llamarnos al +1 (904) 906-5151. ¡Nos vemos pronto!"}, {"id": "cancel_noconf_d1", "badge": "r", "day": "tomorrow", "title": "Canceling — no final confirmation received (day before)", "when": "Day before: tomorrow's appointment canceled because the client never confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your Solea Brickell Spa appointment for tomorrow at [Time] has been canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you're ready. If you need any help, please call our concierge at +1 (904) 906-5151.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita en Solea Brickell Spa de mañana a las [Time] fue cancelada. ¡Entendemos que pueden surgir imprevistos! Solo responde REAGENDAR para programar una nueva fecha y hora cuando estés lista. Si necesitas ayuda, llama a nuestro concierge al +1 (904) 906-5151."}]}, {"title": "Same Day", "items": [{"id": "sd_reminder", "badge": "g", "title": "Same-day reminder — final-confirmed ✓✓", "when": "Morning of the appointment, 9:00 AM: clients who gave their final confirmation the day before. No reply needed.", "en": "Good morning [Name]! A friendly reminder that we'll see you today at [Time] at Solea Brickell Spa. Please arrive 10-15 min early with your Florida ID. We're inside Brickell City Centre, 3rd floor, next to Saks, and we validate 50% of your mall parking. {ADDRESS}. See you soon! (305) 927-0969", "es": "¡Buenos días, [Name]! Te recordamos que te esperamos hoy a las [Time] en Solea Brickell Spa. Llega 10-15 min antes con tu Florida ID. Estamos dentro de Brickell City Centre, 3er piso, junto a Saks, y te validamos el 50% del parqueo del mall. {ADDRESS}. ¡Nos vemos pronto! (305) 927-0969"}, {"id": "gm", "badge": "g", "title": "Same-day confirmation", "when": "Morning of the appointment, 9:00 AM: Confirmed clients without the final ✓✓ (booked late, or no answer the day before).", "en": "Good morning [Name]! Your suite and specialist at Solea Brickell Spa are being prepared for your visit today at [Time]. Kindly reply \"YES\" to give us your final confirmation. We look forward to welcoming you. (305) 927-0969", "es": "¡Buenos días, [Name]! En Solea Brickell Spa estamos preparando tu suite y a tu especialista para tu visita de hoy a las [Time]. Por favor, responde \"SÍ\" para darnos tu confirmación final. Será un placer recibirte. (305) 927-0969"}, {"id": "nodouble", "badge": "o", "title": "Didn’t confirm yet (same day)", "when": "Morning of the appointment, 9:00 AM: pending / Left VM clients.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed we haven't received your confirmation for your appointment today at [Time]. Please reply “YES” within the next hour. If we don't hear back from you, our system will automatically cancel the appointment. Let us know so we can secure your spot!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que aún no hemos recibido tu confirmación para la cita de hoy a las [Time]. Por favor, responde “SÍ” en la próxima hora. De lo contrario, nuestro sistema cancelará automáticamente tu cita. ¡Avísanos para asegurar tu lugar!"}, {"id": "tyconfirm", "badge": "g", "title": "Thank you for confirming (same day)", "when": "Automatic reply when the client answers YES on the day of the appointment (Mon–Fri).", "en": "Thank you for confirming! You can park inside the mall and we validate 50% of your parking fee as our client. Located inside Brickell City Centre, 3rd floor, next to Saks: Our address is {ADDRESS}. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "¡Gracias por confirmar! Puedes estacionarte en el mall y te validamos el 50% de la tarifa por ser cliente. Estamos en el 3er piso, junto a Saks: Nuestra dirección es {ADDRESS}. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "move_demand", "badge": "r", "title": "Moving appointment — high demand (same day)", "when": "We need to move today's appointment. Offer a free VIP add-on.", "en": "[Name], my sincere apologies - due to very high demand we can't see you at [Time] today. We know a last-minute change is frustrating, so we'd like to make it up to you: a FREE add-on to your treatment (normally VIP-only) if we get you in on [NewDate] at [NewTime]. Would that slot work for you?", "es": "[Name], le pido una sincera disculpa: por la alta demanda no podremos atenderle hoy a las [Time]. Sabemos que un cambio de último momento es frustrante, así que queremos compensarle con un complemento GRATIS en su tratamiento (normalmente solo para VIP) si le agendamos el [NewDate] a las [NewTime]. ¿Le funciona?"}, {"id": "cancel_noconf", "badge": "r", "title": "Canceling — no final confirmation received", "when": "Appointment canceled because the client never double-confirmed.", "en": "Hi [Name]! Since we didn't receive your confirmation, your appointment for today was automatically canceled. We understand that things come up unexpectedly! Simply reply RESCHEDULE to pick a new date and time when you are ready. If you need any help, please call our front desk and they will gladly assist you at (305) 927-0969.", "es": "Hola [Name]. Como no recibimos tu confirmación, tu cita de hoy fue cancelada automáticamente. ¡Entendemos que pueden surgir imprevistos! Solo responde RESCHEDULE para programar una nueva fecha y hora cuando estés listo. Si necesitas ayuda, llama a nuestra recepción y con gusto te atenderán en el (305) 927-0969."}, {"id": "client_cancel", "badge": "o", "title": "Client canceled — save the appointment", "when": "Client tells us they can't make it.", "en": "Hi [Name]! Solea Brickell Spa here. We have successfully canceled your appointment. We completely understand that plans change! Whenever you're ready to reschedule your self-care time, just let us know. We hope to see you soon!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Hemos cancelado tu cita con éxito. ¡Entendemos perfectamente que los planes cambian! Cuando estés lista para reagendar tu momento de cuidado personal, solo avísanos. ¡Esperamos verte pronto!"}]}, {"title": "No-show Follow-ups", "items": [{"id": "noshow_15", "badge": "o", "day": "today", "title": "No show follow up: 15 mins after appointment", "when": "15 minutes after the appointment time — the client hasn't arrived.", "en": "Hi [Name]! Solea Brickell Spa here. We noticed you couldn't make it to your appointment today at [Time]. We hope everything is okay! We'd love to see you soon. Please text us back with your preferred date and time so we can help you reschedule your self-care time.", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. Notamos que no pudiste asistir a tu cita de hoy a las [Time]. ¡Esperamos que todo esté muy bien! Nos encantaría verte pronto. Cuando estés lista, avísanos para ayudarte a reagendar tu momento de cuidado personal."}, {"id": "noshow_nextday", "badge": "o", "day": "yesterday", "title": "No show follow up: next day after appointment", "when": "The day after the missed appointment.", "en": "Hi [Name]! Solea Brickell Spa here. We missed you yesterday! We know life gets busy, but your self-care is still super important to us. Let's get you back on the schedule! Reply with 'RESCHEDULE' or let us know what day works best for you. We can't wait to pamper you!", "es": "¡Hola, [Name]! Solea Brickell Spa por aquí. ¡Te extrañamos el día de ayer! Sabemos que a veces el día a día se complica, pero tu cuidado personal sigue siendo súper importante para nosotras. ¡Vamos a agendarte de nuevo! Responde 'REAGENDAR' o avísanos qué día te viene mejor. ¡Tenemos muchas ganas de consentirte!"}]}, {"title": "Replies", "items": [{"id": "rp_resched", "badge": "o", "title": "Reschedule request — ask for a new day", "when": "The client asks to move the appointment. Suggested in Replies.", "en": "Hi [Name]! Of course, we'd be happy to help you reschedule your appointment. What day and time work best for you? Reply here and we'll find you a spot.", "es": "¡Hola, [Name]! Claro, con gusto te ayudamos a reagendar tu cita. ¿Qué día y hora te funcionan mejor? Respóndenos aquí y te buscamos un espacio."}, {"id": "rp_address", "badge": "g", "title": "Address & parking — where are you?", "when": "The client asks for the address, directions or parking. Suggested in Replies.", "en": "Hi [Name]! Our address is {ADDRESS}. {LANDMARK} You can park inside the mall and we validate 50% of your parking fee. See you soon!", "es": "¡Hola, [Name]! Nuestra dirección es {ADDRESS}. {LANDMARK} Puedes estacionarte en el mall y te validamos el 50% del parqueo. ¡Te esperamos!"}]}]};
 var LOCINFO = MSGDATA.LOCINFO;
 var MSG_SECTIONS = MSGDATA.SECTIONS;
 var MESSAGES = {};
@@ -2198,7 +2285,7 @@ function renderBoard(){
         continue;
       }
       /* booked client — read-only, except status + deposit which stay one-click */
-      html += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'">'
+      html += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'" data-k="'+slot+'|'+i+'">'
         + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
@@ -2222,7 +2309,7 @@ function renderBoard(){
     og.forEach(function(r){
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
-      html += '<div class="drow'+mStCls(r)+'">'
+      html += '<div class="drow'+mStCls(r)+'" data-k="'+r.slot+'|'+r.idx+'">'
         + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
@@ -2236,7 +2323,9 @@ function renderBoard(){
     });
     html += '</div>';
   }
+  html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>/</b> search · Esc</div>';
   document.getElementById('board').innerHTML = html;
+  kbApply(); swipeTip();
 }
 function sel(opts, val, cls, slot, i, field, blank){
   /* a value that was removed from the list later still shows on its row */
@@ -2320,7 +2409,7 @@ function mSetSync(on){
   } else { bg.style.top = ''; bg.style.bottom = ''; }
 }
 var SET_IC = {'Location':'📍','Your name':'👤','Notifications':'🔔','Lead sources':'🏷️','Client statuses':'🚦','Normal rooms per time slot':'🚪','Rooms per day':'📆',
-              'Sending':'📤','Default send times':'⏰','Message texts & spa info':'✏️','Telegram reports':'📨','Report pictures':'🖼️','System status':'🖥️'};
+              'Sending':'📤','Default send times':'⏰','Message texts & spa info':'✏️','Telegram reports':'📨','Report pictures':'🖼️','System status':'🖥️','Appearance':'🌓'};
 function setIcons(){
   document.querySelectorAll('#settings-modal .set-sec h3').forEach(function(h){
     if(h.getAttribute('data-ic')) return;
@@ -3453,7 +3542,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.41';
+var HUB_EXPECTED_SERVER = '2.1.43';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -5057,7 +5146,12 @@ function qrState(i){ var g = RPL.groups[i], k = rpKey(g); return QR[k] || (QR[k]
 function rpQrHtml(i){
   var g = RPL.groups[i]; if(!g) return '';
   var q = qrState(i), e = g.e;
-  if(!q.open) return '<div class="qr-row"><button class="btn sm ghost" onclick="qrToggle('+i+')">💬 Quick reply</button>'+(q.ok?' <span class="qr-note">'+esc(q.ok)+'</span>':'')+'</div>';
+  if(!q.open){
+    var last = g.msgs && g.msgs.length ? g.msgs[g.msgs.length-1].text : '', sug = q.ok ? '' : rpSuggest(last);
+    return '<div class="qr-row"><button class="btn sm ghost" onclick="qrToggle('+i+')">💬 Quick reply</button>'
+      + (sug && MESSAGES[sug] ? ' <button class="btn sm ghost qr-sug" onclick="qrSuggest('+i+',\''+sug+'\')" title="Opens the quick reply with this template, in the client’s language">✨ Suggested: '+esc(MSG_LABEL[sug])+'</button>' : '')
+      + (q.ok?' <span class="qr-note">'+esc(q.ok)+'</span>':'')+'</div>';
+  }
   var rs = rpSendReady(e.loc), why = !g.phone ? 'No phone number for this client.' : !rs.ok ? rs.why : /\[[A-Za-z]+\]/.test(q.text) ? 'Fill in the [brackets] first.' : !q.text.trim() ? '' : '';
   var can = !!g.phone && rs.ok && q.text.trim() && !/\[[A-Za-z]+\]/.test(q.text) && !q.busy;
   var opts = '<option value="">Template…</option>';
@@ -6192,23 +6286,32 @@ function renderImports(){ if(MGR) return;
   var list = IMPS.rows.filter(function(r){ return !r.seen && (r.status === 'review' || r.status === 'error'); }).reverse();
   if(!online() || !list.length){ el.style.display = 'none'; return; }
   var html = '<div class="nr-head" onclick="impToggle()"><h2>📥 Auto-import '+(IMPS.open?'▾':'▸')+'</h2><span class="nr-sub">'+list.length+' file'+(list.length===1?'':'s')+' to review · Solea Imports folder</span></div>';
-  IMPS.rsList = [];
+  IMPS.rsList = []; IMPS.vcList = [];
   if(IMPS.open) html += list.map(function(r){
     var rv = r.review || {}, li = [];
     if(r.status === 'error') li.push('<li class="imp-err">Not imported: '+esc(rv.error || r.summary)+' <span style="color:var(--gray);font-weight:400">— the file is in Solea Imports → Errors</span></li>');
-    (rv.moved||[]).forEach(function(x){ li.push('<li>⏱ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' at '+fmtTime(x.slot)+' in Vagaro, but on the roster at '+esc(x.note)+'. Fix the time (✎) or set the old row to Rescheduled.</li>'); });
+    function vcBtns(x, acts){
+      if(x.done) return ' <b class="imp-done">✓ '+esc(x.done)+'</b>';
+      if(!x.k) return '';
+      var n = IMPS.vcList.push({id:r.id, item:x}) - 1;
+      return acts.map(function(a){ return ' <button class="btn ghost sm" onclick="vcAct(this,'+n+',\''+a[0]+'\')">'+a[1]+'</button>'; }).join('');
+    }
+    (rv.moved||[]).forEach(function(x){ li.push('<li'+(x.done?' class="imp-ok"':'')+'>⏱ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' at '+fmtTime(x.slot)+' in Vagaro, but on the roster at '+esc(x.note)+'.'+(x.k ? '' : ' Fix the time (✎) or set the old row to Rescheduled.')
+      + vcBtns(x, (x.from ? [['t','🕐 Change to '+fmtTime(x.slot)]] : []).concat([['i','🙈 Ignore']]))+'</li>'); });
     (rv.linked||[]).forEach(function(x){ li.push('<li class="imp-ok">🔁 <b>'+esc(x.name)+'</b> — '+esc(x.status)+' on '+fmtDate(x.from)+' '+fmtTime(x.fromSlot)+' → new appointment '+fmtDate(x.date)+' '+fmtTime(x.slot)+'. Phone, language, Face/Body, deposit, source and notes carried over.</li>'); });
     (rv.resched||[]).forEach(function(x){
       var done = IMPS.rsDone[x.loc+'|'+x.from+'|'+x.fromSlot+'|'+x.name], n = IMPS.rsList.push(x) - 1;
       li.push('<li>🔁 <b>'+esc(x.name)+'</b> — new appointment '+fmtDate(x.date)+' '+fmtTime(x.slot)+' in Vagaro, but still on the roster on '+fmtDate(x.from)+' '+fmtTime(x.fromSlot)+(x.status?' ('+esc(x.status)+')':'')+'. Rescheduled?'
         + (done ? ' <b style="color:#2e7d4f">✓ marked Rescheduled</b>' : ' <button class="btn ghost sm" onclick="rsMark(this,'+n+')">🔁 Mark old as Rescheduled</button>')+'</li>');
     });
-    (rv.missing||[]).forEach(function(x){ li.push('<li>❓ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is on the roster but NOT in the file. Canceled or moved in Vagaro?</li>'); });
+    (rv.missing||[]).forEach(function(x){ li.push('<li'+(x.done?' class="imp-ok"':'')+'>❓ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is on the roster but NOT in '+(/^VagaroCheck_/i.test(r.file)?'Vagaro':'the file')+'. Canceled or moved in Vagaro?'
+      + vcBtns(x, [['c','❌ Mark Canceled'],['i','🙈 Ignore']])+'</li>'); });
+    if((rv.added||[]).length) li.push('<li class="imp-ok">➕ Added from Vagaro: '+rv.added.map(function(x){ return '<b>'+esc(x.name)+'</b> '+fmtDate(x.date)+' '+fmtTime(x.slot); }).join(' · ')+'</li>');
     (rv.conflict||[]).forEach(function(x){ li.push('<li>⚠ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is <b>Confirmed in Vagaro</b> but <b>'+esc(x.status)+'</b> in the hub. Check which one is right.</li>'); });
     (rv.phonesCheck||[]).forEach(function(x){ li.push('<li>📞 <b>'+esc(x.name)+'</b> ('+fmtDate(x.date)+' · '+(LOC_NAME[x.loc]||x.loc)+') — only part of the name matches: '+esc(x.cand)+'. Add it by hand if it is her.</li>'); });
     if(rv.noPhone) li.push('<li style="color:var(--gray)">'+rv.noPhone+' new client'+(rv.noPhone===1?'':'s')+' without a phone yet — drop the Vagaro Customers report in the folder too.</li>');
     return '<div class="imp-card"><div class="imp-top"><b>'+(r.kind==='phones' ? '📞 Phones' : esc(LOC_NAME[r.loc]||r.loc||'?'))+'</b>'
-      + '<span class="nr-tag">'+esc(r.file)+'</span><span style="color:var(--gray)">'+impWhenTxt(r.at)+'</span>'
+      + '<span class="nr-tag">'+esc(/^VagaroCheck_/i.test(r.file) ? '🔎 Vagaro check · '+(/_Confirmed_/i.test(r.file)?'Confirmed':'Accepted') : r.file)+'</span><span style="color:var(--gray)">'+impWhenTxt(r.at)+'</span>'
       + (r.status !== 'error' ? '<span style="color:var(--gray)">· '+esc(r.summary)+'</span>' : '')
       + '<button class="btn ghost sm" style="margin-left:auto" onclick="impSeen(\''+esc(r.id)+'\')">✓ Reviewed</button></div>'
       + (li.length ? '<ul>'+li.join('')+'</ul>' : '') + '</div>';
@@ -6463,6 +6566,282 @@ setInterval(function(){
      && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='SELECT'){ loadBoard(); }
 }, 60000);
 }
+/* ================================================================
+   v2.3.41 — Appearance (dark mode) · keyboard shortcuts · swipe · health pill · client search ·
+   suggested reply · Vagaro check buttons · install as an app (GitHub Pages only)
+   ================================================================ */
+/* ---- dark mode: Settings → General → Appearance (each device keeps its own choice) ---- */
+function themeGet(){ return localStorage.getItem('solea_theme') || 'light'; }
+function themeApply(){
+  var t = themeGet(), dark = t === 'dark' || (t === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+  ['light','dark','auto'].forEach(function(x){ var b = byId('thm-'+x); if(b) b.classList.toggle('active', x === t); });
+}
+function setTheme(t){ localStorage.setItem('solea_theme', t); themeApply(); }
+themeApply();
+if(window.matchMedia){ var THM_MQ = matchMedia('(prefers-color-scheme: dark)'); if(THM_MQ.addEventListener) THM_MQ.addEventListener('change', themeApply); else if(THM_MQ.addListener) THM_MQ.addListener(themeApply); }
+
+/* ---- quick status (keyboard + swipe) with Undo ---- */
+var UNDO = {fn:null, t:0};
+function undoShow(msg, fn){
+  var b = byId('undo-bar'); if(!b) return;
+  b.innerHTML = '<span>'+esc(msg)+'</span><button onclick="undoRun()">Undo</button>';
+  UNDO.fn = fn; b.classList.add('show');
+  clearTimeout(UNDO.t); UNDO.t = setTimeout(function(){ b.classList.remove('show'); UNDO.fn = null; }, 6000);
+}
+function undoRun(){ var f = UNDO.fn; UNDO.fn = null; byId('undo-bar').classList.remove('show'); if(f) f(); }
+function quickStatus(k, st){
+  if(MGR || !k) return;
+  var p = k.split('|'), slot = p[0], idx = +p[1], r = rows[slot+'|'+idx];
+  if(!r || !(r.client||'').trim() || r.blocked) return;
+  var old = r.status || '';
+  if(old === st){ toast(r.client+' is already '+st); return; }
+  edit(slot, idx, 'status', st);
+  undoShow(r.client+' → '+st, function(){ edit(slot, idx, 'status', old); });
+}
+
+/* ---- keyboard (PC): ↑ ↓ pick a client · C Confirmed · V Left VM · / search · Esc ---- */
+var KB = {k:''};
+function kbRows(){ return [].slice.call(document.querySelectorAll('#board .drow[data-k]')); }
+function kbApply(){
+  var hit = false;
+  kbRows().forEach(function(el){ var on = !!KB.k && el.getAttribute('data-k') === KB.k; el.classList.toggle('kbsel', on); if(on) hit = true; });
+  if(!hit) KB.k = '';
+}
+function kbMove(d){
+  var list = kbRows(); if(!list.length) return;
+  var i = -1; list.forEach(function(el, n){ if(el.getAttribute('data-k') === KB.k) i = n; });
+  i = i < 0 ? (d > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, i + d));
+  KB.k = list[i].getAttribute('data-k'); kbApply();
+  try{ list[i].scrollIntoView({block:'nearest'}); }catch(e){}
+}
+function kbBusy(){
+  var a = document.activeElement, tag = a && a.tagName;
+  if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return true;
+  if(document.querySelector('.modal-bg.open')) return true;
+  var lk = byId('lock'); return !!lk && !lk.classList.contains('hide');
+}
+document.addEventListener('keydown', function(e){
+  if(MGR || isMobile() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'Escape' && byId('search-modal').classList.contains('open')){ closeSearch(); return; }
+  if(kbBusy()) return;
+  if(e.key === '/'){ e.preventDefault(); openSearch(); return; }
+  if(TAB !== 'board') return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); kbMove(e.key === 'ArrowDown' ? 1 : -1); }
+  else if((e.key === 'c' || e.key === 'C') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'Confirmed'); }
+  else if((e.key === 'v' || e.key === 'V') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'Left VM'); }
+  else if(e.key === 'Escape' && KB.k){ KB.k = ''; kbApply(); }
+});
+document.addEventListener('click', function(e){                 /* clicking a client row also picks it for the keyboard */
+  if(MGR || isMobile() || !e.target.closest) return;
+  var row = e.target.closest('#board .drow[data-k]'); if(!row) return;
+  KB.k = row.getAttribute('data-k'); kbApply();
+});
+
+/* ---- swipe (phone): right = Confirmed · left = Left VM ---- */
+var SW = null, SW_MIN = 90;
+function swEnd(){
+  if(!SW) return;
+  var s = SW, row = s.row; SW = null;
+  row.style.transform = ''; row.classList.remove('swiping','sw-r','sw-l');
+  if(!s.on) return;
+  if(s.dx >= SW_MIN) quickStatus(row.getAttribute('data-k'), 'Confirmed');
+  else if(s.dx <= -SW_MIN) quickStatus(row.getAttribute('data-k'), 'Left VM');
+}
+document.addEventListener('touchstart', function(e){
+  SW = null;
+  if(MGR || !isMobile() || TAB !== 'board' || e.touches.length !== 1 || !e.target.closest) return;
+  var t = e.target, row = t.closest('#board .drow[data-k]');
+  if(!row || t.closest('select,input,a,button,label')) return;
+  SW = {row:row, x:e.touches[0].clientX, y:e.touches[0].clientY, dx:0, on:false};
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if(!SW) return;
+  var dx = e.touches[0].clientX - SW.x, dy = e.touches[0].clientY - SW.y;
+  if(!SW.on){
+    if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ SW = null; return; }   /* scrolling */
+    if(Math.abs(dx) < 16) return;
+    SW.on = true; SW.row.classList.add('swiping');
+  }
+  SW.dx = Math.max(-150, Math.min(150, dx));
+  SW.row.style.transform = 'translateX('+SW.dx+'px)';
+  SW.row.classList.toggle('sw-r', SW.dx >= SW_MIN); SW.row.classList.toggle('sw-l', SW.dx <= -SW_MIN);
+}, {passive:true});
+document.addEventListener('touchend', swEnd);
+document.addEventListener('touchcancel', function(){ if(SW){ SW.on = false; swEnd(); } });
+function swipeTip(){
+  if(MGR || !isMobile() || localStorage.getItem('solea_swipe_tip') || !kbRows().length) return;
+  localStorage.setItem('solea_swipe_tip', '1');
+  setTimeout(function(){ toast('Tip: swipe a client right = Confirmed · left = Left VM'); }, 1200);
+}
+
+/* ---- health pill (header): green = everything works · red = something failed → opens Settings → System ---- */
+var HEALTH = {at:0, bad:[]};
+function healthCalc(d){
+  var bad = [];
+  if(!d || d.offline) return ['The server does not answer'];
+  if(d.error === 'off') return ['The hub is paused (kill switch)'];
+  if(d.serverVersion && d.serverVersion !== HUB_EXPECTED_SERVER) bad.push('Script version '+d.serverVersion+' (expected '+HUB_EXPECTED_SERVER+')');
+  if(d.tick && Date.now() - d.tick > 10*60000) bad.push('The every-minute trigger stopped ('+rpAgo(new Date(d.tick).toISOString())+')');
+  if(d.ghl && (!d.ghl.token || !d.ghl.location)) bad.push('GoHighLevel is not connected');
+  if(d.ghl && d.ghl.lastError) bad.push('GoHighLevel: '+String(d.ghl.lastError).split(' · ').slice(1).join(' · ').slice(0,80));
+  if(d.threads && d.threads.error) bad.push('Chat history: '+String(d.threads.error).slice(0,80));
+  if(d.opps && d.opps.enabled && d.opps.error) bad.push('Opportunity sync: '+String(d.opps.error).slice(0,80));
+  if(d.auto && d.auto.error) bad.push('Automatic texts: '+String(d.auto.error).slice(0,80));
+  if(d.imports && d.imports.error) bad.push('Auto-import: '+String(d.imports.error).slice(0,80));
+  if(d.reports && d.reports.lastError) bad.push('Telegram reports: '+String(d.reports.lastError).slice(0,80));
+  return bad;
+}
+function healthPaint(d){
+  var b = byId('health-dot'); if(!b || MGR) return;
+  var bad = healthCalc(d); HEALTH.bad = bad; HEALTH.at = Date.now();
+  b.style.display = '';
+  b.className = 'hpill ' + (bad.length ? 'bad' : 'ok');
+  b.innerHTML = bad.length ? '⚠<span class="hp-t"> '+bad.length+' issue'+(bad.length===1?'':'s')+'</span>' : '●<span class="hp-t"> System OK</span>';
+  b.title = bad.length ? 'System status — click for details:\n• '+bad.join('\n• ') : 'System status: everything works (checked '+new Date().toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})+')';
+}
+function loadHealth(){
+  if(MGR || !online() || !gsKey() || document.hidden) return;
+  fetch(WEBAPP_URL+'?action=status'+kq()).then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.error === 'key') return; healthPaint(d); })
+    .catch(function(){ healthPaint({offline:true}); });
+}
+function healthOpen(){ if(MGR) return; SET_TAB = 'system'; openSettings(); }
+setTimeout(loadHealth, 8000);
+setInterval(loadHealth, 5*60000);
+
+/* ---- client search (all dates, by name or phone) ---- */
+var SRCH = {seq:0, t:0, q:'', d:null};
+function openSearch(){
+  if(MGR) return;
+  byId('search-modal').classList.add('open');
+  var i = byId('srch-q'); setTimeout(function(){ i.focus(); i.select(); }, 30);
+  if(!SRCH.d) byId('srch-body').innerHTML = '<div class="srch-tip">Type a name (first, last or both) or 4+ digits of the phone. It searches every date on the roster.</div>';
+}
+function closeSearch(){ byId('search-modal').classList.remove('open'); }
+function searchType(){
+  clearTimeout(SRCH.t);
+  SRCH.t = setTimeout(searchRun, 350);
+}
+function searchRun(){
+  var q = byId('srch-q').value.trim(), body = byId('srch-body');
+  SRCH.q = q;
+  if(q.replace(/\s/g,'').length < 2){ SRCH.d = null; body.innerHTML = '<div class="srch-tip">Type a name (first, last or both) or 4+ digits of the phone. It searches every date on the roster.</div>'; return; }
+  if(!online() || !gsKey()){ body.innerHTML = '<div class="srch-tip">⚠ Search needs the connected (online) mode.</div>'; return; }
+  var my = ++SRCH.seq;
+  body.innerHTML = '<div class="srch-tip">Searching…</div>';
+  fetch(WEBAPP_URL+'?action=search&q='+encodeURIComponent(q)+kq()).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(my !== SRCH.seq) return;
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok) throw new Error((d && d.error) || 'no answer');
+      SRCH.d = d; renderSearch();
+    })
+    .catch(function(err){ if(my === SRCH.seq) body.innerHTML = '<div class="srch-tip">⚠ Could not search: '+esc(err.message)+'</div>'; });
+}
+function srchDate(d){
+  var p = d.split('-'), dt = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][dt.getUTCDay()]+', '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+(+p[2])+(p[0] !== todayMiami().slice(0,4) ? ' '+p[0] : '');
+}
+function srchLink(s){ return s ? srchDate(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8))+' '+fmtTime(s.slice(9,11).replace(/^0/,'')+':'+s.slice(11,13)) : ''; }
+function renderSearch(){
+  var d = SRCH.d, body = byId('srch-body'); if(!d) return;
+  if(!d.rows.length){ body.innerHTML = '<div class="srch-tip">No client found for “'+esc(SRCH.q)+'”.</div>'; return; }
+  var groups = [], by = {}, today = todayMiami();
+  d.rows.forEach(function(r){
+    var k = r.phone || ('n:'+nameFull(r.client));
+    if(!by[k]){ by[k] = {phone:r.phone, name:r.client, rows:[]}; groups.push(by[k]); }
+    if(r.client.length > by[k].name.length) by[k].name = r.client;
+    by[k].rows.push(r);
+  });
+  var html = '<div class="srch-count">'+d.rows.length+(d.more?'+':'')+' appointment'+(d.rows.length===1?'':'s')+' · '+groups.length+' client'+(groups.length===1?'':'s')+'</div>';
+  groups.slice(0, 15).forEach(function(g){
+    var c = {sh:0, ns:0, cx:0, rs:0};
+    g.rows.forEach(function(r){ if(r.status==='Showed') c.sh++; else if(r.status==='No-show') c.ns++; else if(r.status==='Canceled'||r.status===CSR) c.cx++; else if(r.status==='Rescheduled'||r.status==='Moved') c.rs++; });
+    var stats = [c.sh ? c.sh+' showed' : '', c.ns ? c.ns+' no-show' : '', c.cx ? c.cx+' canceled' : '', c.rs ? c.rs+' rescheduled' : ''].filter(Boolean).join(' · ');
+    html += '<div class="srch-card"><div class="srch-head"><b>'+esc(g.name)+'</b>'
+      + (g.phone ? '<span class="srch-ph">☎ '+fmtPhone(g.phone)+'</span>' : '<span class="srch-ph none">no phone</span>')
+      + (stats ? '<span class="srch-st">'+stats+'</span>' : '') + '</div><div class="srch-list">';
+    g.rows.forEach(function(r){
+      var fut = r.date >= today;
+      html += '<div class="srch-row'+(fut?' fut':'')+'" onclick="srchGo(\''+r.date+'\',\''+esc(r.loc)+'\')" title="Open this day in the Day Board">'
+        + '<span class="srch-d">'+srchDate(r.date)+(r.date===today?' <b class="srch-today">today</b>':'')+'</span>'
+        + '<span class="srch-t">'+fmtTime(r.slot)+'</span>'
+        + '<span class="srch-s '+(ST_CLS[r.status]||'st-none')+'">'+esc(r.status||'pending')+'</span>'
+        + '<span class="srch-m">'+esc(LOC_NAME[r.loc]||r.loc)+' · '+esc(r.source||'—')+' · '+(r.body?'Body':'Face')+(r.es?' · ES':'')+(r.dep?' · $':'')
+        + (r.to ? ' · ➡️ moved to '+srchLink(r.to) : '') + (r.from ? ' · ↩️ from '+srchLink(r.from) : '') + (r.notes ? ' · <i>'+esc(r.notes)+'</i>' : '') + '</span></div>';
+    });
+    html += '</div>';
+    var sent = (d.sent||[]).filter(function(x){ return g.phone && x.phone === g.phone; }).slice(0, 12);
+    var reps = (d.replies||[]).filter(function(x){ return g.phone && x.phone === g.phone; }).slice(0, 8);
+    if(sent.length || reps.length){
+      html += '<details class="srch-msgs"><summary>✉️ '+sent.length+' text'+(sent.length===1?'':'s')+' sent · 💬 '+reps.length+' repl'+(reps.length===1?'y':'ies')+'</summary>';
+      sent.forEach(function(x){ html += '<div class="srch-msg">📤 '+esc(impWhenTxt(x.t))+' · '+esc(x.msgId==='quick' ? 'Quick reply' : (MSG_LABEL[x.msgId]||x.msgId))+(x.status!=='sent' ? ' · <span class="srch-err">'+esc(x.status)+'</span>' : '')+(x.agent ? ' · '+esc(x.agent) : '')+'</div>'; });
+      reps.forEach(function(x){ html += '<div class="srch-msg rep">💬 '+esc(impWhenTxt(x.t))+' · “'+esc(x.text)+'”</div>'; });
+      html += '</details>';
+    }
+    html += '</div>';
+  });
+  if(groups.length > 15) html += '<div class="srch-tip">'+(groups.length-15)+' more clients — type more of the name.</div>';
+  body.innerHTML = html;
+}
+function srchGo(date, loc){
+  closeSearch();
+  if(loc && loc !== LOC_ID && LOC_NAME[loc]) setLocation(loc);
+  goDay(date);
+}
+
+/* ---- suggested reply template (Replies → each client) ---- */
+function rpSuggest(text){
+  var s = String(text||'').toLowerCase();
+  if(/(address|direcci[oó]n|where (are|is) (you|it|the)|d[oó]nde (est[aá]n|queda|es)|location|ubicaci[oó]n|directions|parking|park\b|parqueo|estacionamiento|estacion)/.test(s)) return 'rp_address';
+  var it = rpIntent(text);
+  if(it === 'resched') return 'rp_resched';
+  if(it === 'cancel') return /reschedul|reagend|another|otro d|other day|different day/.test(s) ? 'rp_resched' : 'client_cancel';
+  return '';
+}
+function qrSuggest(i, id){ var q = qrState(i); q.open = true; q.tpl = id; q.err = ''; q.ok = ''; qrFill(i); qrPaint(i); }
+
+/* ---- Vagaro check: buttons on each difference (Day Board → 📥) ---- */
+function vcAct(btn, n, act){
+  if(MGR) return;
+  var x = (IMPS.vcList||[])[n]; if(!x) return;
+  if(!online()){ toast('Offline — try again when connected'); return; }
+  if(act === 'c' && !confirm('Set '+x.item.name+' ('+fmtDate(x.item.date)+' '+fmtTime(x.item.slot)+') to Canceled?')) return;
+  btn.disabled = true; btn.textContent = '…';
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'vcact', id:x.id, k:x.item.k, act:act, agent:AGENT}))})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok){ toast('⚠ '+((d && (d.msg || d.error)) || 'no answer')); renderImports(); return; }
+      x.item.done = d.done || 'done';
+      IMPS.rows.forEach(function(r){ if(r.id === x.id && !impOpen(r.review)) r.status = 'ok'; });
+      toast(d.msg); renderImports(); loadBoard();
+    })
+    .catch(function(){ toast('⚠ Could not reach the server'); renderImports(); });
+}
+function impOpen(rv){
+  var n = (rv.resched||[]).length;
+  ['moved','missing','conflict'].forEach(function(f){ (rv[f]||[]).forEach(function(x){ if(!x.done) n++; }); });
+  return n;
+}
+
+/* ---- install as an app: only on the GitHub Pages address (inside GHL nothing changes) ---- */
+(function pwaSetup(){
+  if(!/github\.io$/i.test(location.hostname)) return;
+  function link(rel, href, sizes){ var l = document.createElement('link'); l.rel = rel; l.href = href; if(sizes) l.setAttribute('sizes', sizes); document.head.appendChild(l); }
+  function meta(name, content){ var m = document.createElement('meta'); m.name = name; m.content = content; document.head.appendChild(m); }
+  link('manifest', 'manifest.webmanifest');
+  link('apple-touch-icon', 'icon-180.png', '180x180');
+  link('icon', 'icon-192.png', '192x192');
+  meta('theme-color', '#1c2b33');
+  meta('apple-mobile-web-app-capable', 'yes');
+  meta('mobile-web-app-capable', 'yes');
+  meta('apple-mobile-web-app-title', 'Solea Hub');
+  meta('apple-mobile-web-app-status-bar-style', 'black');
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+
 authStart();
 
 </script>

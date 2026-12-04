@@ -1,0 +1,16 @@
+{
+  "name": "Solea Confirmation Hub",
+  "short_name": "Solea Hub",
+  "description": "Solea Medical Spa · Confirmation Hub (by Andres F)",
+  "start_url": "hub.html?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c2b33",
+  "theme_color": "#1c2b33",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
