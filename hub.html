@@ -1017,7 +1017,8 @@ html.dark .hub-root > .container *,html.dark .hub-root > .modal-bg *{box-shadow:
 @media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
 .kb-hint{font-size:11.5px;color:var(--gray);padding:8px 4px 0;text-align:right}
 .kb-hint b{color:var(--dark)}
-html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #health-dot{display:none!important}
+html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{display:none!important}
+.hsrch{display:none;background:none;border:none;font-size:19px;line-height:1;padding:4px 8px;cursor:pointer}
 .undo-bar{position:fixed;left:50%;bottom:-80px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:22px;padding:8px 8px 8px 20px;
   font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;z-index:310;transition:bottom .3s;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;max-width:92vw}
 .undo-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1058,6 +1059,8 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #health-dot{display:none!important
 .srch-err{color:#a03636;font-weight:700}
 @media(max-width:760px){
   .kb-hint{display:none}
+  .boardbar .srch-btn{display:none!important}     /* on phones the search lives in the header (no room next to the date pill) */
+  .hsrch{display:inline-block}
   #board .drow[data-k]{touch-action:pan-y;transition:background .15s}
   #board .drow.swiping{transition:none;position:relative;z-index:2}
   #board .drow.sw-r{background:var(--green)!important}
@@ -1099,9 +1102,10 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #health-dot{display:none!important
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.41">Confirmation Hub <span class="hver">2.3.41</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.42">Confirmation Hub <span class="hver">2.3.42</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
+        <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
         <button class="hpill" id="health-dot" onclick="healthOpen()" title="System status" style="display:none"></button>
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
         <div class="clock"><div class="time" id="clock">--:--</div><div class="date" id="cdate">Miami</div></div>
