@@ -301,6 +301,15 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .imp-card .imp-ok{color:#2e7d4f}
 .rslink{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#e9e4f7;color:#4d3580;font-size:.78em;font-weight:600;cursor:pointer;white-space:nowrap;vertical-align:1px}
 .rslink:hover{background:#dcd3f2}
+/* manager view (read-only) */
+html:not(.mgr) .mgr-only{display:none!important}
+html.mgr #tab-btn-timeline,html.mgr #tab-btn-messages,html.mgr #tab-btn-replies,html.mgr #settings-btn,html.mgr #m-settings,
+html.mgr #nr-left,html.mgr #imp-panel,html.mgr #nr-panel,html.mgr #rep-tg,html.mgr #station-btn,html.mgr .boardbar .btn.primary,
+html.mgr .drow .blockbtn,html.mgr .drow .dopen,html.mgr .newoff,html.mgr .lsug{display:none!important}
+html.mgr .drow select,html.mgr .drow .dep,html.mgr .drow .mdep{pointer-events:none}
+html.mgr .drow .dname{cursor:default}
+html.mgr .dphone.mg{text-decoration:none;cursor:default}
+html.mgr .drow .dname:hover{text-decoration:none;color:inherit}
 .newoff{margin-right:4px;cursor:pointer;filter:grayscale(1);opacity:.28}
 .newoff:hover{filter:none;opacity:.8}
 .dep-cell{display:flex;gap:4px;align-items:center}
@@ -1027,7 +1036,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.36">Confirmation Hub <span class="hver">2.3.36</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.37">Confirmation Hub <span class="hver">2.3.37</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1039,6 +1048,7 @@ button.sqp{cursor:pointer}
       <button id="tab-btn-board"    class="active" onclick="showTab('board')" title="Day Board"><i class="ti">📋</i><span class="tlbl"> Day Board</span> <span class="badge-n" id="nr-left" style="display:none;background:#c0392b" title="Clients of today with no reply to the confirmation text"></span></button>
       <button id="tab-btn-timeline" onclick="showTab('timeline')" title="Timeline"><i class="ti">⏱️</i><span class="tlbl"> Timeline</span> <span class="badge-n" id="tl-left"></span></button>
       <button id="tab-btn-week" onclick="showTab('week')" title="Week"><i class="ti">📅</i><span class="tlbl"> Week</span></button>
+      <button id="tab-btn-mreport" class="mgr-only" onclick="openReport()" title="Reports"><i class="ti">📊</i><span class="tlbl"> Reports</span></button>
       <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="ti">✉️</i><span class="tlbl"> Messages</span></button>
       <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="ti">💬</i><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
       <!-- phone only: Refresh + Settings move to the bottom bar -->
@@ -1592,7 +1602,13 @@ function toggleSunny(){
 }
 setTimeout(function(){ applySunny(); loadSrvCfg(); }, 0);
 var TRACK  = localStorage.getItem('solea_hub_track') || 'same';
+/* MANAGER VIEW (read-only): the managers password opens the hub with Day Board (read-only), Week and Reports only.
+   The server knows the session is a manager's and refuses everything else; hiding here is only the look. */
+var MGR = localStorage.getItem('solea_hub_role') === 'mgr';
+function applyMgr(){ document.documentElement.classList.toggle('mgr', MGR); }
+applyMgr();
 var TAB    = localStorage.getItem('solea_hub_tab') || 'board';
+if(MGR && TAB !== 'board' && TAB !== 'week') TAB = 'board';
 
 function miamiNow(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})); }
 function mins(t){ var p=t.split(':'); return (+p[0])*60 + (+p[1]); }
@@ -1602,7 +1618,7 @@ function todayMiami(){ return ymd(miamiNow()); }
 function stampToday(){ return todayMiami().replace(/-/g,''); }
 /* "created" = today → 🆕. A "+" is a New set by hand that the server has not stamped yet (it always wins, and lasts today only). */
 function isNewRow(r){ return !!r && (r.created === '+' || r.created === todayMiami()); }
-function newBadge(r){
+function newBadge(r){ if(MGR) return '';
   if(isNewRow(r))
     return '<span title="New today — click to remove the tag (the client will no longer appear in the EOD Reminder list)" style="margin-right:4px;cursor:pointer" onclick="event.stopPropagation();clearNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>';
   /* tomorrow's board: a faded 🆕 to mark the client as New by hand (EOD Reminder tonight) */
@@ -1610,14 +1626,14 @@ function newBadge(r){
     return '<span class="newoff" title="Mark as New today — the client gets the EOD Reminder tonight instead of the day-before texts" onclick="event.stopPropagation();markNew(\''+r.slot+'\','+(+r.idx||0)+')">🆕</span>';
   return '';
 }
-function markNew(slot, idx){
+function markNew(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
   r.created = '+'; r._ts = Date.now();
   queueSave(slot, idx); renderBoard();
   toast((r.client||'Client')+' — marked 🆕 New today · gets the EOD Reminder tonight');
 }
 /* click on 🆕: the "created" date is wiped (a "-" tells the server to clear it), so the client leaves the EOD Reminder list */
-function clearNew(slot, idx){
+function clearNew(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
   r.created = '-'; r._ts = Date.now();
   queueSave(slot, idx); renderBoard();
@@ -1662,6 +1678,7 @@ function hhmmss(){ var n=miamiNow(); return hhmm()+':'+('0'+n.getSeconds()).slic
 function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
 function showTab(t){
+  if(MGR && t !== 'board' && t !== 'week') t = 'board';
   TAB = t; localStorage.setItem('solea_hub_tab', t);
   ['board','timeline','week','messages','replies'].forEach(function(x){
     document.getElementById('tab-'+x).classList.toggle('active', x===t);
@@ -1764,7 +1781,7 @@ var LASTWRITE = {};         /* 'date|loc' -> timestamp of the last local write *
 var FRESH_MS = 20000;       /* a local row edited in the last 20s always wins over the sheet */
 function markWrite(date, loc){ LASTWRITE[date+'|'+loc] = Date.now(); }
 
-function postRow(date, loc, slot, idx, r){
+function postRow(date, loc, slot, idx, r){ if(MGR) return Promise.resolve();
   markWrite(date, loc);
   if(!online()) return Promise.resolve();
   var key = date+'|'+loc;
@@ -1787,7 +1804,7 @@ function outboxAdd(p){
   setSync('err', list.length + ' unsaved · retrying');
 }
 var outboxBusy = false;
-function outboxFlush(){
+function outboxFlush(){ if(MGR) return;
   if(outboxBusy || !online() || !gsKey() || !AUTH.ok) return;
   var list = outboxRead(); if(!list.length) return;
   outboxBusy = true;
@@ -2018,7 +2035,7 @@ function pruneEmptyExtras(){
     if(idx >= t && isEmptyRow(rows[k])) delete rows[k];
   });
 }
-function queueSave(slot, idx){
+function queueSave(slot, idx){ if(MGR) return;
   saveLocal();
   if(!online()) return;
   var key=slot+'|'+idx;
@@ -2049,7 +2066,7 @@ function rowMeta(slot, idx){
   return {lang: /#ES/.test(n)?'ES':'EN', type: /#BODY/.test(n)?'Body':'Face',
           dep: /#DEP/.test(n), conf: /#CONF/.test(n), lx: lxOf(n), lsug: lsugOf(n), lock: /#LLOCK/.test(n), phone: (n.match(/#TEL(\d+)/)||[])[1]||'', added: (n.match(/#ADD(\d{8})/)||[])[1]||'', plain: n.replace(TAG_RE,'').trim()};
 }
-function edit(slot, idx, field, val){
+function edit(slot, idx, field, val){ if(MGR) return;
   var r = rowOf(slot, idx);
   r._ts = Date.now();
   var wasBooked = !!(r.client||'').trim();
@@ -2067,7 +2084,7 @@ function edit(slot, idx, field, val){
   if(field==='source'||field==='status'||field==='lang'||field==='type'||field==='dep') renderBoard();
   else if(field==='client' && wasBooked !== !!String(val||'').trim()) renderBoard();
 }
-function toggleBlock(slot, idx){
+function toggleBlock(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
   if(!r.blocked && (r.client||'').trim()) return;
   r.blocked = !r.blocked; r._ts = Date.now(); queueSave(slot, idx); renderBoard();
@@ -2229,7 +2246,7 @@ function isMobile(){ return !!(MOB_MQ && MOB_MQ.matches); }
 function stBlank(){ return isMobile() ? 'Pending' : '— status —'; }
 function mStCls(r){ return ' rz-'+(ST_CLS[r.status] || 'st-none'); }        /* left colour stripe on phones (--stc) */
 function mLine(m, r, slot, i){
-  var ph = m.phone ? '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>' : '<span class="mph none">no phone</span>';
+  var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">no phone</span>';
   return '<div class="mline">' + ph
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
     + '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2861,7 +2878,7 @@ function closeSend(){ document.getElementById('send-modal').classList.remove('op
    Brickell and Sunny never mix on the same screen (manual entry or file import). */
 var RZ = {date:'', loc:'brickell', rows:[], removed:[]};
 /* arg: 'same' | 'next' | 'YYYY-MM-DD' | undefined (= the date shown on the Roster tab) */
-function openRoster(arg){
+function openRoster(arg){ if(MGR) return;
   var date;
   if(arg === 'same' || arg === 'next' || arg === 'two') date = trackDate(arg);
   else if(arg && /^\d{4}-\d{2}-\d{2}$/.test(arg)) date = arg;
@@ -3431,7 +3448,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.40';
+var HUB_EXPECTED_SERVER = '2.1.41';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3492,7 +3509,7 @@ function cfgSet(name, value, okMsg){
 }
 var SET_TAB = 'general';
 function settingsOpen(){ var m = byId('settings-modal'); return !!m && m.classList.contains('open'); }
-function openSettings(){
+function openSettings(){ if(MGR) return;
   byId('settings-modal').classList.add('open');
   SET_DATE = bdate() || todayMiami();                 /* the date the Day Board is showing */
   renderSourcesNow();
@@ -4158,7 +4175,7 @@ function sendPack(track, cfg, onEach){
   });
 }
 /* button inside the Report window: sends the 4 cards of what you are looking at, right now */
-function repSendTelegram(){
+function repSendTelegram(){ if(MGR) return;
   if(!online()){ toast('⚠ Needs the connected (online) mode'); return; }
   if(REP.track === 'hist'){ toast('Pictures are sent for today or tomorrow only'); return; }
   var btn = document.getElementById('rep-tg'), label = btn ? btn.textContent : '';
@@ -4172,12 +4189,12 @@ function repSendTelegram(){
     .then(function(){ REP.i = keep.i; if(btn){ btn.disabled = false; btn.textContent = label; } renderReport(); });
 }
 var STATION = {on: localStorage.getItem('solea_station')==='1', busy:false};
-function renderStationBtn(){
+function renderStationBtn(){ if(MGR) return;
   var b = document.getElementById('station-btn'); if(!b) return;
   b.textContent = STATION.on ? '📸 Report pictures: ON' : '📸 Report pictures: OFF';
   b.classList.toggle('done', STATION.on);
 }
-function toggleStation(){
+function toggleStation(){ if(MGR) return;
   STATION.on = !STATION.on;
   localStorage.setItem('solea_station', STATION.on ? '1' : '');
   renderStationBtn();
@@ -4189,7 +4206,7 @@ function stationDone(){
   if(d.date !== todayMiami()) d = {date:todayMiami(), keys:[]};
   return d;
 }
-function stationTick(){
+function stationTick(){ if(MGR) return;
   if(!STATION.on || !online() || !AUTH.ok) return;
   reportCfgFetch(true).then(function(cfg){           /* every minute: also tells the server this station is alive */
     if(!cfg || !cfg.enabled || !cfg.telegram || STATION.busy) return;
@@ -4236,6 +4253,14 @@ function showLock(msg){
   var i = document.getElementById('lock-key'); i.value = '';
   setTimeout(function(){ i.focus(); }, 50);
 }
+function setRole(role){
+  var m = role === 'mgr';
+  if(m === MGR) return;
+  if(m) localStorage.setItem('solea_hub_role', 'mgr'); else localStorage.removeItem('solea_hub_role');
+  if(AUTH.booted){ location.reload(); return; }      /* switching between the full hub and the manager view: start clean */
+  MGR = m; applyMgr();
+  if(MGR && TAB !== 'board' && TAB !== 'week') TAB = 'board';
+}
 function authFail(msg){
   localStorage.removeItem('solea_hub_key');
   showLock(msg || 'The key is wrong or was changed. Enter it again.');
@@ -4244,7 +4269,7 @@ function authFail(msg){
    Apps Script can close every session (cerrarSesionesHub) and the hub asks for the key again. */
 function authCheck(key){                       /* resolves 'ok' | 'key' | 'offline' */
   return fetch(WEBAPP_URL+'?action=auth&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.ok && key) localStorage.setItem('solea_hub_key', d.token || key); return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
+    .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
     .catch(function(){ return 'offline'; });
 }
 /* KILL SWITCH — the owner can pause the whole hub from the server (Apps Script). The server blocks every
@@ -4592,7 +4617,7 @@ function gsSchedChunk(chunk, iso){
    ================================================================ */
 var SCHED = {rows:[], err:'', last:0};
 var KIND_LABEL = {sameday_blast:'Same-day texts', nextday:'Day-before texts', twoday_blast:'2 days before', leaving:'Leaving for the day', eod_reminder:'EOD Reminder', noshow_15:'No-show follow-up'};
-function loadSched(){
+function loadSched(){ if(MGR) return;
   if(!online() || !gsKey()) return Promise.resolve();
   return fetch(WEBAPP_URL+'?action=scheduled'+kq()).then(function(r){ return r.json(); })
     .then(function(d){
@@ -4714,7 +4739,7 @@ function askReplyKey(){
   var k = prompt('Replies key (ask your manager). It is saved on this device:', '');
   if(k && k.trim()){ authCheck(k.trim()).then(function(res){ if(res === 'ok') loadReplies(); else if(res === 'key') toast('⚠ Wrong key'); }); }
 }
-function loadReplies(){
+function loadReplies(){ if(MGR) return;
   if(!online()) return Promise.resolve();
   var since = new Date(Date.now() - 72*3600*1000).toISOString();
   (RPL.watch||[]).forEach(function(w){ if(w.addedAt && w.addedAt < since) since = w.addedAt; });   /* tracked numbers: since they were added */
@@ -4777,7 +4802,7 @@ function matchReplies(){
   if(TAB === 'replies') renderReplies();
 }
 /* ---------- Auto-language from the client's own messages (clients added today, once each) ---------- */
-function lsugBadge(m, slot, idx){
+function lsugBadge(m, slot, idx){ if(MGR) return '';
   return (m.lsug && !m.lock && m.lsug !== m.lang)
     ? '<b class="lsug" title="Her messages look like '+(m.lsug==='ES'?'Spanish':'English')+', but not clearly enough to switch by itself — click to use '+m.lsug+'" onclick="event.stopPropagation();lsugAccept(\''+slot+'\','+idx+')">?'+m.lsug+'</b>' : '';
 }
@@ -4914,7 +4939,7 @@ function langRefresh(){
   }
   step();
 }
-function langScan(){
+function langScan(){ if(MGR) return;
   if(LDT.busy || document.hidden || !online() || !gsKey() || Date.now() < LDT.pause) return;
   var c = ldNext(); if(!c) return;
   LDT.busy = true;
@@ -4928,7 +4953,7 @@ function langScan(){
     .catch(function(){ LDT.fail[c.phone] = (LDT.fail[c.phone]||0) + 1; })
     .then(function(){ LDT.busy = false; });
 }
-function replyBadge(phone){
+function replyBadge(phone){ if(MGR) return '';
   return (phone && RPL.newPh[phone]) ? '<span title="New reply from this client — see the Replies tab" style="margin-right:4px">💬</span>' : '';
 }
 /* The last 3 messages of the chat — the client's AND the team's (GHL thread). Falls back to the client's replies alone
@@ -5246,7 +5271,7 @@ function seenFlush(){
     })
     .catch(function(){ SEEN_BUSY = false; });
 }
-function refreshReplies(){
+function refreshReplies(){ if(MGR) return;
   if(!online() || document.hidden) return;
   seenFlush();
   loadReplies();
@@ -5267,13 +5292,14 @@ function normPhone(v){ var d=String(v||'').replace(/\D/g,''); if(d.length===11 &
 function fmtPhone(d){ d=String(d||''); return d.length===10 ? '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6) : d; }
 function dnoteTxt(m){ return (m.phone ? '☎ '+fmtPhone(m.phone)+(m.plain?' · ':'') : '')+m.plain; }
 function dnoteHtml(m){
+  if(MGR) return (m.phone ? '<span class="dphone mg">☎ '+fmtPhone(m.phone)+'</span>'+(m.plain?' · ':'') : '')+esc(m.plain);
   return (m.phone ? '<a class="dphone" href="#" title="Open the conversation in GoHighLevel" data-ph="'+esc(m.phone)+'" onclick="openConv(this.dataset.ph);return false">☎ '+fmtPhone(m.phone)+'</a>'+(m.plain?' · ':'') : '')+esc(m.plain);
 }
 /* Day Board phone → the client's GHL conversation (same link as "Open chat ↗" in Replies).
    Uses the conversation id the Replies tab already has; otherwise asks the server to find it by phone. */
 var CONV_IDS = {};
 function ghlConvUrl(id){ return 'https://app.gohighlevel.com/v2/location/'+GHL_LOC+'/conversations/conversations/'+encodeURIComponent(id); }
-function openConv(phone){
+function openConv(phone){ if(MGR) return;
   if(!online() || !gsKey()){ toast('⚠ Opening the GHL chat needs the connected (online) mode'); return; }
   var known = CONV_IDS[phone];
   if(!known) (RPL.raw||[]).forEach(function(x){ if(x.phone === phone && x.convId) known = x.convId; });
@@ -5857,7 +5883,7 @@ function renderWeek(){
   var ws = document.getElementById('wk-sync');
   if(ws) ws.textContent = WEEK.loading ? '↻ updating…' : weekStamp();
   if(!WEEK.days.length) return;
-  document.getElementById('weekgrid').innerHTML = weekCardHtml(WEEK.loc, true);
+  document.getElementById('weekgrid').innerHTML = weekCardHtml(WEEK.loc, !MGR);
 }
 function weekText(loc){
   var slots = SLOTS[loc];
@@ -6104,7 +6130,7 @@ window.addEventListener('load', fitHeader);
 var IMPS = {rows:[], at:0, busy:false, newest:'', open:true, rsDone:{}, rsList:[]};
 IMPS.open = localStorage.getItem('solea_imp_open') !== '0';
 function impToggle(){ IMPS.open = !IMPS.open; localStorage.setItem('solea_imp_open', IMPS.open ? '1' : '0'); renderImports(); }
-function loadImports(){
+function loadImports(){ if(MGR) return;
   if(!online() || !gsKey() || IMPS.busy) return;
   IMPS.busy = true;
   fetch(WEBAPP_URL+'?action=imports&key='+encodeURIComponent(gsKey()))
@@ -6126,7 +6152,7 @@ function loadImports(){
     .then(function(){ IMPS.busy = false; renderImports(); });
 }
 /* "Rescheduled?" from the auto-import: the old row becomes Rescheduled and the server links it to the new one */
-function rsMark(btn, n){
+function rsMark(btn, n){ if(MGR) return;
   var x = IMPS.rsList[n]; if(!x) return;
   var loc = x.loc, date = x.from, slot = x.fromSlot, name = x.name;
   if(!online()){ toast('Offline — try again when connected'); return; }
@@ -6149,7 +6175,7 @@ function impSeen(id){
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'importseen', id:id, agent:AGENT}))}).catch(function(){});
 }
 function impWhenTxt(iso){ var d = new Date(iso); return d.toLocaleString('en-US',{timeZone:'America/New_York', weekday:'short', hour:'numeric', minute:'2-digit'}); }
-function renderImports(){
+function renderImports(){ if(MGR) return;
   var el = document.getElementById('imp-panel'); if(!el) return;
   var list = IMPS.rows.filter(function(r){ return !r.seen && (r.status === 'review' || r.status === 'error'); }).reverse();
   if(!online() || !list.length){ el.style.display = 'none'; return; }
@@ -6179,7 +6205,7 @@ function renderImports(){
   el.style.display = '';
 }
 /* shared phone directory: server → this device (server numbers win), and the 📞 Import phones button → server */
-function loadPhoneDir(){
+function loadPhoneDir(){ if(MGR) return;
   if(!online() || !gsKey()) return;
   fetch(WEBAPP_URL+'?action=phonedir&key='+encodeURIComponent(gsKey()))
     .then(function(r){ return r.json(); })
@@ -6209,7 +6235,7 @@ function histPhones(){
   if(b){ var d = readLocal(b, LOC_ID); Object.keys(d.rows).forEach(function(k){ var ph = ((d.rows[k].notes||'').match(/#TEL(\d{10})/)||[])[1]; if(ph) set[ph] = 1; }); }
   return Object.keys(set);
 }
-function loadHistory(force){
+function loadHistory(force){ if(MGR) return;
   if(!online() || !gsKey() || HIST.busy) return;
   var today = todayMiami();
   if(HIST.day !== today){ HIST.data = {}; HIST.asked = {}; HIST.day = today; }
@@ -6231,7 +6257,7 @@ function loadHistory(force){
     .then(function(){ HIST.busy = false; });
 }
 function histShort(d){ var p = d.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+(+p[2]); }
-function histBadge(phone){
+function histBadge(phone){ if(MGR) return '';
   var h = phone && HIST.data[phone];
   if(!h) return '';
   var cx = (h.cx||0) + (h.csr||0), ns = h.ns||0, tip = [];
@@ -6269,7 +6295,7 @@ function nrSnooze(key, min){
   renderNoReply();
 }
 function nrToggle(){ NR.open = !NR.open; localStorage.setItem('solea_nr_open', NR.open ? '1' : '0'); renderNoReply(); }
-function loadNoReply(force){
+function loadNoReply(force){ if(MGR) return;
   if(!online() || !gsKey() || NR.busy) return;
   var date = todayMiami();
   if(!force && NR.date === date && Date.now() - NR.loadedAt < 110000) return;
@@ -6305,8 +6331,8 @@ function loadNoReply(force){
 }
 /* ✅✅ = the client answered YES to today's double-confirmation text; the system confirmed them and sent "Thank you for confirming" */
 /* v2.3.30 — ✓✓ final confirmation (YES the day before, 2-day flow): read from the row's notes (#FC) */
-function fcBadge(r){ return /#FC/.test((r && r.notes) || '') ? '<span class="hb fc" title="Final confirmation ✓✓ — replied YES the day before">✓✓</span>' : ''; }
-function dcBadge(phone){
+function fcBadge(r){ if(MGR) return ''; return /#FC/.test((r && r.notes) || '') ? '<span class="hb fc" title="Final confirmation ✓✓ — replied YES the day before">✓✓</span>' : ''; }
+function dcBadge(phone){ if(MGR) return '';
   if(phone && NR.nd && NR.ndDate === bdate() && NR.nd[phone]){                 /* tomorrow: confirmed by reply → "full details" sent */
     var tn = NR.nd[phone];
     return '<span class="hb good" title="Confirmed by reply (YES to the next-day text)'+(tn > 1 ? ' · full details sent '+nrClock(tn) : '')+'">✅</span>';
@@ -6345,7 +6371,7 @@ function nrSet(i, st){
   toast(e.r.client+' → '+st);
   renderNoReply();
 }
-function renderNoReply(){
+function renderNoReply(){ if(MGR) return;
   var el = document.getElementById('nr-panel'), badge = document.getElementById('nr-left');
   if(!el) return;
   var L = nrList(), n = L.due.length;
