@@ -1036,7 +1036,7 @@ button.sqp{cursor:pointer}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.38">Confirmation Hub <span class="hver">2.3.38</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.39">Confirmation Hub <span class="hver">2.3.39</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
@@ -1396,7 +1396,7 @@ button.sqp{cursor:pointer}
 
 <div class="toast" id="toast"></div>
 
-<footer><span class="ft-l">Solea Medical Spa · Confirmation Hub</span><span class="ft-sep"> — </span><span class="ft-r"><span class="ft-by">Designed and developed by Andres</span> · © <span id="ft-year">2026</span> · Internal use only<span class="ft-ver" id="ft-ver"></span></span></footer>
+<footer><span class="ft-l">Solea Medical Spa · Confirmation Hub</span><span class="ft-sep"> — </span><span class="ft-r"><span class="ft-by">Designed and developed by Andres</span> · © <span id="ft-year">2026</span> · Internal use only<span class="ft-ver" id="ft-ver" onclick="signOut()"></span></span></footer>
 
 <script>
 /* Solea Confirmation Hub
@@ -4258,7 +4258,7 @@ function showLock(msg){
   var i = document.getElementById('lock-key'); i.value = '';
   setTimeout(function(){ i.focus(); }, 50);
 }
-/* Settings → System → Sign out: only this device (the server sessions of the others are untouched) */
+/* Settings → System → Sign out, and the footer version (hidden, works in the manager view too): only this device (the server sessions of the others are untouched) */
 function signOut(){
   if(!confirm('Sign out of this device? The hub will ask for the key again.')) return;
   ['solea_hub_key','solea_admin_tok','solea_hub_role'].forEach(function(k){ localStorage.removeItem(k); });
