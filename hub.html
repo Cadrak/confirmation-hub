@@ -1103,7 +1103,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.47">Confirmation Hub <span class="hver">2.3.47</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.48">Confirmation Hub <span class="hver">2.3.48</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3138,9 +3138,19 @@ function shotFile(file){
   if(!file || !/^image\//.test(file.type||'')){ toast('⚠ That is not a picture'); return; }
   if(SHOT.busy){ toast('Still reading the last screenshot…'); return; }
   SHOT.busy = true; shotNote('📷 Reading the screenshot…');
-  shotLib().then(function(T){ return T.recognize(file, 'eng'); })
+  Promise.all([shotLib(), shotBig(file)]).then(function(x){ return x[0].recognize(x[1], 'eng'); })
     .then(function(r){ SHOT.busy = false; shotNote(''); shotApply(shotParse(r && r.data ? r.data.text : '')); })
     .catch(function(e){ SHOT.busy = false; shotNote(''); toast('⚠ ' + (e && e.message || 'Could not read the screenshot')); });
+}
+/* the picture is drawn 2× bigger (grey) before reading: small text like "2:30 PM" reads much better */
+function shotBig(file){
+  return (window.createImageBitmap ? createImageBitmap(file) : Promise.reject()).then(function(b){
+    var k = Math.min(2, 3000 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+    if(k <= 1) return file;
+    c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+    var x = c.getContext('2d'); x.filter = 'grayscale(1)'; x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
+    return c;
+  }).catch(function(){ return file; });
 }
 function shotNote(t){ var s = document.getElementById('rz-sync'); if(s) s.textContent = t; }
 var SHOT_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -3154,7 +3164,7 @@ function shotParse(text){
   var ph = body.match(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})\b/); if(ph) o.phone = ph[1]+ph[2]+ph[3];
   var dm = body.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s?(\d{1,2}),?\s?(20\d\d)\b/i);
   if(dm){ var mo = SHOT_MON[dm[1].toLowerCase().slice(0,3)], d = +dm[2]; o.date = dm[3]+'-'+(mo<10?'0':'')+mo+'-'+(d<10?'0':'')+d; }
-  var tm = body.match(/\b(\d{1,2}):(\d{2})\s?([AP])\.?M\b/i); if(tm) o.slot = normSlot((+tm[1])+':'+tm[2]+' '+tm[3]+'m');
+  var tm = body.match(/\b(\d{1,2}):?(\d{2})\s?([AP])\.?M\b/i); if(tm) o.slot = normSlot((+tm[1])+':'+tm[2]+' '+tm[3]+'m');
   var ty = t.match(/Appointment Type:?[\s\S]{0,80}?\b(NNR|RNR|NR|RR)\b/) || t.match(/\$\s?[\d.,]+\s+(NNR|RNR|NR|RR)\b/); if(ty) o.type = ty[1];
   var nm = t.match(/([A-Z][a-zA-Z'’.-]+(?:\s+[A-Z][a-zA-Z'’.-]+){1,3})\s+Edit\b/);                      /* window: "Isabella Pinto  Edit" */
   if(nm) o.name = nm[1];
@@ -3162,7 +3172,7 @@ function shotParse(text){
     var l = lines[i].replace(/^[^A-Za-z]+/, '');
     if(/^[A-Z][a-zA-Z'’.-]+(\s+[A-Z][a-zA-Z'’.-]+){1,3}$/.test(l) && !SHOT_STOP.test(l)){ o.name = l; break; }
   }
-  var ni = t.search(/Booked by [A-Za-z]|Promo (reacted|booked)/i);
+  var ni = t.search(/Booked by [A-Za-z]|Promo (reacted|booked)|Hs passed|No allergies/i);
   if(ni !== -1) o.note = t.slice(ni, ni + 400).replace(/\s+/g,' ').split(/\s(?=Day:|Date:|Drag and drop|Form Required|Appointment Note:|Mobile:)/)[0];
   var n = (o.note || t).toLowerCase();
   var pb = n.match(/promo booked:?\s*([^\n]*?)(?=\s(hs|no allerg|bf|\$|deposit|spanish|english)\b|$)/), what = pb ? pb[1] : n;
@@ -3198,7 +3208,7 @@ function shotApply(o){
   if(o.slot && (isNew || !r.src)){ r.slot = o.slot; r.other = !isGridSlot(RZ.loc, o.slot); r.badTime = false; got.push(fmtTime(o.slot)); }
   else if(o.slot && r.slot !== o.slot) warn.push('time in Vagaro is ' + fmtTime(o.slot) + ' (roster: ' + fmtTime(r.slot) + ')');
   if(o.face){ if(r.type !== o.face){ r.type = o.face; } got.push(o.face); }
-  else if(o.note) warn.push('Face/Body not clear — check it');
+  else warn.push('Face/Body not clear — check it');
   if(o.dep && !r.dep){ r.dep = true; got.push('deposit'); }
   if(o.es && r.lang !== 'ES'){ r.lang = 'ES'; r.lx = lxLock(r.lx); got.push('ES'); }
   if(o.bookedBy){
