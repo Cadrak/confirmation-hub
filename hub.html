@@ -415,6 +415,7 @@ html.mgr .drow .dname:hover{text-decoration:none;color:inherit}
 #roster-modal .tp-title{padding-top:24px}
 #roster-modal .rz-foot{position:sticky;bottom:0;z-index:3;background:#fff;margin:0 -24px;padding:12px 24px 14px;border-top:1px solid #e3f0f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #roster-modal .rz-foot-l,#roster-modal .rz-foot-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#roster-modal .rz-grid.rz-shot{box-shadow:0 0 0 3px #f5b942;border-radius:8px;transition:box-shadow .3s}
 .rz-hint{font-size:11.5px;color:var(--gray);margin:10px 0 14px}
 @media(max-width:980px){#roster-modal .rz-head{position:static;margin:0 0 7px;padding:3px 4px 3px 10px;box-shadow:inset 4px 0 0 transparent}}
 .rz-other{display:flex;gap:3px}
@@ -1102,7 +1103,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.46">Confirmation Hub <span class="hver">2.3.46</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.47">Confirmation Hub <span class="hver">2.3.47</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1435,10 +1436,12 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
       <div>Name</div><div>Time</div><div>Face / Body</div><div>Lang</div><div>Dep. · New</div><div>Source</div><div>Phone</div><div>Notes</div><div>Status</div><div></div>
     </div>
     <div id="rz-rows"></div>
-    <div class="rz-hint">Import: Vagaro → Reports → Appointments Summary (.xlsx). Imports into <b id="imp-loc-name">this location</b>. · 📞 Phones: Vagaro → Reports → Customers (Mobile column) — matched to the roster by full name, any location. · 📂 Or just drop both files in the <b>Solea Imports</b> Drive folder (Brickell / Sunny Isles subfolders) — they import by themselves in ~2 min.</div>
+    <div class="rz-hint">Import: Vagaro → Reports → Appointments Summary (.xlsx). Imports into <b id="imp-loc-name">this location</b>. · 📞 Phones: Vagaro → Reports → Customers (Mobile column) — matched to the roster by full name, any location. · 📷 Paste (Ctrl+V) a screenshot of a Vagaro appointment (popup or Book Appointment window) to fill a row — read on this device, check it and Save. · 📂 Or just drop both files in the <b>Solea Imports</b> Drive folder (Brickell / Sunny Isles subfolders) — they import by themselves in ~2 min.</div>
     <div class="rz-foot">
       <div class="rz-foot-l" onclick="rzMenu(false)">
         <button class="btn ghost sm" onclick="rzAdd()">＋ Add another</button>
+        <button class="btn dark sm" onclick="shotPick()" title="Paste (Ctrl+V) or pick a screenshot of the Vagaro appointment — read on this device, nothing is sent">📷 From screenshot</button>
+        <input type="file" id="rz-shot-file" accept="image/*" style="display:none" onchange="shotFile(this.files[0]); this.value='';">
         <button class="btn dark sm" onclick="document.getElementById('imp-file').click()">📥 Import Vagaro file</button>
         <button class="btn dark sm" onclick="document.getElementById('imp-ph-file').click()" title="Vagaro → Reports → Customers (First Name, Last Name, Mobile)">📞 Import phones</button>
         <input type="file" id="imp-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importFile(this.files[0]); this.value='';">
@@ -3114,6 +3117,113 @@ function rzNotes(i){
   r._nOpen = !open; rzRender();
   if(r._nOpen){ var g = document.querySelectorAll('#rz-rows .rz-grid'); g.forEach(function(x){ var b = x.querySelector('.rz-nb'); if(b && b.getAttribute('onclick') === 'rzNotes('+i+')'){ var n = x.children[7]; if(n){ n.focus(); } } }); }
 }
+/* v2.3.47 — 📷 Paste a Vagaro screenshot in Edit roster (Andres F).
+   The text is read INSIDE the browser (Tesseract.js OCR); the picture is never sent anywhere. No AI.
+   Works with the calendar popup (name, phone, time, note) and the "Book Appointment" window (adds date, Booked By, Appointment Type).
+   Same rules as the Vagaro morning routine: Booked By Call Center → Solea, anything else → Front Desk;
+   Front Desk + type not NR → "No confirmation required" + note "<TYPE> appointment". Nothing is saved until you press Save. */
+var SHOT = {busy:false, lib:null};
+function shotLib(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(SHOT.lib) return SHOT.lib;
+  SHOT.lib = new Promise(function(ok, bad){
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload = function(){ ok(window.Tesseract); }; s.onerror = function(){ SHOT.lib = null; bad(new Error('Could not load the text reader (check the internet)')); };
+    document.head.appendChild(s);
+  });
+  return SHOT.lib;
+}
+function shotPick(){ var f = document.getElementById('rz-shot-file'); if(f) f.click(); }
+function shotFile(file){
+  if(!file || !/^image\//.test(file.type||'')){ toast('⚠ That is not a picture'); return; }
+  if(SHOT.busy){ toast('Still reading the last screenshot…'); return; }
+  SHOT.busy = true; shotNote('📷 Reading the screenshot…');
+  shotLib().then(function(T){ return T.recognize(file, 'eng'); })
+    .then(function(r){ SHOT.busy = false; shotNote(''); shotApply(shotParse(r && r.data ? r.data.text : '')); })
+    .catch(function(e){ SHOT.busy = false; shotNote(''); toast('⚠ ' + (e && e.message || 'Could not read the screenshot')); });
+}
+function shotNote(t){ var s = document.getElementById('rz-sync'); if(s) s.textContent = t; }
+var SHOT_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+var SHOT_STOP = /^(consultation|confirmed|appointment|book|booked|service|date|time|price|duration|deposit|repeat|notes?|history|form|edit|cancel|save|day|night|mobile|timeline|promo|\+1)\b/i;
+function shotParse(text){
+  var t = String(text||'').replace(/\r/g,''), lines = t.split('\n').map(function(l){ return l.trim(); }).filter(Boolean);
+  var o = {name:'', phone:'', date:'', slot:'', bookedBy:'', type:'', note:'', face:'', dep:false, es:false};
+  var bb = t.match(/Booked By:?\s*([A-Za-z][A-Za-z .'-]*?)\s+(?:[A-Z][a-z]{2}\s?\d|$)/m);      /* "Booked By: Call Center Dec 4, 2026 - 10:28 AM" (window only) */
+  if(bb) o.bookedBy = bb[1].trim();
+  var body = lines.filter(function(l){ return !/(Booked|Confirmed) By/i.test(l) || /Booked by [a-z]/.test(l); }).join('\n');
+  var ph = body.match(/\(?\b(\d{3})\)?[\s.-]?(\d{3})[\s.-]?(\d{4})\b/); if(ph) o.phone = ph[1]+ph[2]+ph[3];
+  var dm = body.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s?(\d{1,2}),?\s?(20\d\d)\b/i);
+  if(dm){ var mo = SHOT_MON[dm[1].toLowerCase().slice(0,3)], d = +dm[2]; o.date = dm[3]+'-'+(mo<10?'0':'')+mo+'-'+(d<10?'0':'')+d; }
+  var tm = body.match(/\b(\d{1,2}):(\d{2})\s?([AP])\.?M\b/i); if(tm) o.slot = normSlot((+tm[1])+':'+tm[2]+' '+tm[3]+'m');
+  var ty = t.match(/Appointment Type:?[\s\S]{0,80}?\b(NNR|RNR|NR|RR)\b/) || t.match(/\$\s?[\d.,]+\s+(NNR|RNR|NR|RR)\b/); if(ty) o.type = ty[1];
+  var nm = t.match(/([A-Z][a-zA-Z'’.-]+(?:\s+[A-Z][a-zA-Z'’.-]+){1,3})\s+Edit\b/);                      /* window: "Isabella Pinto  Edit" */
+  if(nm) o.name = nm[1];
+  else for(var i=0;i<Math.min(lines.length,6);i++){                                                     /* popup: first line that looks like a name */
+    var l = lines[i].replace(/^[^A-Za-z]+/, '');
+    if(/^[A-Z][a-zA-Z'’.-]+(\s+[A-Z][a-zA-Z'’.-]+){1,3}$/.test(l) && !SHOT_STOP.test(l)){ o.name = l; break; }
+  }
+  var ni = t.search(/Booked by [A-Za-z]|Promo (reacted|booked)/i);
+  if(ni !== -1) o.note = t.slice(ni, ni + 400).replace(/\s+/g,' ').split(/\s(?=Day:|Date:|Drag and drop|Form Required|Appointment Note:|Mobile:)/)[0];
+  var n = (o.note || t).toLowerCase();
+  var pb = n.match(/promo booked:?\s*([^\n]*?)(?=\s(hs|no allerg|bf|\$|deposit|spanish|english)\b|$)/), what = pb ? pb[1] : n;
+  var isBody = /\b(lipo|body|barbie|arms?|abdomen|belly|stomach|tummy|thighs?|legs?|love handles|flanks?|glute\w*|butt\w*|cellulite|back fat)\b/.test(what);
+  var isFace = /\b(5 ?-?in ?-?1|5in1|facial|face|double chin|chin|jawline|glow|hydra\w*|acne|wrinkl\w*|eyes?|neck|cheeks?)\b/.test(what);
+  o.face = isBody && !isFace ? 'Body' : (isFace && !isBody ? 'Face' : '');
+  o.dep = /\b(bf|deposit|dep)\b[^.]{0,12}\bpaid\b|\$\s?25\s?(was\s)?paid|\bpaid\b[^.]{0,6}\$\s?25/.test(n);
+  o.es = /\b(spanish|espa[nñ]ol)\b/.test(n);
+  return o;
+}
+function shotKey(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim(); }
+function shotApply(o){
+  if(!o.name && !o.phone){ toast('⚠ No client found in that screenshot — use the Vagaro appointment popup or the Book Appointment window'); return; }
+  if(o.date && o.date !== RZ.date){
+    if(!confirm('This screenshot is for ' + fmtDate(o.date) + ', but the roster shows ' + fmtDate(RZ.date) + '.\nSwitch to ' + fmtDate(o.date) + ' and fill it there?')) return;
+    if(rzHasUnsaved() && !confirm('Unsaved new rows will be lost. Switch day anyway?')) return;
+    RZ.date = o.date; RZ.removed = []; rzLoad(); RZ.after = function(){ shotApply(o); }; return;
+  }
+  if(RZ.syncing){ RZ.after = function(){ shotApply(o); }; return; }
+  /* same client already in the list (phone or name) → complete that row; else the blank row; else a new row */
+  var k = shotKey(o.name), i = RZ.rows.findIndex(function(r){
+    return (o.phone && normPhone(r.phone) === o.phone) || (k && shotKey(r.name) === k);
+  });
+  var isNew = i === -1;
+  if(isNew){
+    i = RZ.rows.findIndex(function(r){ return !r.src && !(r.name||'').trim(); });
+    if(i === -1){ rzBlank(); i = RZ.rows.length - 1; }
+  }
+  var r = RZ.rows[i], got = [], warn = [];
+  RZ.dirty = true;
+  if(o.name && !(r.name||'').trim()){ r.name = o.name; got.push('name'); }
+  if(o.phone && !normPhone(r.phone)){ r.phone = o.phone; got.push('phone'); }
+  if(o.slot && (isNew || !r.src)){ r.slot = o.slot; r.other = !isGridSlot(RZ.loc, o.slot); r.badTime = false; got.push(fmtTime(o.slot)); }
+  else if(o.slot && r.slot !== o.slot) warn.push('time in Vagaro is ' + fmtTime(o.slot) + ' (roster: ' + fmtTime(r.slot) + ')');
+  if(o.face){ if(r.type !== o.face){ r.type = o.face; } got.push(o.face); }
+  else if(o.note) warn.push('Face/Body not clear — check it');
+  if(o.dep && !r.dep){ r.dep = true; got.push('deposit'); }
+  if(o.es && r.lang !== 'ES'){ r.lang = 'ES'; r.lx = lxLock(r.lx); got.push('ES'); }
+  if(o.bookedBy){
+    var src = /call ?cent/i.test(o.bookedBy) ? 'Solea' : 'Front Desk';
+    if(SOURCES.indexOf(src) !== -1 || src === 'Front Desk'){ r.source = src; got.push('source ' + src); }
+    if(src === 'Front Desk' && o.type && o.type !== 'NR'){
+      if(!r.status || r.status === 'Left VM'){ r.status = 'No confirmation required'; got.push('No confirmation required'); }
+      else if(r.status !== 'No confirmation required') warn.push('Front Desk ' + o.type + ' but status is ' + r.status + ' (left as is)');
+      var tag = o.type + ' appointment';
+      if(String(r.notes||'').indexOf(tag) === -1) r.notes = (String(r.notes||'').trim() ? r.notes.trim() + ' · ' : '') + tag;
+    } else if(src === 'Front Desk' && !o.type) warn.push('Front Desk — Appointment Type not read, check NR');
+  }
+  if(!o.bookedBy) warn.push('Source: paste the Book Appointment window to read Booked By');
+  rzRender();
+  var rows = document.querySelectorAll('#rz-rows .rz-grid'), el = null;
+  rows.forEach(function(g){ var inp = g.querySelector('input'); if(inp && inp.value === r.name) el = g; });
+  if(el){ el.scrollIntoView({block:'nearest'}); el.classList.add('rz-shot'); setTimeout(function(){ el.classList.remove('rz-shot'); }, 2500); }
+  toast('📷 ' + (r.name || 'Client') + (isNew ? ' added' : ' updated') + ': ' + (got.join(' · ') || 'nothing new') + (warn.length ? ' — ⚠ ' + warn.join(' · ') : '') + '. Check it and press Save.');
+}
+/* Ctrl+V of a picture while Edit roster is open */
+document.addEventListener('paste', function(e){
+  var m = document.getElementById('roster-modal'); if(!m || !m.classList.contains('open')) return;
+  var items = (e.clipboardData && e.clipboardData.items) || [];
+  for(var i=0;i<items.length;i++){ if(items[i].kind === 'file' && /^image\//.test(items[i].type)){ e.preventDefault(); shotFile(items[i].getAsFile()); return; } }
+});
 /* phone: "⋯" menu with Add another / Import Vagaro file / Import phones */
 function rzMenu(on){ var f = document.querySelector('#roster-modal .rz-foot'); if(f) f.classList.toggle('menu', on == null ? !f.classList.contains('menu') : !!on); }
 function rzLsug(i){ var r = RZ.rows[i]; if(!r) return; r.lang = lsugOf(r.lx) || r.lang; r.lx = lxLock(r.lx); rzRender(); }
