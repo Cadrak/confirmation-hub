@@ -1106,7 +1106,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.54">Confirmation Hub <span class="hver">2.3.54</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.55">Confirmation Hub <span class="hver">2.3.55</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1907,12 +1907,18 @@ function outboxAdd(p){
   setSync('err', list.length + ' unsaved · retrying');
 }
 var outboxBusy = false;
+/* v2.3.55 — a request that hangs (Google slow) is cut after ms, so saving and the report station never stay stuck until a reload */
+function fetchT(url, opts, ms){
+  opts = opts || {}; var ctl = window.AbortController ? new AbortController() : null, t = null;
+  if(ctl){ opts.signal = ctl.signal; t = setTimeout(function(){ ctl.abort(); }, ms || 45000); }
+  return fetch(url, opts).then(function(r){ if(t) clearTimeout(t); return r; }, function(e){ if(t) clearTimeout(t); throw e; });
+}
 function outboxFlush(){ if(MGR) return;
   if(outboxBusy || !online() || !gsKey() || !AUTH.ok) return;
   var list = outboxRead(); if(!list.length) return;
   outboxBusy = true;
   var p = list[0];
-  fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, p))) })
+  fetchT(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, p))) }, 45000)
     .then(function(res){ if(!res.ok) throw new Error('http'); return res.json().catch(function(){ return {}; }); })
     .then(function(d){
       if(d && d.error === 'key'){ outboxBusy = false; authFail(); return; }
@@ -4365,11 +4371,11 @@ function cardToPng(html){
   });
 }
 function reportCfgFetch(station){
-  return fetch(WEBAPP_URL+'?action=reportcfg'+(station?'&station=1':'')+kq()).then(function(r){ return r.json(); })
+  return fetchT(WEBAPP_URL+'?action=reportcfg'+(station?'&station=1':'')+kq(), {}, 45000).then(function(r){ return r.json(); })
     .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } return d; });
 }
 function tgUpload(b64, caption){
-  return fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'reportimage', caption:caption, image:b64}))})
+  return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'reportimage', caption:caption, image:b64}))}, 90000)
     .then(function(r){ return r.json(); })
     .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } if(!d || !d.ok) throw new Error((d && d.error) || 'upload failed'); });
 }
@@ -4444,7 +4450,7 @@ function stationTick(){ if(MGR) return;
   }).catch(function(){});
 }
 function stationSlot(action, key){
-  return fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:action, slot:key}))}).then(function(r){ return r.json(); });
+  return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:action, slot:key}))}, 45000).then(function(r){ return r.json(); });
 }
 function stationRun(en){
   STATION.busy = true;
