@@ -304,7 +304,7 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 /* manager view (read-only) */
 html:not(.mgr) .mgr-only{display:none!important}
 html.mgr #tab-btn-timeline,html.mgr #tab-btn-messages,html.mgr #tab-btn-replies,html.mgr #settings-btn,html.mgr #m-settings,
-html.mgr #nr-left,html.mgr #imp-panel,html.mgr #nr-panel,html.mgr #rep-tg,html.mgr #station-btn,html.mgr .boardbar .btn.primary,
+html.mgr #nr-left,html.mgr #imp-panel,html.mgr #nr-panel,html.mgr #rep-tg,html.mgr #rep-wsr,html.mgr #station-btn,html.mgr .boardbar .btn.primary,
 html.mgr .drow .blockbtn,html.mgr .drow .dopen,html.mgr .newoff,html.mgr .lsug{display:none!important}
 html.mgr .drow select,html.mgr .drow .dep,html.mgr .drow .mdep{pointer-events:none}
 html.mgr .drow .dname{cursor:default}
@@ -460,6 +460,30 @@ tr.imp-moved td{background:#fff3d6}
 .rep-chip.g{background:var(--green);border-color:var(--green-b)}
 .rep-chip.o{background:var(--orange);border-color:var(--orange-b)}
 .rep-chip.r{background:var(--red);border-color:var(--red-b)}
+/* v2.3.56 — weekly show-rate card (same look as the report cards) */
+.wsr-hero{display:flex;gap:14px;align-items:stretch;margin-bottom:14px;flex-wrap:wrap}
+.wsr-big{flex:0 0 210px;border-radius:14px;padding:12px 16px;text-align:center;border:2px solid var(--red-b);background:var(--red)}
+.wsr-big.ok{border-color:var(--green-b);background:var(--green)}
+.wsr-big b{display:block;font-family:'Montserrat',sans-serif;font-size:40px;font-weight:800;line-height:1.1}
+.wsr-big span{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--gray);font-weight:700}
+.wsr-big i{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:4px}
+.wsr-bar{height:8px;border-radius:5px;background:#fff;margin-top:8px;position:relative;overflow:hidden;border:1px solid rgba(0,0,0,.08)}
+.wsr-bar u{position:absolute;left:0;top:0;bottom:0;background:var(--red-b)}
+.wsr-big.ok .wsr-bar u{background:var(--green-b)}
+.wsr-bar s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:var(--dark)}
+.wsr-chips{flex:1;display:flex;gap:8px;flex-wrap:wrap;align-content:flex-start}
+table.wsr{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13px;margin-bottom:6px}
+table.wsr th{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--gray);font-weight:700;text-align:center;padding:4px 8px}
+table.wsr th:first-child,table.wsr td:first-child{text-align:left}
+table.wsr td{background:var(--light);padding:7px 10px;text-align:center;font-weight:600}
+table.wsr td:first-child{border-radius:10px 0 0 10px;font-weight:700}
+table.wsr td:last-child{border-radius:0 10px 10px 0}
+table.wsr td.now{background:var(--primary-soft);font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px}
+.wsr-up{color:#2e7d4f;font-weight:800}.wsr-dn{color:#c0392b;font-weight:800}.wsr-eq{color:var(--gray)}
+.wsr-sec{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:800;color:var(--primary-dark);text-transform:uppercase;letter-spacing:.8px;margin:12px 0 2px}
+.wsr-foot{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--gray);padding:8px 4px 0;border-top:2px solid var(--primary-soft);margin-top:8px}
+.wsr-foot b{color:var(--dark)}
+.wsr-warn{color:#a03636;font-weight:700}
 .rep-loc{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--primary-dark);margin:12px 0 6px}
 table.rep{width:100%;border-collapse:collapse;font-size:13px}
 table.rep th{text-align:left;font-family:'Montserrat',sans-serif;font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gray);padding:4px 8px;border-bottom:1px solid #e3f0f0}
@@ -1106,7 +1130,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.55">Confirmation Hub <span class="hver">2.3.55</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.56">Confirmation Hub <span class="hver">2.3.56</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3676,7 +3700,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.49';
+var HUB_EXPECTED_SERVER = '2.1.50';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4439,6 +4463,7 @@ function stationTick(){ if(MGR) return;
   reportCfgFetch(true).then(function(cfg){           /* every minute: also tells the server this station is alive */
     if(!cfg || !cfg.enabled || !cfg.telegram || STATION.busy) return;
     if(document.getElementById('report-modal').classList.contains('open')) return;
+    if(stationWeekly()) return;                        /* v2.3.56: Monday 9:00 weekly show-rate picture */
     var now = miamiNow(), nowM = now.getHours()*60 + now.getMinutes(), dow = String(((now.getDay()+6)%7)+1);
     if((cfg.days||[]).indexOf(dow) === -1) return;
     var done = stationDone(), entry = null;
@@ -4464,6 +4489,128 @@ function stationRun(en){
     toast('⚠ Report pictures failed: '+err.message+(sent ? '' : ' — the text version will be sent instead'));
     if(!sent) return stationSlot('reportrelease', en.key).catch(function(){});   /* give the hour back so the text backup delivers it */
   }).then(function(){ STATION.busy = false; });
+}
+
+/* ================================================================
+   v2.3.56 — 📊 WEEKLY SHOW RATE card (Brickell). Same look as the other report cards.
+   · Report window → 📊 Weekly: see it any time and send it to your private Telegram chat.
+   · Mondays 9:00 AM the picture station sends it as a picture to the owner's private chat;
+     if no station is on, the server sends the text version (runWeekly_).
+   ================================================================ */
+var WSR = {loc:'brickell'};
+var OFF_ST_SR = {'Canceled':1, 'Rescheduled':1, 'Canceled same day - rescheduled':1};
+function wsrMonday(){ var d = miamiNow(), u = (d.getDay()+6)%7; d.setDate(d.getDate()-u); return ymd(d); }
+function wsrAdd(dstr, n){ var p = dstr.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+n); return ymd(d); }
+function wsrLoad(monday){
+  return fetchT(WEBAPP_URL+'?action=range&from='+wsrAdd(monday,-35)+'&to='+wsrAdd(monday,-1)+kq(), {}, 60000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } return (d && d.rows) || []; });
+}
+function wsrStats(rows, from, to){
+  var t = {b:0, s:0, ns:0, nsc:0, cx:0, open:0, days:{}};
+  rows.forEach(function(r){
+    var st = r.status || '', n = r.notes || '';
+    if(r.loc !== WSR.loc || r.date < from || r.date > to || !String(r.client||'').trim() || r.blocked || st === 'Moved') return;
+    var dd = t.days[r.date] || (t.days[r.date] = {b:0, s:0, ns:0, cx:0});
+    t.b++; dd.b++;
+    if(st === 'Showed'){ t.s++; dd.s++; }
+    else if(st === 'No-show'){ t.ns++; dd.ns++; if(/#CONF/.test(n)) t.nsc++; }
+    else if(OFF_ST_SR[st] || STATUS_GRP[st] === 'off'){ t.cx++; dd.cx++; }
+    else t.open++;                                       /* still Confirmed / pending / NCR: not closed as Showed or No-show */
+  });
+  return t;
+}
+function wsrP(a, b){ return b ? Math.round(a/b*100) : null; }
+function wsrF(v){ return v === null ? '—' : v+'%'; }
+function wsrArrow(now, before, goodUp){
+  if(now === null || before === null) return '<span class="wsr-eq">·</span>';
+  if(now === before) return '<span class="wsr-eq">=</span>';
+  var up = now > before, good = goodUp ? up : !up;
+  return '<span class="'+(good?'wsr-up':'wsr-dn')+'">'+(up?'▲':'▼')+' '+Math.abs(now-before)+'</span>';
+}
+function wsrCardHtml(rows, monday){
+  var from = wsrAdd(monday,-7), to = wsrAdd(monday,-1);
+  var w = wsrStats(rows, from, to), p = wsrStats(rows, wsrAdd(from,-7), wsrAdd(to,-7)), a = wsrStats(rows, wsrAdd(from,-28), wsrAdd(to,-7));
+  var sk = wsrP(w.s, w.s+w.ns), ok = sk !== null && sk >= 80;
+  var M = [
+    ['Show rate*',      sk,                 wsrP(p.s, p.s+p.ns),  wsrP(a.s, a.s+a.ns),  true],
+    ['Showed / booked', wsrP(w.s, w.b),     wsrP(p.s, p.b),       wsrP(a.s, a.b),       true],
+    ['No-show rate*',   wsrP(w.ns, w.s+w.ns), wsrP(p.ns, p.s+p.ns), wsrP(a.ns, a.s+a.ns), false],
+    ['Canceled / resched.', wsrP(w.cx, w.b), wsrP(p.cx, p.b),     wsrP(a.cx, a.b),      false]
+  ];
+  var days = Object.keys(w.days).filter(function(d){ return w.days[d].b; }).sort();
+  var h = '<div class="rep-wrap"><div class="rep-h">'
+    + '<div><h2>📊 Weekly show rate · '+LOC_NAME[WSR.loc]+'</h2><span class="date">'+fmtDate(from)+' → '+fmtDate(to)+'</span></div>'
+    + '<div class="sub">updated '+hhmm()+' Miami</div></div>';
+  if(!w.b) return h + '<div style="font-size:13px;color:var(--gray);padding:6px 8px">No consultations on the roster that week.</div></div>';
+  h += '<div class="wsr-hero"><div class="wsr-big'+(ok?' ok':'')+'"><span>Show rate*</span><b>'+wsrF(sk)+'</b>'
+    + '<div class="wsr-bar"><u style="width:'+Math.min(100, sk||0)+'%"></u><s></s></div>'
+    + '<i>'+(sk === null ? '' : ok ? '✅ On target (80%+)' : '❌ '+(80-sk)+' pts below the 80% target')+'</i></div>'
+    + '<div class="wsr-chips">'
+      + '<div class="rep-chip"><b>'+w.b+'</b><span>Booked</span></div>'
+      + '<div class="rep-chip g"><b>'+w.s+'</b><span>Showed</span></div>'
+      + '<div class="rep-chip r"><b>'+w.ns+'</b><span>No-show</span></div>'
+      + '<div class="rep-chip o"><b>'+w.cx+'</b><span>Canc. / resched.</span></div>'
+      + '<div class="rep-chip"><b>'+wsrF(wsrP(w.s, w.b))+'</b><span>Showed / booked</span></div>'
+    + '</div></div>';
+  h += '<div class="wsr-sec">Compared with</div><table class="wsr"><tr><th></th><th>This week</th><th>Week before</th><th>Change</th><th>4-week avg</th></tr>';
+  M.forEach(function(m){
+    h += '<tr><td>'+m[0]+'</td><td class="now">'+wsrF(m[1])+'</td><td>'+wsrF(m[2])+'</td><td>'+wsrArrow(m[1], m[2], m[4])+'</td><td>'+wsrF(m[3])+'</td></tr>';
+  });
+  h += '</table>';
+  h += '<div class="wsr-sec">Day by day</div><table class="wsr"><tr><th>Day</th><th>Booked</th><th>Showed</th><th>No-show</th><th>Canc. / resched.</th><th>Show rate*</th></tr>';
+  days.forEach(function(d){
+    var x = w.days[d], r = wsrP(x.s, x.s+x.ns);
+    h += '<tr><td>'+fmtDate(d)+'</td><td>'+x.b+'</td><td>'+x.s+'</td><td>'+x.ns+'</td><td>'+x.cx+'</td><td class="'+(r === null ? '' : r >= 80 ? 'wsr-up' : 'wsr-dn')+'">'+wsrF(r)+'</td></tr>';
+  });
+  h += '</table><div class="wsr-foot">'
+    + '<span>* of the clients who kept their appointment (showed + no-show)</span>'
+    + (w.ns ? '<span>No-shows who had confirmed: <b>'+w.nsc+' of '+w.ns+'</b></span>' : '')
+    + (w.open ? '<span class="wsr-warn">⚠ '+w.open+' appointment'+(w.open>1?'s':'')+' not marked Showed / No-show</span>' : '')
+    + '</div></div>';
+  return h;
+}
+function openWeeklySR(){ if(MGR) return;
+  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday();
+  body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading the last 5 weeks…</div>';
+  if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>';
+  wsrLoad(mon).then(function(rows){
+    WSR.rows = rows; WSR.monday = mon;
+    body.innerHTML = '<div class="pk-bar"><div class="pk-hint">📊 Last full week (Mon–Sun). Mondays at 9:00 AM it goes to your private Telegram chat by itself.</div></div>' + wsrCardHtml(rows, mon);
+    if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>'
+      + '<button class="btn gold" id="wsr-tg" onclick="wsrSendMe()">📤 Send to my Telegram</button>';
+  }).catch(function(e){ body.innerHTML = '<div style="padding:20px;color:#a03636">Could not load: '+esc(e.message||'error')+'</div>'; });
+}
+function wsrUpload(b64, caption){
+  return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'reportimage', to:'owner', caption:caption, image:b64}))}, 90000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } if(!d || !d.ok) throw new Error((d && d.error) || 'upload failed'); });
+}
+function wsrPicture(rows, mon){
+  var from = wsrAdd(mon,-7), to = wsrAdd(mon,-1);
+  return cardToPng(wsrCardHtml(rows, mon)).then(function(b64){ return wsrUpload(b64, '📊 Weekly show rate · '+LOC_NAME[WSR.loc]+' — '+fmtDate(from)+' → '+fmtDate(to)); });
+}
+function wsrSendMe(){
+  var b = document.getElementById('wsr-tg'); if(b){ b.disabled = true; b.textContent = 'Sending…'; }
+  wsrPicture(WSR.rows || [], WSR.monday || wsrMonday()).then(function(){ toast('Sent to your private Telegram chat'); })
+    .catch(function(e){ toast('⚠ Could not send: '+e.message); })
+    .then(function(){ if(b){ b.disabled = false; b.textContent = '📤 Send to my Telegram'; } });
+}
+/* the picture station: Mondays 9:00–9:20 */
+function stationWeekly(){
+  var now = miamiNow(), nowM = now.getHours()*60 + now.getMinutes();
+  if(now.getDay() !== 1 || nowM < 540 || nowM > 560) return false;
+  var done = stationDone(); if(done.keys.indexOf('weekly') !== -1) return false;
+  STATION.busy = true; done.keys.push('weekly'); localStorage.setItem('solea_station_done', JSON.stringify(done));
+  var mon = wsrMonday(), got = false;
+  stationSlot('reportclaim', 'weekly').then(function(d){
+    if(!d || !d.ok) throw new Error('claim failed');
+    if(!d.claimed) return null;
+    return wsrLoad(mon).then(function(rows){ return wsrPicture(rows, mon); }).then(function(){ got = true; });
+  }).catch(function(){
+    if(!got) return stationSlot('reportrelease', 'weekly').catch(function(){});   /* the server sends the text version */
+  }).then(function(){ STATION.busy = false; });
+  return true;
 }
 
 
@@ -5901,6 +6048,7 @@ function renderReport(){
   if(nav) nav.innerHTML =
       '<button class="btn ghost" onclick="packGo(-1)" '+(REP.i===0?'disabled style="opacity:.4"':'')+'>← Back</button>'
     + '<button class="btn dark" id="rep-copy" onclick="copyReportText()">📋 Copy as text</button>'
+    + '<button class="btn ghost" id="rep-wsr" onclick="openWeeklySR()" title="Weekly show rate (last full week)">📊 Weekly</button>'
     + '<button class="btn gold" id="rep-tg" onclick="repSendTelegram()" title="Send the 4 cards as pictures to the Telegram group">📤 Send to Telegram</button>'
     + (REP.i < PACK.length-1
         ? '<button class="btn primary" onclick="packGo(1)">Next card →</button>'
