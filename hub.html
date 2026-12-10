@@ -1106,7 +1106,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.52">Confirmation Hub <span class="hver">2.3.52</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.53">Confirmation Hub <span class="hver">2.3.53</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3670,7 +3670,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.47';
+var HUB_EXPECTED_SERVER = '2.1.48';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4497,7 +4497,7 @@ function authFail(msg){
 /* v2.3.31 — the server answers with a session token; this device keeps the token, never the key itself.
    Apps Script can close every session (cerrarSesionesHub) and the hub asks for the key again. */
 function authCheck(key){                       /* resolves 'ok' | 'key' | 'offline' */
-  return fetch(WEBAPP_URL+'?action=auth&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
+  return fetch(WEBAPP_URL+'?action=auth&open=1&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
     .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
     .catch(function(){ return 'offline'; });
 }
