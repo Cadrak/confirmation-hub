@@ -1136,7 +1136,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.59">Confirmation Hub <span class="hver">2.3.59</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.60">Confirmation Hub <span class="hver">2.3.60</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4607,10 +4607,11 @@ function wsrCardHtml(rows, monday){
   });
   h += '</table>';
   if(w.ns || w.open) h += '<div class="wsr-foot">'
-    + (w.ns ? '<span>No-shows who had confirmed: <b>'+w.nsc+' of '+w.ns+'</b>'
-        + (w.nsc ? ' <small>('+Object.keys(w.nsBy).map(function(k){ return w.nsBy[k]+' '+CK_LBL[k]; }).join(' · ')+')</small>' : '')
-        + (w.nsSame ? ' · booked the same day: <b>'+w.nsSame+'</b>' : '')
-        + (w.nsNcr ? ' · no confirmation required: <b>'+w.nsNcr+'</b>' : '') + '</span>' : '')
+    + (w.ns ? '<span><b>'+w.ns+' no-show'+(w.ns>1?'s':'')+':</b> '+[   /* v2.3.60 */
+          '<b>'+w.nsc+'</b> had confirmed'+(w.nsc ? ' <small>('+Object.keys(w.nsBy).map(function(k){ return w.nsBy[k]+' '+CK_LBL[k]; }).join(' · ')+')</small>' : ''),
+          '<b>'+(w.ns-w.nsc-w.nsSame-w.nsNcr)+'</b> never confirmed',
+          w.nsSame ? '<b>'+w.nsSame+'</b> booked the same day' : '',
+          w.nsNcr ? '<b>'+w.nsNcr+'</b> no confirmation required' : ''].filter(Boolean).join(' · ')+'</span>' : '')
     + (w.open ? '<span class="wsr-warn">⚠ '+w.open+' appointment'+(w.open>1?'s':'')+' not marked Showed / No-show</span>' : '')
     + '</div>';
   return h + '</div>';
