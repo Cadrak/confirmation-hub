@@ -484,6 +484,9 @@ table.wsr td.now{background:var(--primary-soft);font-family:'Montserrat',sans-se
 .wsr-foot{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--gray);padding:8px 4px 0;border-top:2px solid var(--primary-soft);margin-top:8px}
 .wsr-foot b{color:var(--dark)}
 .wsr-warn{color:#a03636;font-weight:700}
+.wsr-sd{font-size:10.5px;color:#a03636;font-weight:700}
+.wsr-off{flex:0 0 auto;border-left:2px dashed var(--primary-soft);padding-left:12px;position:relative;padding-top:16px}
+.wsr-offh{position:absolute;top:0;left:12px;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray);font-weight:700}
 .rep-loc{font-family:'Montserrat',sans-serif;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--primary-dark);margin:12px 0 6px}
 table.rep{width:100%;border-collapse:collapse;font-size:13px}
 table.rep th{text-align:left;font-family:'Montserrat',sans-serif;font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--gray);padding:4px 8px;border-bottom:1px solid #e3f0f0}
@@ -533,6 +536,9 @@ footer{background:var(--dark);color:#9fb6bd;text-align:center;font-size:12px;pad
        width:100vw;position:relative;left:50%;margin-left:-50vw}
 .drow select.st-csr,.brow select.st-csr{background:#fde7f1;border-color:#e57ba8;color:#a02a62}
 .st-csr{background:#fde7f1;color:#a02a62}
+.drow select.st-cxsd,.brow select.st-cxsd{background:#f9d6d6;border-color:#b83232;color:#7d1717}
+.st-cxsd{background:#f9d6d6;color:#7d1717}
+.rz-st-cxsd{--stc:#b83232}
 .rz-st-csr{--stc:#e57ba8}
 .ph-note{font-size:12.5px;color:var(--gray);background:var(--light);border-radius:10px;padding:8px 12px;margin:8px 0}
 .rpcard{background:#fff;border:1px solid #e3f0f0;border-radius:14px;padding:12px 16px;margin:12px 0}
@@ -1078,7 +1084,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
 .srch-s{font-size:11.5px;font-weight:700;border-radius:9px;padding:3px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srch-s.st-conf{background:var(--green);color:#2e7d4f}.srch-s.st-none{background:var(--blue);color:#245a92}.srch-s.st-vm{background:var(--orange);color:#9a6410}
 .srch-s.st-show{background:#d7f0e3;color:#1c6b46}.srch-s.st-bad{background:var(--red);color:#a03636}.srch-s.st-resched{background:var(--purple);color:#6d3a8e}
-.srch-s.st-moved,.srch-s.st-csr{background:#e9e4f7;color:#4d3580}
+.srch-s.st-cxsd{background:#f9d6d6;color:#7d1717}.srch-s.st-moved,.srch-s.st-csr{background:#e9e4f7;color:#4d3580}
 .srch-m{color:var(--gray);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srch-msgs{margin-top:8px;font-size:12.5px}
 .srch-msgs summary{cursor:pointer;color:var(--primary-dark);font-weight:700}
@@ -1130,7 +1136,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.56">Confirmation Hub <span class="hver">2.3.56</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.57">Confirmation Hub <span class="hver">2.3.57</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1866,14 +1872,16 @@ function renderSourcesNow(){ var e = document.getElementById('sources-now'); if(
 function defSource(){ return SOURCES.indexOf('Solea') !== -1 ? 'Solea' : ''; }
 var LANGS    = ['EN','ES'];
 var TYPES    = ['Face','Body'];
-var CSR = 'Canceled same day - rescheduled';   /* canceled the same day AND rebooked: off the live calendar, own counter, never a no-show */
-var STATUSES = ['','Confirmed','No confirmation required','Left VM','Showed','Canceled','No-show','Rescheduled',CSR,'Moved'];
+var CSR = 'Rescheduled same day of appointment';   /* rescheduled on the day of the appointment: off the live calendar, counts as a reschedule, never a no-show */
+var CXSD = 'Canceled same day of appointment';     /* v2.3.57: canceled on the day of the appointment (not rebooked): counts as a cancellation */
+var OLD_CSR = 'Canceled same day - rescheduled';   /* old name of CSR (saved rosters on this device are rewritten once) */
+var STATUSES = ['','Confirmed','No confirmation required','Left VM','Showed','Canceled',CXSD,'No-show','Rescheduled',CSR,'Moved'];
 /* Moved = the client HAD confirmed, but we moved her to another day (overbooking / EOD alignment) with an add-on offer.
    Rescheduled = the client asked to move.  Both leave the day's live calendar. */
 /* clients in these statuses are NOT texted again */
-var DONE_STATUSES = ['Confirmed','No confirmation required','Showed','Canceled','No-show','Rescheduled','Canceled same day - rescheduled','Moved'];
+var DONE_STATUSES = ['Confirmed','No confirmation required','Showed','Canceled',CXSD,'No-show','Rescheduled',CSR,'Moved'];
 /* statuses that take the client OFF the day's live calendar */
-function offBook(st){ return st==='Canceled' || st==='Rescheduled' || st==='Moved' || st===CSR || !!STATUS_OFF[st]; }
+function offBook(st){ return st==='Canceled' || st===CXSD || st==='Rescheduled' || st==='Moved' || st===CSR || !!STATUS_OFF[st]; }
 /* statuses that mean the client is secured for the day */
 var CONFIRMED_STATUSES = ['Confirmed','No confirmation required','Showed'];
 /* custom statuses (⚙ Settings → Client statuses). Each one behaves like: pending · confirmed · off (off the calendar). */
@@ -1894,7 +1902,7 @@ function applyStatusCfg(c){
   });
 }
 var SRC_CLS = {'Solea':'src-solea','Media':'src-media','Front Desk':'src-frontdesk','Alon':'src-acuity','Walk-in':'src-walkin','Winback':'src-winback'};
-var ST_CLS  = {'Confirmed':'st-conf','No confirmation required':'st-none','Showed':'st-show','Left VM':'st-vm','Canceled':'st-bad','No-show':'st-bad','Rescheduled':'st-resched','Canceled same day - rescheduled':'st-csr','Moved':'st-moved'};
+var ST_CLS  = {'Confirmed':'st-conf','No confirmation required':'st-none','Showed':'st-show','Left VM':'st-vm','Canceled':'st-bad','No-show':'st-bad','Rescheduled':'st-resched','Moved':'st-moved'}; ST_CLS[CSR] = 'st-csr'; ST_CLS[CXSD] = 'st-cxsd';
 
 function lsKeyFor(date, loc){ return 'solea_board_' + date + '_' + loc; }
 function readLocal(date, loc){
@@ -2936,8 +2944,8 @@ function renderSend(){
     + '</div></div>';
 }
 /* send queue: status menu (popover on the status pill) */
-var SQ_ST_LIST = ['Confirmed','Left VM','Canceled','No-show','Rescheduled',CSR,'Moved'];
-var SQ_ST_EM = {'Confirmed':'✅','Left VM':'📞','Canceled':'❌','No-show':'👻','Rescheduled':'🔁','Moved':'➡️','No confirmation required':'✅','Showed':'🌟'}; SQ_ST_EM[CSR] = '🔄';
+var SQ_ST_LIST = ['Confirmed','Left VM','Canceled',CXSD,'No-show','Rescheduled',CSR,'Moved'];
+var SQ_ST_EM = {'Confirmed':'✅','Left VM':'📞','Canceled':'❌','No-show':'👻','Rescheduled':'🔁','Moved':'➡️','No confirmation required':'✅','Showed':'🌟'}; SQ_ST_EM[CSR] = '🔄'; SQ_ST_EM[CXSD] = '⛔';
 function clockEm(slot){
   var p = String(slot).split(':'), h = (+p[0]) % 12, half = (+p[1]||0) >= 30;
   return String.fromCodePoint((half ? 0x1F55C : 0x1F550) + ((h + 11) % 12));
@@ -3272,7 +3280,7 @@ document.addEventListener('paste', function(e){
 function rzMenu(on){ var f = document.querySelector('#roster-modal .rz-foot'); if(f) f.classList.toggle('menu', on == null ? !f.classList.contains('menu') : !!on); }
 function rzLsug(i){ var r = RZ.rows[i]; if(!r) return; r.lang = lsugOf(r.lx) || r.lang; r.lx = lxLock(r.lx); rzRender(); }
 /* color del borde por estado (franja a la izquierda de cada fila) */
-var RZ_ST = {'Confirmed':'conf','No confirmation required':'none','Showed':'show','Left VM':'vm','Canceled':'bad','No-show':'bad','Rescheduled':'resched','Canceled same day - rescheduled':'csr','Moved':'moved'};
+var RZ_ST = {'Confirmed':'conf','No confirmation required':'none','Showed':'show','Left VM':'vm','Canceled':'bad','No-show':'bad','Rescheduled':'resched','Moved':'moved'}; RZ_ST[CSR] = 'csr'; RZ_ST[CXSD] = 'cxsd';
 function rzRowHtml(r,i){
     function opts(list, val){ return list.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o||'pending')+'</option>'; }).join(''); }
     var offGrid = r.other || (r.slot && !isGridSlot(r.loc, r.slot));
@@ -3700,7 +3708,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.50';
+var HUB_EXPECTED_SERVER = '2.1.51';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -3912,6 +3920,7 @@ function stAdd(){
 }
 function stColor(i, v){ var l = statusCustom(); if(!l[i]) return; l[i].color = v; stSave(l, 'Color saved'); }
 function stGroup(i, v){ var l = statusCustom(); if(!l[i]) return; l[i].group = v; stSave(l, 'Saved'); }
+try{ if(!localStorage.getItem('solea_mig_csr1')){ stLocalRewrite(OLD_CSR, CSR); localStorage.setItem('solea_mig_csr1','1'); } }catch(e){}   /* v2.3.57: status renamed */
 function stLocalRewrite(from, to){        /* the same change in this device's saved rosters */
   Object.keys(localStorage).forEach(function(k){
     if(k.indexOf('solea_board_') !== 0) return;
@@ -4498,7 +4507,8 @@ function stationRun(en){
      if no station is on, the server sends the text version (runWeekly_).
    ================================================================ */
 var WSR = {loc:'brickell'};
-var OFF_ST_SR = {'Canceled':1, 'Rescheduled':1, 'Canceled same day - rescheduled':1};
+/* v2.3.57: Booked = appointments still standing (no Canceled / Rescheduled / Moved, same-day ones included).
+   Show rate = Showed / (Showed + No-show). Cancellations and reschedules are counted apart. */
 function wsrMonday(){ var d = miamiNow(), u = (d.getDay()+6)%7; d.setDate(d.getDate()-u); return ymd(d); }
 function wsrAdd(dstr, n){ var p = dstr.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate()+n); return ymd(d); }
 function wsrLoad(monday){
@@ -4507,15 +4517,16 @@ function wsrLoad(monday){
     .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } return (d && d.rows) || []; });
 }
 function wsrStats(rows, from, to){
-  var t = {b:0, s:0, ns:0, nsc:0, cx:0, open:0, days:{}};
+  var t = {b:0, s:0, ns:0, nsc:0, cx:0, cxsd:0, rs:0, rsd:0, open:0, days:{}};
   rows.forEach(function(r){
     var st = r.status || '', n = r.notes || '';
     if(r.loc !== WSR.loc || r.date < from || r.date > to || !String(r.client||'').trim() || r.blocked || st === 'Moved') return;
-    var dd = t.days[r.date] || (t.days[r.date] = {b:0, s:0, ns:0, cx:0});
+    var dd = t.days[r.date] || (t.days[r.date] = {b:0, s:0, ns:0, cx:0, cxsd:0, rs:0, rsd:0});
+    if(st === 'Canceled' || st === CXSD || STATUS_GRP[st] === 'off'){ t.cx++; dd.cx++; if(st === CXSD){ t.cxsd++; dd.cxsd++; } return; }
+    if(st === 'Rescheduled' || st === CSR || st === OLD_CSR){ t.rs++; dd.rs++; if(st !== 'Rescheduled'){ t.rsd++; dd.rsd++; } return; }
     t.b++; dd.b++;
     if(st === 'Showed'){ t.s++; dd.s++; }
     else if(st === 'No-show'){ t.ns++; dd.ns++; if(/#CONF/.test(n)) t.nsc++; }
-    else if(OFF_ST_SR[st] || STATUS_GRP[st] === 'off'){ t.cx++; dd.cx++; }
     else t.open++;                                       /* still Confirmed / pending / NCR: not closed as Showed or No-show */
   });
   return t;
@@ -4528,47 +4539,54 @@ function wsrArrow(now, before, goodUp){
   var up = now > before, good = goodUp ? up : !up;
   return '<span class="'+(good?'wsr-up':'wsr-dn')+'">'+(up?'▲':'▼')+' '+Math.abs(now-before)+'</span>';
 }
+function wsrSd(n, sd){ return n + (sd ? ' <small class="wsr-sd">('+sd+' same day)</small>' : ''); }
 function wsrCardHtml(rows, monday){
   var from = wsrAdd(monday,-7), to = wsrAdd(monday,-1);
   var w = wsrStats(rows, from, to), p = wsrStats(rows, wsrAdd(from,-7), wsrAdd(to,-7)), a = wsrStats(rows, wsrAdd(from,-28), wsrAdd(to,-7));
+  function avg(n){ return Math.round(n/4); }
   var sk = wsrP(w.s, w.s+w.ns), ok = sk !== null && sk >= 80;
+  /* [label, this week, week before, 4-week avg, higher is better, is a %] */
   var M = [
-    ['Show rate*',      sk,                 wsrP(p.s, p.s+p.ns),  wsrP(a.s, a.s+a.ns),  true],
-    ['Showed / booked', wsrP(w.s, w.b),     wsrP(p.s, p.b),       wsrP(a.s, a.b),       true],
-    ['No-show rate*',   wsrP(w.ns, w.s+w.ns), wsrP(p.ns, p.s+p.ns), wsrP(a.ns, a.s+a.ns), false],
-    ['Canceled / resched.', wsrP(w.cx, w.b), wsrP(p.cx, p.b),     wsrP(a.cx, a.b),      false]
+    ['Show rate',    sk,                    wsrP(p.s, p.s+p.ns),  wsrP(a.s, a.s+a.ns),  true,  true],
+    ['No-show rate', wsrP(w.ns, w.s+w.ns),  wsrP(p.ns, p.s+p.ns), wsrP(a.ns, a.s+a.ns), false, true],
+    ['Booked',       w.b,                   p.b,                  avg(a.b),             true,  false],
+    ['Canceled',     w.cx,                  p.cx,                 avg(a.cx),            false, false],
+    ['Rescheduled',  w.rs,                  p.rs,                 avg(a.rs),            false, false]
   ];
-  var days = Object.keys(w.days).filter(function(d){ return w.days[d].b; }).sort();
+  var days = Object.keys(w.days).sort();
   var h = '<div class="rep-wrap"><div class="rep-h">'
     + '<div><h2>📊 Weekly show rate · '+LOC_NAME[WSR.loc]+'</h2><span class="date">'+fmtDate(from)+' → '+fmtDate(to)+'</span></div>'
     + '<div class="sub">updated '+hhmm()+' Miami</div></div>';
-  if(!w.b) return h + '<div style="font-size:13px;color:var(--gray);padding:6px 8px">No consultations on the roster that week.</div></div>';
-  h += '<div class="wsr-hero"><div class="wsr-big'+(ok?' ok':'')+'"><span>Show rate*</span><b>'+wsrF(sk)+'</b>'
+  if(!days.length) return h + '<div style="font-size:13px;color:var(--gray);padding:6px 8px">No consultations on the roster that week.</div></div>';
+  h += '<div class="wsr-hero"><div class="wsr-big'+(ok?' ok':'')+'"><span>Show rate</span><b>'+wsrF(sk)+'</b>'
     + '<div class="wsr-bar"><u style="width:'+Math.min(100, sk||0)+'%"></u><s></s></div>'
     + '<i>'+(sk === null ? '' : ok ? '✅ On target (80%+)' : '❌ '+(80-sk)+' pts below the 80% target')+'</i></div>'
     + '<div class="wsr-chips">'
       + '<div class="rep-chip"><b>'+w.b+'</b><span>Booked</span></div>'
       + '<div class="rep-chip g"><b>'+w.s+'</b><span>Showed</span></div>'
       + '<div class="rep-chip r"><b>'+w.ns+'</b><span>No-show</span></div>'
-      + '<div class="rep-chip o"><b>'+w.cx+'</b><span>Canc. / resched.</span></div>'
-      + '<div class="rep-chip"><b>'+wsrF(wsrP(w.s, w.b))+'</b><span>Showed / booked</span></div>'
+    + '</div>'
+    + '<div class="wsr-chips wsr-off"><div class="wsr-offh">Not in Booked</div>'
+      + '<div class="rep-chip o"><b>'+w.cx+'</b><span>Canceled'+(w.cxsd ? ' · '+w.cxsd+' same day' : '')+'</span></div>'
+      + '<div class="rep-chip"><b>'+w.rs+'</b><span>Rescheduled'+(w.rsd ? ' · '+w.rsd+' same day' : '')+'</span></div>'
     + '</div></div>';
   h += '<div class="wsr-sec">Compared with</div><table class="wsr"><tr><th></th><th>This week</th><th>Week before</th><th>Change</th><th>4-week avg</th></tr>';
   M.forEach(function(m){
-    h += '<tr><td>'+m[0]+'</td><td class="now">'+wsrF(m[1])+'</td><td>'+wsrF(m[2])+'</td><td>'+wsrArrow(m[1], m[2], m[4])+'</td><td>'+wsrF(m[3])+'</td></tr>';
+    var fm = m[5] ? wsrF : function(v){ return v === null ? '—' : String(v); };
+    h += '<tr><td>'+m[0]+'</td><td class="now">'+fm(m[1])+'</td><td>'+fm(m[2])+'</td><td>'+wsrArrow(m[1], m[2], m[4])+'</td><td>'+fm(m[3])+'</td></tr>';
   });
   h += '</table>';
-  h += '<div class="wsr-sec">Day by day</div><table class="wsr"><tr><th>Day</th><th>Booked</th><th>Showed</th><th>No-show</th><th>Canc. / resched.</th><th>Show rate*</th></tr>';
+  h += '<div class="wsr-sec">Day by day</div><table class="wsr"><tr><th>Day</th><th>Booked</th><th>Showed</th><th>No-show</th><th>Show rate</th><th>Canceled</th><th>Rescheduled</th></tr>';
   days.forEach(function(d){
     var x = w.days[d], r = wsrP(x.s, x.s+x.ns);
-    h += '<tr><td>'+fmtDate(d)+'</td><td>'+x.b+'</td><td>'+x.s+'</td><td>'+x.ns+'</td><td>'+x.cx+'</td><td class="'+(r === null ? '' : r >= 80 ? 'wsr-up' : 'wsr-dn')+'">'+wsrF(r)+'</td></tr>';
+    h += '<tr><td>'+fmtDate(d)+'</td><td>'+x.b+'</td><td>'+x.s+'</td><td>'+x.ns+'</td><td class="'+(r === null ? '' : r >= 80 ? 'wsr-up' : 'wsr-dn')+'">'+wsrF(r)+'</td><td>'+wsrSd(x.cx, x.cxsd)+'</td><td>'+wsrSd(x.rs, x.rsd)+'</td></tr>';
   });
-  h += '</table><div class="wsr-foot">'
-    + '<span>* of the clients who kept their appointment (showed + no-show)</span>'
+  h += '</table>';
+  if(w.ns || w.open) h += '<div class="wsr-foot">'
     + (w.ns ? '<span>No-shows who had confirmed: <b>'+w.nsc+' of '+w.ns+'</b></span>' : '')
     + (w.open ? '<span class="wsr-warn">⚠ '+w.open+' appointment'+(w.open>1?'s':'')+' not marked Showed / No-show</span>' : '')
-    + '</div></div>';
-  return h;
+    + '</div>';
+  return h + '</div>';
 }
 function openWeeklySR(){ if(MGR) return;
   var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday();
@@ -5959,7 +5977,7 @@ function packGo(d){ REP.i = Math.max(0, Math.min(PACK.length-1, REP.i + d)); ren
 function packJump(i){ REP.i = i; renderReport(); }
 function statusClass(s){ return ST_CLS[s] || 'st-pend'; }
 function repTotals(list){
-  var t = {total:list.length, confirmed:0, showed:0, deposits:0, pending:0, vm:0, canceled:0, noshow:0, resched:0, moved:0, csr:0, everConf:0, live:0};
+  var t = {total:list.length, confirmed:0, showed:0, deposits:0, pending:0, vm:0, canceled:0, noshow:0, resched:0, moved:0, csr:0, cxsd:0, everConf:0, live:0};
   list.forEach(function(r){
     if(r.dep) t.deposits++;
     if(r.conf) t.everConf++;                 /* confirmed at some point — the confirmation-rate numerator */
@@ -5972,7 +5990,8 @@ function repTotals(list){
       case 'No-show': t.noshow++; break;
       case 'Rescheduled': t.resched++; break;
       case 'Moved': t.moved++; break;
-      case 'Canceled same day - rescheduled': t.csr++; break;
+      case CSR: t.csr++; break;
+      case CXSD: t.canceled++; t.cxsd++; break;
       default:
         if(STATUS_GRP[r.status] === 'confirmed') t.confirmed++;
         else if(STATUS_GRP[r.status] === 'off') t.canceled++;
@@ -5997,7 +6016,8 @@ function dayCardHtml(loc){
       + '<div class="rep-chip r"><b>'+t.canceled+'</b><span>Canceled</span></div>'
       + '<div class="rep-chip r"><b>'+t.noshow+'</b><span>No-show</span></div>'
       + '<div class="rep-chip"><b>'+t.resched+'</b><span>Resched.</span></div>'
-      + (t.csr ? '<div class="rep-chip r"><b>'+t.csr+'</b><span>Canc. same-day</span></div>' : '')
+      + (t.cxsd ? '<div class="rep-chip r"><b>'+t.cxsd+'</b><span>Canc. same day</span></div>' : '')
+      + (t.csr ? '<div class="rep-chip"><b>'+t.csr+'</b><span>Resched. same day</span></div>' : '')
       + (t.moved ? '<div class="rep-chip"><b>'+t.moved+'</b><span>Moved</span></div>' : '')
     + '</div>'
     + '<div style="font-size:12px;color:var(--gray);padding:2px 8px 6px">Confirmation rate <b>'+(t.total?Math.round(t.everConf/t.total*100):0)+'%</b> ('+t.everConf+' of '+t.total+' booked) · Live calendar <b>'+t.live+'</b></div>';
@@ -6023,7 +6043,7 @@ function dayText(loc){
   lines.push('');
   lines.push('*Booked '+t.total+' · Confirmed '+t.confirmed+' · Pending '+t.pending+'*');
   lines.push('Showed '+t.showed+' · Deposits '+t.deposits);
-  lines.push('Canceled '+t.canceled+' · No-show '+t.noshow+' · Rescheduled '+t.resched+(t.csr?' · Canceled same day - rescheduled '+t.csr:'')+(t.moved?' · Moved '+t.moved:''));
+  lines.push('Canceled '+t.canceled+(t.cxsd?' ('+t.cxsd+' same day)':'')+' · No-show '+t.noshow+' · Rescheduled '+t.resched+(t.csr?' · Rescheduled same day '+t.csr:'')+(t.moved?' · Moved '+t.moved:''));
   lines.push('Confirmation rate '+(t.total?Math.round(t.everConf/t.total*100):0)+'% ('+t.everConf+'/'+t.total+') · Live calendar '+t.live);
   return lines.join('\n');
 }
@@ -6684,11 +6704,11 @@ function histShort(d){ var p = d.split('-'); return ['Jan','Feb','Mar','Apr','Ma
 function histBadge(phone){ if(MGR) return '';
   var h = phone && HIST.data[phone];
   if(!h) return '';
-  var cx = (h.cx||0) + (h.csr||0), ns = h.ns||0, tip = [];
+  var cx = h.cx||0, ns = h.ns||0, tip = [];
   tip.push('Last 12 months:');
   if(ns) tip.push('• '+ns+' no-show'+(ns>1?'s':'')+(h.lastNs ? ' (last '+histShort(h.lastNs)+')' : ''));
-  if(cx) tip.push('• '+cx+' cancellation'+(cx>1?'s':'')+(h.csr ? ' ('+h.csr+' same day, rebooked)' : '')+(h.lastCx ? ' · last '+histShort(h.lastCx) : ''));
-  if(h.rs) tip.push('• '+h.rs+' rescheduled');
+  if(cx) tip.push('• '+cx+' cancellation'+(cx>1?'s':'')+(h.lastCx ? ' · last '+histShort(h.lastCx) : ''));
+  if(h.rs) tip.push('• '+h.rs+' rescheduled'+(h.csr ? ' ('+h.csr+' on the same day)' : ''));
   tip.push('• '+(h.sh||0)+' visit'+(h.sh===1?'':'s')+' (Showed)');
   var rs = h.rs||0;                                         /* v2.3.52: reschedules count too → 📞 call the day before */
   if(ns || cx || rs) tip.push('📞 Call the day before (not just a text) · on the 2 PM call list in Telegram');
@@ -7066,7 +7086,7 @@ function renderSearch(){
   var html = '<div class="srch-count">'+d.rows.length+(d.more?'+':'')+' appointment'+(d.rows.length===1?'':'s')+' · '+groups.length+' client'+(groups.length===1?'':'s')+'</div>';
   groups.slice(0, 15).forEach(function(g){
     var c = {sh:0, ns:0, cx:0, rs:0};
-    g.rows.forEach(function(r){ if(r.status==='Showed') c.sh++; else if(r.status==='No-show') c.ns++; else if(r.status==='Canceled'||r.status===CSR) c.cx++; else if(r.status==='Rescheduled'||r.status==='Moved') c.rs++; });
+    g.rows.forEach(function(r){ if(r.status==='Showed') c.sh++; else if(r.status==='No-show') c.ns++; else if(r.status==='Canceled'||r.status===CXSD) c.cx++; else if(r.status==='Rescheduled'||r.status==='Moved'||r.status===CSR) c.rs++; });
     var stats = [c.sh ? c.sh+' showed' : '', c.ns ? c.ns+' no-show' : '', c.cx ? c.cx+' canceled' : '', c.rs ? c.rs+' rescheduled' : ''].filter(Boolean).join(' · ');
     html += '<div class="srch-card"><div class="srch-head"><b>'+esc(g.name)+'</b>'
       + (g.phone ? '<span class="srch-ph">☎ '+fmtPhone(g.phone)+'</span>' : '<span class="srch-ph none">no phone</span>')
