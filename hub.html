@@ -1136,7 +1136,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.58">Confirmation Hub <span class="hver">2.3.58</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.59">Confirmation Hub <span class="hver">2.3.59</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1975,11 +1975,12 @@ setInterval(outboxFlush, 20000);
    #CONF "confirmed at some point" — set automatically the first time a status becomes
    Confirmed / No confirmation required / Showed / Moved, and KEPT even if the row later
    becomes Canceled or Rescheduled. This is what the confirmation rate is measured on. */
-var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}/g;
+var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}/g;
+/* v2.3.59 — set by the server: #CV… = how the client confirmed (TXT replied YES · TG Telegram button · HUB an agent marked it · VAG Vagaro import · NCR no confirmation required) · #BK<day> = the day the client entered the roster */
 /* v2.3.30 — 2-day flow tags, set by the server: #D2 = got the “2 days before” text · #FC = final confirmation ✓✓ (YES the day before) */
 /* language tags: #LLOCK = an agent set the language by hand (never overwritten) · #LCHK = the client's messages were already checked ·
    #LSUGES / #LSUGEN = a hint from the messages that was not clear enough to change the language by itself */
-var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}/g;       /* #D2 / #FC / reschedule links ride along with the language tags so no save ever drops them */
+var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}/g;       /* #D2 / #FC / reschedule links ride along with the language tags so no save ever drops them */
 function lxOf(n){ return (String(n||'').match(LX_RE)||[]).join(' '); }
 function lxClean(lx){ return String(lx||'').replace(/#LSUG(?:ES|EN)/g,'').replace(/#LLOCK/g,'').replace(/#LCHK/g,'').replace(/\s+/g,' ').trim(); }
 function lxLock(lx){ return (lxClean(lx)+' #LCHK #LLOCK').trim(); }                       /* manual change: locked, no suggestion */
@@ -3718,7 +3719,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.52';
+var HUB_EXPECTED_SERVER = '2.1.53';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4527,7 +4528,7 @@ function wsrLoad(monday){
     .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } return (d && d.rows) || []; });
 }
 function wsrStats(rows, from, to){
-  var t = {b:0, s:0, ns:0, nsc:0, cx:0, cxsd:0, rs:0, rsd:0, open:0, days:{}};
+  var t = {b:0, s:0, ns:0, nsc:0, nsSame:0, nsNcr:0, nsBy:{}, cx:0, cxsd:0, rs:0, rsd:0, open:0, days:{}};
   rows.forEach(function(r){
     var st = r.status || '', n = r.notes || '';
     if(r.loc !== WSR.loc || r.date < from || r.date > to || !String(r.client||'').trim() || r.blocked || st === 'Moved') return;
@@ -4536,11 +4537,24 @@ function wsrStats(rows, from, to){
     if(st === 'Rescheduled' || st === CSR || st === OLD_CSR){ t.rs++; dd.rs++; if(st !== 'Rescheduled'){ t.rsd++; dd.rsd++; } return; }
     t.b++; dd.b++;
     if(st === 'Showed'){ t.s++; dd.s++; }
-    else if(st === 'No-show'){ t.ns++; dd.ns++; if(/#CONF/.test(n)) t.nsc++; }
+    else if(st === 'No-show'){ t.ns++; dd.ns++;
+      var ck = confKind(n, r.date, r.created);
+      if(ck === 'same') t.nsSame++; else if(ck === 'ncr') t.nsNcr++; else if(ck !== 'none'){ t.nsc++; t.nsBy[ck] = (t.nsBy[ck]||0) + 1; }
+    }
     else t.open++;                                       /* still Confirmed / pending / NCR: not closed as Showed or No-show */
   });
   return t;
 }
+/* v2.3.59 — how a client had confirmed: same (booked on the day: no confirmation needed) · ncr · TXT / TG / HUB / VAG · old (#CONF from before the tracking) · none */
+function confKind(n, date, created){
+  n = String(n||'');
+  var bk = (n.match(/#BK(\d{8})/)||[])[1] || String(created||'').replace(/-/g,'');   /* “created” = the New mark, also the day it was added */
+  if(bk && bk === String(date).replace(/-/g,'')) return 'same';
+  var cv = (n.match(/#CV(TXT|TG|HUB|VAG|NCR)/)||[])[1];
+  if(cv) return cv === 'NCR' ? 'ncr' : cv;
+  return /#CONF/.test(n) ? 'old' : 'none';
+}
+var CK_LBL = {TXT:'replied YES', TG:'Telegram', HUB:'marked by an agent', VAG:'Vagaro', old:'before tracking'};
 function wsrP(a, b){ return b ? Math.round(a/b*100) : null; }
 function wsrF(v){ return v === null ? '—' : v+'%'; }
 function wsrArrow(now, before, goodUp){
@@ -4593,7 +4607,10 @@ function wsrCardHtml(rows, monday){
   });
   h += '</table>';
   if(w.ns || w.open) h += '<div class="wsr-foot">'
-    + (w.ns ? '<span>No-shows who had confirmed: <b>'+w.nsc+' of '+w.ns+'</b></span>' : '')
+    + (w.ns ? '<span>No-shows who had confirmed: <b>'+w.nsc+' of '+w.ns+'</b>'
+        + (w.nsc ? ' <small>('+Object.keys(w.nsBy).map(function(k){ return w.nsBy[k]+' '+CK_LBL[k]; }).join(' · ')+')</small>' : '')
+        + (w.nsSame ? ' · booked the same day: <b>'+w.nsSame+'</b>' : '')
+        + (w.nsNcr ? ' · no confirmation required: <b>'+w.nsNcr+'</b>' : '') + '</span>' : '')
     + (w.open ? '<span class="wsr-warn">⚠ '+w.open+' appointment'+(w.open>1?'s':'')+' not marked Showed / No-show</span>' : '')
     + '</div>';
   return h + '</div>';
