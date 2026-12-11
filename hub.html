@@ -1136,7 +1136,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.57">Confirmation Hub <span class="hver">2.3.57</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.58">Confirmation Hub <span class="hver">2.3.58</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1881,6 +1881,13 @@ var STATUSES = ['','Confirmed','No confirmation required','Left VM','Showed','Ca
 /* clients in these statuses are NOT texted again */
 var DONE_STATUSES = ['Confirmed','No confirmation required','Showed','Canceled',CXSD,'No-show','Rescheduled',CSR,'Moved'];
 /* statuses that take the client OFF the day's live calendar */
+/* v2.3.58: Canceled / Rescheduled marked on the day of the appointment (Miami) → the “same day of appointment” version */
+function sameDaySt(st, date){
+  if(date !== ymd(miamiNow())) return st;
+  var to = st === 'Canceled' ? CXSD : st === 'Rescheduled' ? CSR : st;
+  if(to !== st) setTimeout(function(){ toast('Today’s appointment → “'+to+'”'); }, 0);
+  return to;
+}
 function offBook(st){ return st==='Canceled' || st===CXSD || st==='Rescheduled' || st==='Moved' || st===CSR || !!STATUS_OFF[st]; }
 /* statuses that mean the client is secured for the day */
 var CONFIRMED_STATUSES = ['Confirmed','No confirmation required','Showed'];
@@ -2094,6 +2101,7 @@ function setRosterStatus(date, loc, slot, idx, status){
   var d = readLocal(date, loc);
   var k = slot+'|'+idx;
   if(!d.rows[k]) d.rows[k] = {slot:slot, idx:idx, client:'', source:'', notes:'', status:'', blocked:false};
+  if(status !== d.rows[k].status) status = sameDaySt(status, date);
   d.rows[k].status = status; d.rows[k]._ts = Date.now(); stampConf(d.rows[k]);
   writeLocal(date, loc, d);
   postRow(date, loc, slot, idx, d.rows[k]);
@@ -2217,6 +2225,7 @@ function edit(slot, idx, field, val){ if(MGR) return;
     if(field==='lang') m.lx = lxLock(m.lx);                 /* a manual language change is locked */
     r.notes = packMeta({lang:m.lang, type:m.type, dep:m.dep, conf:m.conf, lx:m.lx, phone:m.phone, added:m.added, notes:m.plain});
   } else {
+    if(field==='status' && val !== r.status) val = sameDaySt(val, bdate());
     r[field] = val;
     if(field==='status') stampConf(r);
   }
@@ -3000,7 +3009,7 @@ function sqCopy(){
 }
 function sqStatus(s){
   var c = SQ.list[SQ.i];
-  c.status = (c.status === s) ? '' : s;
+  c.status = (c.status === s) ? '' : sameDaySt(s, SQ.date);
   setRosterStatus(SQ.date, c.loc, c.slot, c.idx, c.status);
   renderSend();
 }
@@ -3148,6 +3157,7 @@ function rzSet(i, f, v){
     r.slot = n; r.other = true; r.badTime = !n && !!String(v).trim();
     return;
   }
+  if(f === 'status' && v !== r.status) v = sameDaySt(v, RZ.date);
   r[f] = v;
   if(f === 'lang') r.lx = lxLock(r.lx);                   /* manual language change → locked, suggestion cleared */
   if(f === 'status') rzRender();                         /* actualiza el color de la franja */
@@ -3708,7 +3718,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.51';
+var HUB_EXPECTED_SERVER = '2.1.52';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
