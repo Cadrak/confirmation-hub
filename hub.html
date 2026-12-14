@@ -303,10 +303,27 @@ input[type=date]{background:#fff;border:1px solid #dfeaea;color:var(--dark);bord
 .rslink:hover{background:#dcd3f2}
 /* manager view (read-only) */
 html:not(.mgr) .mgr-only{display:none!important}
-html.mgr #tab-btn-timeline,html.mgr #tab-btn-messages,html.mgr #tab-btn-replies,html.mgr #settings-btn,html.mgr #m-settings,
+html.mgr #tab-btn-replies,html.mgr #sched-panel,html.mgr .act.ros,html.mgr #mm-send,html.mgr #mm-send-note,html.mgr .sq-ghl,html.mgr .hlstar,html.mgr #settings-btn,html.mgr #m-settings,
 html.mgr #nr-left,html.mgr #imp-panel,html.mgr #nr-panel,html.mgr #rep-tg,html.mgr #rep-wsr,html.mgr #station-btn,html.mgr .boardbar .btn.primary,
 html.mgr .drow .blockbtn,html.mgr .drow .dopen,html.mgr .newoff,html.mgr .lsug{display:none!important}
-html.mgr .drow select,html.mgr .drow .dep,html.mgr .drow .mdep{pointer-events:none}
+html.mgr.noname .drow select,html.mgr.noname .drow .dep,html.mgr.noname .drow .mdep,html.mgr.noname .drow .mgrnote,html.mgr.noname .ttask input,html.mgr.noname .act.send{pointer-events:none;opacity:.45}
+/* v2.3.64 — managers: name pill in the header (required before any change) + note button + shift alarms */
+#mgr-name{background:#fff3cd;color:#7a5b00;border-color:#e6c34d}
+@media (max-width:760px){html.mgr #mgr-name{display:inline-block!important;font-size:11.5px;padding:6px 10px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+html.mgr.noname #mgr-name{background:#c0392b;color:#fff;border-color:#c0392b;animation:mgrpulse 1.6s ease-in-out infinite}
+@keyframes mgrpulse{50%{box-shadow:0 0 0 5px rgba(192,57,43,.25)}}
+@media (prefers-reduced-motion:reduce){html.mgr.noname #mgr-name{animation:none}}
+#mgr-namebar{display:none;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#fdecea;border:1px solid #f1b0a8;color:#7d2418;font-size:13.5px;font-weight:600}
+html.mgr.noname #mgr-namebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#mgr-namebar button{margin-left:auto}
+.drow .mgrnote{flex:0 0 auto;width:34px;height:30px;border:1px solid #e3eaea;background:#fff;border-radius:8px;padding:0;font-size:14px;cursor:pointer}
+.drow .mgrnote:hover{border-color:var(--primary)}
+.mline .mgrnote{width:40px;height:40px;border-radius:10px;font-size:17px;padding:0}
+#shift-btn.on{background:var(--green-b);color:#fff;border-color:var(--green-b)}
+#shift-pop .sp-time{font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;color:#c0392b}
+#shift-pop .sp-title{font-family:Montserrat,sans-serif;font-weight:800;font-size:19px;color:var(--dark);margin:4px 0 8px}
+#shift-pop .sp-desc{font-size:13.5px;color:#3c4a50;line-height:1.5}
+#shift-pop .sp-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 html.mgr .drow .dname{cursor:default}
 html.mgr .dphone.mg{text-decoration:none;cursor:default}
 html.mgr .drow .dname:hover{text-decoration:none;color:inherit}
@@ -906,7 +923,7 @@ button.sqp{cursor:pointer}
   .slot-head .mstat{display:inline;font-size:12px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   /* client card: 2 lines + optional note, colour stripe by status */
   .drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 10px 7px 10px;border-top:1px solid #e6eeee;border-left:4px solid var(--stc,var(--blue-b))}
-  .drow > .dtag,.drow > .dep,.drow > .dnote,.drow > .blockbtn.ed{display:none}
+  .drow > .dtag,.drow > .dep,.drow > .dnote,.drow > .blockbtn.ed,.drow > .mgrnote{display:none}
   .drow .dname{flex:1 1 0;min-width:0;font-size:15px}
   .rslink .rst{display:none}
   .rslink{margin-left:4px;padding:0 5px}
@@ -1192,13 +1209,14 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.63">Confirmation Hub <span class="hver">2.3.63</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.64">Confirmation Hub <span class="hver">2.3.64</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
         <button class="hpill" id="health-dot" onclick="healthOpen()" title="System status" style="display:none"></button>
         <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
         <div class="clock"><div class="time" id="clock">--:--</div><div class="date" id="cdate">Miami</div></div>
+        <button class="hbtn mgr-only" id="mgr-name" onclick="changeAgent()" title="Your name — saved with every change you make">✍️ Your name</button>
         <button class="hbtn" id="settings-btn" onclick="openSettings()" title="Settings">⚙️ Settings</button>
       </div>
     </div>
@@ -1217,6 +1235,8 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
 </header>
 
 <div class="container">
+
+  <div id="mgr-namebar">✍️ Write your name at the top before making any change — every change is saved with your name.<button class="btn primary sm" onclick="changeAgent()">Set my name</button></div>
 
   <!-- ============ ROSTER / BOARD ============ -->
   <div class="tabpane active" id="tab-board">
@@ -1260,6 +1280,10 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
       <h2>🕒 Scheduled messages <span id="sched-count" class="badge-n" style="background:var(--orange-b)"></span></h2>
       <div class="sched-tools" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><button class="btn ghost sm" onclick="loadSched()">↻ Refresh</button><span id="sched-status" style="font-size:11.5px;color:var(--gray)"></span></div>
       <div id="sched-list"></div>
+    </div>
+    <div class="mgr-only" style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+      <button class="btn ghost" id="shift-btn" onclick="toggleShift()">▶ Start shift</button>
+      <span style="font-size:12.5px;color:var(--gray)">While the shift is on, an alarm sounds at the time of each task so you know what to do next. Keep the hub open.</span>
     </div>
     <div class="tl-days">
       <button class="tl-day same" id="tld-same" onclick="tlFilter('same')" title="Show only today's tasks (click again for all)"><span class="tl-dn">☀ Today</span><span class="tl-dd" id="tldd-same"></span><span class="rcount" id="rc-same" onclick="event.stopPropagation();setTrack('same');showTab('board')" title="Open the Day Board">—</span></button>
@@ -1797,10 +1821,26 @@ var TRACK  = localStorage.getItem('solea_hub_track') || 'same';
 /* MANAGER VIEW (read-only): the managers password opens the hub with Day Board (read-only), Week and Reports only.
    The server knows the session is a manager's and refuses everything else; hiding here is only the look. */
 var MGR = localStorage.getItem('solea_hub_role') === 'mgr';
-function applyMgr(){ document.documentElement.classList.toggle('mgr', MGR); }
+function applyMgr(){ var h = document.documentElement; h.classList.toggle('mgr', MGR); h.classList.toggle('noname', MGR && !AGENT); }
+/* v2.3.64 — managers can only change status, deposit and note, and only after writing their name at the top */
+var MGR_FIELDS = ['status','dep','notes'];
+function mgrNeedName(){
+  if(!MGR || AGENT) return false;
+  toast('✍️ Write your name at the top first');
+  changeAgent();
+  return !AGENT;
+}
+function mgrNote(slot, i){
+  if(mgrNeedName()) return;
+  var r = rowOf(slot, i), m = rowMeta(slot, i);
+  var n = prompt('Note for '+(r.client||'this client')+' (saved with your name):', m.plain || '');
+  if(n === null) return;
+  edit(slot, i, 'notes', n.replace(/\s+/g,' ').trim());
+}
+function mgrNoteBtn(slot, i, mob){ return MGR ? '<button class="mgrnote" title="Add or edit the note" aria-label="Edit note" onclick="mgrNote(\''+slot+'\','+i+')">📝</button>' : ''; }
 applyMgr();
 var TAB    = localStorage.getItem('solea_hub_tab') || 'board';
-if(MGR && TAB !== 'board' && TAB !== 'week') TAB = 'board';
+if(MGR && TAB === 'replies') TAB = 'board';
 
 function miamiNow(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'})); }
 function mins(t){ var p=t.split(':'); return (+p[0])*60 + (+p[1]); }
@@ -1870,7 +1910,7 @@ function hhmmss(){ var n=miamiNow(); return hhmm()+':'+('0'+n.getSeconds()).slic
 function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
 function showTab(t){
-  if(MGR && t !== 'board' && t !== 'week') t = 'board';
+  if(MGR && t === 'replies') t = 'board';
   TAB = t; localStorage.setItem('solea_hub_tab', t);
   ['board','timeline','week','messages','replies'].forEach(function(x){
     document.getElementById('tab-'+x).classList.toggle('active', x===t);
@@ -1934,6 +1974,8 @@ var TYPES    = ['Face','Body'];
 var CSR = 'Rescheduled same day of appointment';   /* rescheduled on the day of the appointment: off the live calendar, counts as a reschedule, never a no-show */
 var CXSD = 'Canceled same day of appointment';     /* v2.3.57: canceled on the day of the appointment (not rebooked): counts as a cancellation */
 var OLD_CSR = 'Canceled same day - rescheduled';   /* old name of CSR (saved rosters on this device are rewritten once) */
+/* v2.3.64 — the statuses a manager can set (blank = pending) */
+var MGR_ST = ['','Confirmed','Left VM','Showed','No-show','Canceled',CXSD,'Rescheduled',CSR];
 var STATUSES = ['','Confirmed','No confirmation required','Left VM','Showed','Canceled',CXSD,'No-show','Rescheduled',CSR,'Moved'];
 /* Moved = the client HAD confirmed, but we moved her to another day (overbooking / EOD alignment) with an add-on offer.
    Rescheduled = the client asked to move.  Both leave the day's live calendar. */
@@ -1982,7 +2024,7 @@ var LASTWRITE = {};         /* 'date|loc' -> timestamp of the last local write *
 var FRESH_MS = 20000;       /* a local row edited in the last 20s always wins over the sheet */
 function markWrite(date, loc){ LASTWRITE[date+'|'+loc] = Date.now(); }
 
-function postRow(date, loc, slot, idx, r){ if(MGR) return Promise.resolve();
+function postRow(date, loc, slot, idx, r){ if(MGR && !AGENT) return Promise.resolve();
   markWrite(date, loc);
   if(!online()) return Promise.resolve();
   var key = date+'|'+loc;
@@ -1992,7 +2034,9 @@ function postRow(date, loc, slot, idx, r){ if(MGR) return Promise.resolve();
   function done(){ INFLIGHT[key] = Math.max(0, (INFLIGHT[key]||1) - 1); }
   return fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, payload))) })
     .then(function(res){ if(!res.ok) throw new Error('http '+res.status); return res.json().catch(function(){ return {}; }); })
-    .then(function(d){ done(); if(d && d.error === 'key'){ outboxAdd(payload); authFail(); } return d; })
+    .then(function(d){ done(); if(d && d.error === 'key'){ outboxAdd(payload); authFail(); }
+      else if(MGR && d && d.error){ toast('⚠ Not saved — '+(MGR_ERR[d.error] || d.error)); refreshNow(); }
+      return d; })
     .catch(function(){ done(); outboxAdd(payload); return null; });   /* never throws: the outbox owns retries */
 }
 
@@ -2011,7 +2055,8 @@ function fetchT(url, opts, ms){
   if(ctl){ opts.signal = ctl.signal; t = setTimeout(function(){ ctl.abort(); }, ms || 45000); }
   return fetch(url, opts).then(function(r){ if(t) clearTimeout(t); return r; }, function(e){ if(t) clearTimeout(t); throw e; });
 }
-function outboxFlush(){ if(MGR) return;
+var MGR_ERR = {name:'write your name at the top first', 'mgr-row':'that appointment changed, reloading', 'mgr-status':'managers cannot use that status', readonly:'the server has not been updated yet'};
+function outboxFlush(){ if(MGR && !AGENT) return;
   if(outboxBusy || !online() || !gsKey() || !AUTH.ok) return;
   var list = outboxRead(); if(!list.length) return;
   outboxBusy = true;
@@ -2244,7 +2289,7 @@ function pruneEmptyExtras(){
     if(idx >= t && isEmptyRow(rows[k])) delete rows[k];
   });
 }
-function queueSave(slot, idx){ if(MGR) return;
+function queueSave(slot, idx){ if(MGR && !AGENT) return;
   saveLocal();
   if(!online()) return;
   var key=slot+'|'+idx;
@@ -2275,7 +2320,7 @@ function rowMeta(slot, idx){
   return {lang: /#ES/.test(n)?'ES':'EN', type: /#BODY/.test(n)?'Body':'Face',
           dep: /#DEP/.test(n), conf: /#CONF/.test(n), lx: lxOf(n), lsug: lsugOf(n), lock: /#LLOCK/.test(n), phone: (n.match(/#TEL(\d+)/)||[])[1]||'', added: (n.match(/#ADD(\d{8})/)||[])[1]||'', plain: n.replace(TAG_RE,'').trim()};
 }
-function edit(slot, idx, field, val){ if(MGR) return;
+function edit(slot, idx, field, val){ if(MGR && (MGR_FIELDS.indexOf(field) === -1 || mgrNeedName())){ renderBoard(); return; }
   var r = rowOf(slot, idx);
   r._ts = Date.now();
   var wasBooked = !!(r.client||'').trim();
@@ -2410,7 +2455,7 @@ function renderBoard(){
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
           + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>$</span></label>'
         + '<span class="dnote" title="'+esc(dnoteTxt(m))+'">'+dnoteHtml(m)+'</span>'
-        + sel(STATUSES, r.status, ST_CLS[r.status]||'', slot, i, 'status', stBlank())
+        + sel(STATUSES, r.status, ST_CLS[r.status]||'', slot, i, 'status', stBlank()) + mgrNoteBtn(slot, i)
         + '<button class="blockbtn ed" title="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
         + mLine(m, r, slot, i)
         + '</div>';
@@ -2434,7 +2479,7 @@ function renderBoard(){
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
           + ' onchange="edit(\''+r.slot+'\','+r.idx+',\'dep\', this.checked)"><span>$</span></label>'
         + '<span class="dnote" title="'+esc(dnoteTxt(m))+'">'+dnoteHtml(m)+'</span>'
-        + sel(STATUSES, r.status, ST_CLS[r.status]||'', r.slot, r.idx, 'status', stBlank())
+        + sel(STATUSES, r.status, ST_CLS[r.status]||'', r.slot, r.idx, 'status', stBlank()) + mgrNoteBtn(r.slot, r.idx)
         + '<button class="blockbtn ed" title="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
         + mLine(m, r, r.slot, r.idx)
         + '</div>';
@@ -2447,6 +2492,7 @@ function renderBoard(){
 }
 function sel(opts, val, cls, slot, i, field, blank){
   /* a value that was removed from the list later still shows on its row */
+  if(MGR && field === 'status') opts = opts.filter(function(o){ return MGR_ST.indexOf(o) !== -1; });
   if(val && opts.indexOf(val) === -1) opts = opts.concat([val]);
   return '<select class="'+cls+'" onchange="edit(\''+slot+'\','+i+',\''+field+'\', this.value)">'
     + opts.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o||blank)+'</option>'; }).join('')
@@ -2463,7 +2509,7 @@ function mLine(m, r, slot, i){
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
     + '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
       + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>💲</span></label>'
-    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
+    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + mgrNoteBtn(slot, i)
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
     + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '');
 }
@@ -2643,7 +2689,7 @@ two: [
 
 function dayKey(){ var d=miamiNow(); return 'solea_tl_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function getChecks(){ try{ return JSON.parse(localStorage.getItem(dayKey())||'{}'); }catch(e){ return {}; } }
-function setCheck(id,v){ var c=getChecks(); c[id]=v; localStorage.setItem(dayKey(), JSON.stringify(c)); if(v) TLOPEN[id] = false; renderLanes(); }
+function setCheck(id,v){ if(mgrNeedName()){ renderLanes(); return; } var c=getChecks(); c[id]=v; localStorage.setItem(dayKey(), JSON.stringify(c)); if(v) TLOPEN[id] = false; renderLanes(); }
 /* phone Timeline: tap a task to open/close it · hide tasks (kept on this device) · "Show hidden (N)" per lane */
 var TLOPEN = {}, TLSHOW = {};
 function tlHiddenGet(){ try{ return JSON.parse(localStorage.getItem('solea_tl_hidden')||'{}') || {}; }catch(e){ return {}; } }
@@ -2733,6 +2779,84 @@ function renderLanes(){
   tl.style.display = left ? '' : 'none';
   renderTlDay();                                   /* por si cambió el día (pasada la medianoche) */
 }
+/* v2.3.64 — SHIFT (managers only): while the shift is on, each Timeline task rings an alarm at its time,
+   with a pop-up that says what to do. Tasks already past when the shift starts don't ring. One shift per day, this device. */
+var SHIFT = {pop:null, queue:[]};
+function shiftKey(){ return 'solea_shift_'+todayMiami(); }
+function shiftState(){ try{ return JSON.parse(localStorage.getItem(shiftKey())||'null'); }catch(e){ return null; } }
+function shiftSave(st){ try{ localStorage.setItem(shiftKey(), JSON.stringify(st)); }catch(e){} }
+function renderShiftBtn(){
+  var b = document.getElementById('shift-btn'); if(!b) return;
+  var st = shiftState(), on = !!(st && st.on);
+  b.textContent = on ? '■ End shift' : '▶ Start shift';
+  b.classList.toggle('on', on);
+}
+function toggleShift(){
+  if(!MGR || mgrNeedName()) return;
+  var st = shiftState() || {on:false, since:0, rung:{}};
+  st.on = !st.on;
+  if(st.on){
+    var n = miamiNow(); st.since = n.getHours()*60 + n.getMinutes();
+    try{ audioCtx(); }catch(e){}
+    playSound('alarm');
+    if(window.Notification && Notification.permission === 'default'){ try{ Notification.requestPermission(); }catch(e){} }
+    toast('Shift started — an alarm will sound at the time of each task. Keep the hub open.');
+  } else toast('Shift ended');
+  shiftSave(st); renderShiftBtn();
+}
+function tlAllTasks(){
+  var all = [], order = {same:0, next:1, two:2};
+  ['same','next','two'].forEach(function(tr){
+    TL[tr].forEach(function(t){ var k = TL_SEND_KIND[t.id]; all.push(Object.assign({}, t, k ? {t: sendTimeFor(k)} : {}, {tr: tr})); });
+  });
+  return all.sort(function(a,b){ return (mins(a.t) - mins(b.t)) || (order[a.tr] - order[b.tr]); });
+}
+function shiftTick(){
+  if(!MGR) return;
+  var st = shiftState(); if(!st || !st.on) return;
+  var n = miamiNow(), nowM = n.getHours()*60 + n.getMinutes(), checks = getChecks(), hid = tlHiddenGet(), fresh = [], dirty = false;
+  st.rung = st.rung || {};
+  tlAllTasks().forEach(function(tk){
+    var m = mins(tk.t);
+    if(m >= st.since && m <= nowM && !st.rung[tk.id] && !checks[tk.id] && !hid[tk.id]){
+      st.rung[tk.id] = 1; dirty = true;
+      if(nowM - m <= 20) fresh.push(tk);           /* the hub was closed longer than that: the Timeline shows it, no alarm */
+    }
+  });
+  if(dirty) shiftSave(st);
+  if(!fresh.length) return;
+  SHIFT.queue = SHIFT.queue.concat(fresh);
+  playSound('alarm');
+  if(window.Notification && Notification.permission === 'granted'){
+    try{
+      var x = new Notification('⏰ '+fresh[0].t+' — '+String(fresh[0].title).replace(/<[^>]+>/g,''), {body:'Solea Confirmation Hub · time for the next task', tag:'solea-shift', requireInteraction:true});
+      x.onclick = function(){ window.focus(); showTab('timeline'); x.close(); };
+    }catch(e){}
+  }
+  shiftShow();
+}
+function shiftShow(){
+  if(SHIFT.pop || !SHIFT.queue.length) return;
+  var tk = SHIFT.pop = SHIFT.queue.shift();
+  var bg = document.getElementById('shift-pop');
+  if(!bg){ bg = document.createElement('div'); bg.id = 'shift-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  bg.innerHTML = '<div class="modal" role="alertdialog" aria-labelledby="sp-t" style="max-width:480px">'
+    + '<div class="sp-time">⏰ '+tk.t+' · '+TL_DAYTAG[tk.tr]+' — it’s time</div>'
+    + '<div class="sp-title" id="sp-t">'+tk.title+'</div>'
+    + '<div class="sp-desc">'+tk.desc+'</div>'
+    + '<div onclick="shiftClose(false)">'+actButtons(tk)+'</div>'
+    + '<div class="sp-btns"><button class="btn ghost" onclick="shiftClose(false)">Later</button>'
+    + '<button class="btn ghost" onclick="shiftClose(false);showTab(\'timeline\')">Open Timeline</button>'
+    + '<button class="btn primary" onclick="shiftClose(true)">✓ Done</button></div></div>';
+  bg.classList.add('open');
+}
+function shiftClose(done){
+  var tk = SHIFT.pop; SHIFT.pop = null;
+  var bg = document.getElementById('shift-pop'); if(bg) bg.classList.remove('open');
+  if(done && tk) setCheck(tk.id, true);
+  shiftShow();
+}
+setInterval(shiftTick, 30000);
 function tick(){
   var n = miamiNow();
   document.getElementById('clock').textContent = ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
@@ -2922,6 +3046,7 @@ function pickMessage(baseId, client){
   return baseId;
 }
 function startSend(msgId, track){
+  if(mgrNeedName()) return;
   var ov = tlOverrideDate(), date = ov || trackDate(track);
   loadRoster(date, {fresh:true}).then(function(list){       /* always the current sheet, never a stale local copy */
     if(msgId === 'sameday_blast'){
@@ -2987,7 +3112,7 @@ function renderSend(){
       + '<span class="sqp">'+(c.lang==='ES'?'🇪🇸 ES':'🇺🇸 EN')+'</span>'
       + '<span class="sq-stwrap"><button type="button" class="sqp sqp-st '+stCls+'" id="sq-stbtn" aria-haspopup="menu" aria-expanded="false" onclick="sqStMenu()">'+esc(stTxt)+' <b class="sq-caret">▾</b></button>'
         + '<div class="sq-menu" id="sq-menu" role="menu" hidden>'
-        + SQ_ST_LIST.map(function(x){ var on = c.status===x;
+        + (MGR ? SQ_ST_LIST.filter(function(x){ return MGR_ST.indexOf(x) !== -1; }) : SQ_ST_LIST).map(function(x){ var on = c.status===x;
             return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="sq-mi'+(on?' on':'')+'" onclick="sqStMenu(false);sqStatus(\''+x+'\')">'
               + '<span class="sq-dot '+(ST_CLS[x]||'')+'"></span>'+SQ_ST_EM[x]+' '+esc(x)+(on?'<b class="sq-chk">✓</b>':'')+'</button>'; }).join('')
         + '</div></span>'
@@ -3068,12 +3193,14 @@ function sqCopy(){
   copyText(fillMessage(MESSAGES[mid][lang], c, SQ.date, lang), 'sq-copy', '📋 Copy');
 }
 function sqStatus(s){
+  if(mgrNeedName()) return;
   var c = SQ.list[SQ.i];
   c.status = (c.status === s) ? '' : sameDaySt(s, SQ.date);
   setRosterStatus(SQ.date, c.loc, c.slot, c.idx, c.status);
   renderSend();
 }
 function sqDeposit(){
+  if(mgrNeedName()) return;
   var c = SQ.list[SQ.i];
   c.dep = !c.dep;
   setRosterDeposit(SQ.date, c.loc, c.slot, c.idx, c.dep);
@@ -3778,7 +3905,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.54';
+var HUB_EXPECTED_SERVER = '2.1.55';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4769,7 +4896,7 @@ function setRole(role){
   if(m) localStorage.setItem('solea_hub_role', 'mgr'); else localStorage.removeItem('solea_hub_role');
   if(AUTH.booted){ location.reload(); return; }      /* switching between the full hub and the manager view: start clean */
   MGR = m; applyMgr();
-  if(MGR && TAB !== 'board' && TAB !== 'week') TAB = 'board';
+  if(MGR && TAB === 'replies') TAB = 'board';
 }
 function authFail(msg){
   localStorage.removeItem('solea_hub_key');
@@ -6653,10 +6780,18 @@ function copyText(text, btnId, restore){
 function setAgentLabel(){
   var e = document.getElementById('agent-label');
   if(e) e.textContent = AGENT ? '👤 '+AGENT : '👤 set name';
+  var g = document.getElementById('mgr-name');
+  if(g) g.textContent = AGENT ? '👤 '+AGENT : '✍️ Write your name';
+  applyMgr();
+  if(MGR && AGENT) outboxFlush();
 }
 function changeAgent(){
-  var n = prompt('Your name (saved with every update, for the reports):', AGENT||'');
-  if(n !== null){ AGENT = n.trim(); localStorage.setItem('solea_hub_agent', AGENT); setAgentLabel(); }
+  var n = prompt(MGR ? 'Your name (first and last) — every change you make is saved with it:' : 'Your name (saved with every update, for the reports):', AGENT||'');
+  if(n === null) return;
+  n = n.replace(/\s+/g,' ').trim().slice(0, 40);
+  if(MGR && n.length < 2){ toast('✍️ Write your name to make changes'); n = ''; }
+  AGENT = n; localStorage.setItem('solea_hub_agent', AGENT); setAgentLabel();
+  if(MGR && AGENT){ toast('Thanks '+AGENT.split(' ')[0]+' — your changes will be saved with your name'); renderBoard(); }
 }
 
 /* keep the content just below the fixed header, whatever its height */
@@ -6971,6 +7106,7 @@ NR.open = localStorage.getItem('solea_nr_open') !== '0';
 function bootApp(){
 applyAppCfg(APPCFG); loadAppCfg(); setInterval(loadAppCfg, 300000);
 setAgentLabel();
+renderShiftBtn();
 fitHeader();
 setTrack(TRACK);
 setLocation(LOC_ID);
