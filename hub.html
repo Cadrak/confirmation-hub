@@ -1209,7 +1209,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.66">Confirmation Hub <span class="hver">2.3.66</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.67">Confirmation Hub <span class="hver">2.3.67</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2490,7 +2490,7 @@ function renderBoard(){
     });
     html += '</div>';
   }
-  html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>/</b> search · Esc</div>';
+  html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>S</b> Showed · <b>N</b> No-show · <b>/</b> search · Esc</div>';
   document.getElementById('board').innerHTML = html;
   kbApply(); swipeTip();
 }
@@ -7206,7 +7206,7 @@ function quickStatus(k, st){
   undoShow(r.client+' → '+st, function(){ edit(slot, idx, 'status', old); });
 }
 
-/* ---- keyboard (PC): ↑ ↓ pick a client · C Confirmed · V Left VM · / search · Esc ---- */
+/* ---- keyboard (PC): ↑ ↓ pick a client · C Confirmed · V Left VM · S Showed · N No-show · / search · Esc ---- */
 var KB = {k:''};
 function kbRows(){ return [].slice.call(document.querySelectorAll('#board .drow[data-k]')); }
 function kbApply(){
@@ -7236,6 +7236,8 @@ document.addEventListener('keydown', function(e){
   if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); kbMove(e.key === 'ArrowDown' ? 1 : -1); }
   else if((e.key === 'c' || e.key === 'C') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'Confirmed'); }
   else if((e.key === 'v' || e.key === 'V') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'Left VM'); }
+  else if((e.key === 's' || e.key === 'S') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'Showed'); }
+  else if((e.key === 'n' || e.key === 'N') && KB.k){ e.preventDefault(); quickStatus(KB.k, 'No-show'); }
   else if(e.key === 'Escape' && KB.k){ KB.k = ''; kbApply(); }
 });
 document.addEventListener('click', function(e){                 /* clicking a client row also picks it for the keyboard */
