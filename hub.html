@@ -1209,7 +1209,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.65">Confirmation Hub <span class="hver">2.3.65</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.66">Confirmation Hub <span class="hver">2.3.66</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -5366,6 +5366,28 @@ function rpSeenWrite(o){
   localStorage.setItem('solea_replies_seen', JSON.stringify(o));
 }
 function rpDates(){ return [todayMiami(), tomorrowMiami(), in2Miami(), yesterdayMiami()]; }   /* priority order */
+/* v2.3.66 — plus the days where rescheduled clients were rebooked (#TO…), so their replies go to the new appointment even when it is further away */
+function rpAllDates(){
+  var out = rpDates(), today = todayMiami();
+  for(var i=0; i<out.length && out.length<40; i++) LOCS().forEach(function(loc){
+    var rs = readLocal(out[i], loc).rows;
+    Object.keys(rs).forEach(function(k){
+      var r = rs[k], l = r && offBook(r.status) ? linkOf(r.notes, 'TO') : null;
+      if(l && l.date >= today && out.indexOf(l.date) === -1) out.push(l.date);
+    });
+  });
+  return out;
+}
+var RPLINK = {};                                   /* date → last time it was asked for (those days are not loaded by the Day Board) */
+function rpLoadLinked(){
+  if(!online()) return;
+  var base = rpDates(), now = Date.now();
+  var need = rpAllDates().filter(function(d){ return base.indexOf(d) === -1 && now - (RPLINK[d]||0) > 180000; });
+  if(!need.length) return;
+  var jobs = [];
+  need.forEach(function(d){ RPLINK[d] = now; LOCS().forEach(function(l){ jobs.push(syncFromSheet(d, l).catch(function(){})); }); });
+  Promise.all(jobs).then(matchReplies);
+}
 function rpDayLbl(d){ return d===todayMiami() ? 'Today' : d===tomorrowMiami() ? 'Tomorrow' : d===in2Miami() ? 'In 2 days ('+wkShortDay(d)+')' : fmtDate(d); }
 /* a hint only — the agent always decides */
 function rpIntent(txt){
@@ -5397,11 +5419,12 @@ function loadReplies(){ if(MGR) return;
     .then(function(){ if(TAB === 'replies') renderReplies(); });
 }
 function matchReplies(){
+  rpLoadLinked();
   var seen = rpSeenRead(), byPh = {};
-  rpDates().forEach(function(date, di){
+  rpAllDates().forEach(function(date, di){
     localRoster(date).forEach(function(r){
       if(!r.phone) return;
-      (byPh[r.phone] = byPh[r.phone] || []).push({date:date, pri:di, loc:r.loc, slot:r.slot, idx:r.idx, client:r.client, status:r.status, lang:r.lang});
+      (byPh[r.phone] = byPh[r.phone] || []).push({date:date, pri:di, off:offBook(r.status), loc:r.loc, slot:r.slot, idx:r.idx, client:r.client, status:r.status, lang:r.lang});
     });
   });
   (RPL.watch||[]).forEach(function(w){
@@ -5411,7 +5434,8 @@ function matchReplies(){
   var groups = {}, newPh = {}, nNew = 0;
   RPL.raw.forEach(function(m){
     var list = byPh[m.phone]; if(!list) return;
-    var e = list.slice().sort(function(a,b){ return a.pri - b.pri; })[0];
+    /* v2.3.66: an active appointment always wins over a canceled / rescheduled one (same rule as the Telegram alerts); then the closest day */
+    var e = list.slice().sort(function(a,b){ return (a.off?1:0) - (b.off?1:0) || a.pri - b.pri; })[0];
     if(e.watch && (Date.parse(m.t) < Date.parse(e.addedAt) - 72*3600000 || m.t > e.until)) return;   /* tracked number: from 3 days before it was added until it stops being tracked */
     var gk = e.watch ? 'w|'+m.phone : e.date+'|'+e.loc+'|'+e.slot+'|'+e.idx;
     var g = groups[gk] || (groups[gk] = {e:e, msgs:[], phone:m.phone, convId:'', isNew:false});
