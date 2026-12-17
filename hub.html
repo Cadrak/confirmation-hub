@@ -925,6 +925,11 @@ button.sqp{cursor:pointer}
   .drow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:7px 10px 7px 10px;border-top:1px solid #e6eeee;border-left:4px solid var(--stc,var(--blue-b))}
   .drow > .dtag,.drow > .dep,.drow > .dnote,.drow > .blockbtn.ed,.drow > .mgrnote{display:none}
   .drow .dname{flex:1 1 0;min-width:0;font-size:15px}
+  /* v2.3.68 — the full name always shows first (two lines if it is long); the badges that don't fit next to it go below */
+  .drow[data-k] .dname{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;white-space:normal;overflow:visible;line-height:1.25}
+  .drow[data-k] .dname > *{flex:0 0 auto;margin:0!important}
+  .drow[data-k] .dname > .nm{order:-1;flex:0 1 auto;max-width:100%;min-width:0;overflow:visible;overflow-wrap:anywhere}
+  .drow[data-k] .dname > .ogtime{order:-2}
   .rslink .rst{display:none}
   .rslink{margin-left:4px;padding:0 5px}
   .drow > select{flex:0 0 auto;width:auto;max-width:44%;min-height:40px;font-size:12.5px;padding:6px 4px}
@@ -1209,7 +1214,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.67">Confirmation Hub <span class="hver">2.3.67</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.68">Confirmation Hub <span class="hver">2.3.68</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
