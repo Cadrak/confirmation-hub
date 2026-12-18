@@ -1129,7 +1129,7 @@ html.dark .hub-root > .container *,html.dark .hub-root > .modal-bg *{box-shadow:
 @media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
 .kb-hint{font-size:11.5px;color:var(--gray);padding:8px 4px 0;text-align:right}
 .kb-hint b{color:var(--dark)}
-html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{display:none!important}
+html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,html.mgr .bfilt,html.mgr .cinfo-btn,html.mgr #rep-ins,html.mgr .hb.dnd,html.mgr .hb.smsfail{display:none!important}
 .hsrch{display:none;background:none;border:none;font-size:19px;line-height:1;padding:4px 8px;cursor:pointer}
 .undo-bar{position:fixed;left:50%;bottom:-80px;transform:translateX(-50%);background:var(--dark);color:#fff;border-radius:22px;padding:8px 8px 8px 20px;
   font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;z-index:310;transition:bottom .3s;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;max-width:92vw}
@@ -1183,6 +1183,42 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
   .srch-row{grid-template-columns:1fr auto;grid-template-areas:"d s" "t t" "m m";gap:2px 8px}
   .srch-d{grid-area:d}.srch-s{grid-area:s}.srch-t{grid-area:t;font-size:12px;color:var(--gray)}.srch-m{grid-area:m;white-space:normal}
 }
+/* v2.3.69 — Day Board quick filters, DND/SMS badges, client quick card & Insights */
+.bfilt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0 4px}
+.bf-chip{border:1px solid #cfe3e2;background:#fff;color:var(--dark);border-radius:16px;padding:4px 11px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+.bf-chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+.bf-chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.bf-chip .bf-n{font-size:10.5px;opacity:.75;font-weight:800}
+.bf-empty{background:#fff;border:1px dashed #cfe3e2;border-radius:14px;padding:20px;text-align:center;color:var(--gray);font-size:13.5px;margin-top:8px}
+.hb.dnd{background:#fde8e8;color:#a01c1c;border:1px solid #f5b7b7}
+.hb.smsfail{background:#fff3cd;color:#8a5a00;border:1px solid #f0d58c}
+.cinfo-btn{background:none;border:1px solid #cfe3e2;color:var(--primary-dark);border-radius:50%;width:19px;height:19px;font-size:11px;font-weight:800;line-height:1;padding:0;margin-left:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0}
+.cinfo-btn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+#client-modal .modal{max-width:640px}
+.cc-sum{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.cc-pill{background:#f3f8f8;border:1px solid #d7e7e7;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--dark)}
+.cc-pill.g{background:var(--green);color:#1c6b46;border-color:var(--green-b)}
+.cc-pill.r{background:var(--red);color:#a03636;border-color:#e9b3b3}
+.cc-sec{font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--gray);margin:12px 0 6px}
+.cc-msg{padding:6px 10px;border-radius:10px;margin-bottom:6px;font-size:12.5px;line-height:1.35;background:#f4f7f7;color:var(--dark)}
+.cc-msg.in{background:#eef6ff;color:#173d6b;border-left:3px solid #4a90d9}
+.cc-msg small{display:block;font-size:10.5px;color:var(--gray);margin-top:2px}
+.ins-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.ins-box{background:#fff;border:1px solid #dfeaea;border-radius:12px;padding:12px 14px}
+.ins-box h3{margin:0 0 8px;font-family:'Montserrat',sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--primary-dark)}
+.ins-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.ins-tbl th{text-align:left;font-size:11px;color:var(--gray);font-weight:700;padding:4px 4px 6px;border-bottom:1px solid #e6efef}
+.ins-tbl td{padding:5px 4px;border-bottom:1px solid #f1f6f6}
+.ins-tbl tr:last-child td{border-bottom:none}
+.ins-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ins-bar{height:6px;border-radius:4px;background:#e6efef;overflow:hidden;margin-top:3px;width:100%}
+.ins-bar i{display:block;height:100%;border-radius:4px;background:var(--primary)}
+.ins-bar i.hi{background:#2e7d4f}.ins-bar i.lo{background:#c0392b}
+@media(max-width:760px){
+  .bfilt{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:3px}
+  .ins-grid{grid-template-columns:1fr}
+  .cinfo-btn{width:22px;height:22px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -1214,7 +1250,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.68">Confirmation Hub <span class="hver">2.3.68</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.69">Confirmation Hub <span class="hver">2.3.69</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1262,6 +1298,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="avail" id="avail"></div>
     <div class="nr-panel" id="imp-panel" style="display:none"></div>
     <div class="nr-panel" id="nr-panel" style="display:none"></div>
+    <div class="bfilt" id="board-filters"></div>
     <div id="board"></div>
   </div>
 
@@ -1603,6 +1640,16 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot{dis
     <div class="tp-title">🔍 Find a client</div>
     <input id="srch-q" class="srch-in" type="search" placeholder="Name or phone…" autocomplete="off" oninput="searchType()" onkeydown="if(event.key==='Escape')closeSearch()">
     <div id="srch-body"></div>
+  </div>
+</div>
+
+<!-- ===== Client quick card (v2.3.69) ===== -->
+<div class="modal-bg" id="client-modal" onclick="if(event.target===this)closeClientCard()">
+  <div class="modal">
+    <button class="close-x" onclick="closeClientCard()">×</button>
+    <div class="tp-title" id="cc-title">Client history</div>
+    <div id="cc-body"></div>
+    <div class="tp-actions" id="cc-nav" style="margin-top:14px"></div>
   </div>
 </div>
 
@@ -2302,9 +2349,11 @@ function queueSave(slot, idx){ if(MGR && !AGENT) return;
   saveLocal();
   if(!online()) return;
   var key=slot+'|'+idx;
-  pendingEdits++; setSync('saving','saving…');
+  if(!saveTimers[key]) pendingEdits++;
+  setSync('saving','saving…');
   clearTimeout(saveTimers[key]);
   saveTimers[key] = setTimeout(function(){
+    delete saveTimers[key];
     postRow(bdate(), LOC_ID, slot, idx, rows[key]||{})
       .then(function(){ if(--pendingEdits<=0){ pendingEdits=0; if(!outboxRead().length) setSync('ok','synced '+hhmm()); } })
       .catch(function(){ pendingEdits=0; setSync('err', outboxRead().length + ' unsaved · retrying'); });
@@ -2423,19 +2472,53 @@ function offGridRows(){
   });
   return out.sort(function(a,b){ return slotMins(a.slot) - slotMins(b.slot); });
 }
+var BOARD_FILTER = 'all';
+function setBoardFilter(f){ BOARD_FILTER = f || 'all'; renderBoard(); }
+function boardMatchesFilter(r, m){
+  if(MGR || BOARD_FILTER === 'all') return true;
+  if(BOARD_FILTER === 'pend')   return DONE_STATUSES.indexOf(r.status) === -1 && !offBook(r.status);
+  if(BOARD_FILTER === 'nodep')  return !m.dep && !offBook(r.status);
+  if(BOARD_FILTER === 'noph')   return !m.phone && !offBook(r.status);
+  if(BOARD_FILTER === 'fd')     return /front\s*desk/i.test(r.source||'') && !offBook(r.status);
+  return true;
+}
+function renderBoardFilters(){
+  var el = document.getElementById('board-filters');
+  if(!el) return;
+  if(MGR){ el.innerHTML = ''; return; }
+  var cnt = {all:0, pend:0, nodep:0, noph:0, fd:0};
+  Object.keys(rows).forEach(function(k){
+    var r = rows[k];
+    if(!r || r.blocked || !(r.client||'').trim()) return;
+    var n = r.notes || '', dep = /#DEP/.test(n), ph = (n.match(/#TEL(\d+)/)||[])[1]||'';
+    cnt.all++;
+    if(!offBook(r.status)){
+      if(DONE_STATUSES.indexOf(r.status) === -1) cnt.pend++;
+      if(!dep) cnt.nodep++;
+      if(!ph) cnt.noph++;
+      if(/front\s*desk/i.test(r.source||'')) cnt.fd++;
+    }
+  });
+  var defs = [
+    ['all','All'], ['pend','Pending'], ['nodep','No deposit'], ['noph','No phone'], ['fd','Front Desk']
+  ];
+  el.innerHTML = defs.map(function(d){
+    return '<button type="button" class="bf-chip'+(BOARD_FILTER===d[0]?' on':'')+'" onclick="setBoardFilter(\''+d[0]+'\')">'
+      + d[1] + ' <span class="bf-n">'+cnt[d[0]]+'</span></button>';
+  }).join('');
+}
+function cinfoBtn(phone, name){
+  if(MGR || !phone) return '';
+  return '<button type="button" class="cinfo-btn" title="Client history & recent messages" onclick="event.stopPropagation();openClientCard(\''+esc(phone)+'\',\''+esc(String(name||'').replace(/'/g,"\\'"))+'\')">i</button>';
+}
 function renderBoard(){
-  renderAvail(); renderNoReply(); renderImports(); dpillSet('bdate', bdate());
-  var html='';
+  renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); dpillSet('bdate', bdate());
+  var html='', filtering = (!MGR && BOARD_FILTER !== 'all'), shownRows = 0;
   SLOTS[LOC_ID].forEach(function(slot){
     var s = slotStats(slot), count = s.target;
     Object.keys(rows).forEach(function(k){ var p=k.split('|'); if(p[0]===slot) count=Math.max(count,+p[1]+1); });
     var over = Math.max(0, s.booked - Math.max(0, s.target - s.blocked));   /* live clients beyond the rooms */
-    html += '<div class="slot'+(over?' over':'')+'"><div class="slot-head">'
-      + '<span class="time">'+slot+'</span>'
-      + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
-      + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
-      + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>'
-      + '</div>';
+    var slotRowsHtml = '';
     for(var i=0;i<count;i++){
       var r = rows[slot+'|'+i] || {client:'',source:'',notes:'',status:'',blocked:false};
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
@@ -2444,21 +2527,23 @@ function renderBoard(){
 
       /* blocked room */
       if(r.blocked){
-        html += '<div class="drow blocked"><span class="dname">⬛ Room blocked</span>'
+        if(!filtering) slotRowsHtml += '<div class="drow blocked"><span class="dname">⬛ Room blocked</span>'
           + '<button class="blockbtn" title="Unblock this room" onclick="toggleBlock(\''+slot+'\','+i+')">⬛</button></div>';
         continue;
       }
       /* empty room — just a placeholder + block button */
       if(!booked){
-        html += '<div class="drow empty' + (i>=s.target?' extra':'') + '">'
+        if(!filtering) slotRowsHtml += '<div class="drow empty' + (i>=s.target?' extra':'') + '">'
           + '<span class="dname">— open —</span>'
           + '<span class="dopen" onclick="openRoster(bdate())" title="Add client" aria-label="Add client">＋<span class="blbl"> add client</span></span>'
           + '<button class="blockbtn" title="Block this room" onclick="toggleBlock(\''+slot+'\','+i+')">▢</button></div>';
         continue;
       }
+      if(!boardMatchesFilter(r, m)) continue;
+      shownRows++;
       /* booked client — read-only, except status + deposit which stay one-click */
-      html += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'" data-k="'+slot+'|'+i+'">'
-        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
+      slotRowsHtml += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'" data-k="'+slot+'|'+i+'">'
+        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2469,20 +2554,30 @@ function renderBoard(){
         + mLine(m, r, slot, i)
         + '</div>';
     }
-    html += '</div>';
+    if(filtering && !slotRowsHtml) return;
+    html += '<div class="slot'+(over?' over':'')+'"><div class="slot-head">'
+      + '<span class="time">'+slot+'</span>'
+      + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
+      + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
+      + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>'
+      + '</div>' + slotRowsHtml + '</div>';
   });
   /* ---- off-grid consults: odd times that aren't on this location's slot grid ---- */
-  var og = offGridRows();
+  var og = offGridRows().filter(function(r){
+    var m = {dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||''};
+    return boardMatchesFilter(r, m);
+  });
   if(og.length){
     html += '<div class="slot offgrid"><div class="slot-head">'
       + '<span class="time">⏱ Off-grid</span>'
       + '<span class="stat">'+og.length+' consult'+(og.length===1?'':'s')+' at non-standard times · not counted against slot rooms</span>'
       + '</div>';
     og.forEach(function(r){
+      shownRows++;
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
       html += '<div class="drow'+mStCls(r)+'" data-k="'+r.slot+'|'+r.idx+'">'
-        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+histBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
+        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -2494,6 +2589,9 @@ function renderBoard(){
         + '</div>';
     });
     html += '</div>';
+  }
+  if(filtering && !shownRows){
+    html += '<div class="bf-empty">No clients match this filter. <button class="btn ghost sm" style="margin-left:8px" onclick="setBoardFilter(\'all\')">Show all</button></div>';
   }
   html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>S</b> Showed · <b>N</b> No-show · <b>/</b> search · Esc</div>';
   document.getElementById('board').innerHTML = html;
@@ -3914,7 +4012,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.56';
+var HUB_EXPECTED_SERVER = '2.1.57';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4857,6 +4955,91 @@ function wsrPicture(rows, mon){
 function wsrSendMe(){
   var b = document.getElementById('wsr-tg'); if(b){ b.disabled = true; b.textContent = 'Sending…'; }
   wsrPicture(WSR.rows || [], WSR.monday || wsrMonday()).then(function(){ toast('Sent to your private Telegram chat'); })
+    .catch(function(e){ toast('⚠ Could not send: '+e.message); })
+    .then(function(){ if(b){ b.disabled = false; b.textContent = '📤 Send to my Telegram'; } });
+}
+/* ================================================================
+   v2.3.69 — 📈 INSIGHTS card (Brickell, last 5 weeks, NR only).
+   Same honest show-rate definition: Booked = Showed + No-show + CXSD.
+   ================================================================ */
+function insRowHtml(label, s, b){
+  var p = wsrPct(s, b);
+  var cls = b < 3 ? '' : p >= 80 ? 'hi' : p < 60 ? 'lo' : '';
+  return '<tr><td>'+esc(label)+'<div class="ins-bar"><i class="'+cls+'" style="width:'+p+'%"></i></div></td>'
+    + '<td class="num"><b>'+p+'%</b></td><td class="num" style="color:var(--gray)">'+s+'/'+b+'</td></tr>';
+}
+function insStats(rows){
+  var dep = {yes:{s:0,b:0}, no:{s:0,b:0}}, src = {}, cv = {}, slot = {}, dow = {};
+  var tot = {s:0, b:0, ns:0, cxsd:0};
+  var cvLbl = {TXT:'Replied YES (SMS)', HUB:'Marked in Hub', VAG:'Vagaro Confirmed', TG:'Telegram', NCR:'No conf. required', OLD:'Confirmed (legacy)', NONE:'Never confirmed'};
+  rows.forEach(function(r){
+    if(r.loc !== WSR.loc || !String(r.client||'').trim() || r.blocked) return;
+    if(!wsrIsNR(r.notes)) return;
+    var st = r.status;
+    if(st !== 'Showed' && st !== 'No-show' && st !== CXSD) return;
+    var sh = st === 'Showed' ? 1 : 0;
+    tot.b++; if(sh) tot.s++; else if(st === 'No-show') tot.ns++; else tot.cxsd++;
+    var n = String(r.notes||'');
+    var dk = /#DEP/.test(n) ? 'yes' : 'no'; dep[dk].b++; dep[dk].s += sh;
+    var sk = String(r.source||'').trim() || 'Other'; if(!src[sk]) src[sk]={s:0,b:0}; src[sk].b++; src[sk].s += sh;
+    var cm = n.match(/#CV(TXT|TG|HUB|VAG|NCR)/), ck = cm ? cm[1] : (/#CONF/.test(n) ? 'OLD' : 'NONE');
+    var cl = cvLbl[ck] || ck; if(!cv[cl]) cv[cl]={s:0,b:0}; cv[cl].b++; cv[cl].s += sh;
+    var sl = String(r.slot||'').trim() || 'Other'; if(!slot[sl]) slot[sl]={s:0,b:0}; slot[sl].b++; slot[sl].s += sh;
+    var p = String(r.date||'').split('-'), dw = p.length===3 ? WDAY_[new Date(+p[0], +p[1]-1, +p[2]).getDay()] : '';
+    if(dw){ if(!dow[dw]) dow[dw]={s:0,b:0}; dow[dw].b++; dow[dw].s += sh; }
+  });
+  return {tot:tot, dep:dep, src:src, cv:cv, slot:slot, dow:dow};
+}
+function insCardHtml(rows, monday){
+  var from = wsrAdd(monday, -35), to = wsrAdd(monday, -1);
+  var st = insStats(rows), sk = wsrPct(st.tot.s, st.tot.b);
+  var h = '<div class="w2"><div class="w2-top"><div class="w2-head">'
+    + '<div class="w2-eyebrow">Solea '+esc(LOC_NAME[WSR.loc])+' · Insights (NR only) · '+esc(wsrRange(from,to))+'</div>';
+  if(!st.tot.b){
+    return h + '<h1 class="w2-h1">No closed NR consultations in the last 5 weeks</h1></div></div></div>';
+  }
+  h += '<h1 class="w2-h1">'+sk+'% show rate across '+st.tot.b+' booked NR consultations</h1>'
+    + '<div style="font-size:13px;color:var(--gray);margin-top:4px">'+st.tot.s+' showed · '+st.tot.ns+' no-shows · '+st.tot.cxsd+' canceled same day</div></div></div>';
+  function tbl(title, pairs){
+    var body = pairs.filter(function(x){ return x[2] > 0; }).map(function(x){ return insRowHtml(x[0], x[1], x[2]); }).join('');
+    return '<div class="ins-box"><h3>'+title+'</h3><table class="ins-tbl"><tr><th>Segment</th><th class="num">Show</th><th class="num">S / B</th></tr>'
+      + (body || '<tr><td colspan="3" style="color:var(--gray)">No data</td></tr>') + '</table></div>';
+  }
+  var depRows = [['Deposit paid ($25)', st.dep.yes.s, st.dep.yes.b], ['No deposit', st.dep.no.s, st.dep.no.b]];
+  var srcRows = Object.keys(st.src).sort(function(a,b){ return st.src[b].b - st.src[a].b; }).map(function(k){ return [k, st.src[k].s, st.src[k].b]; });
+  var cvRows  = Object.keys(st.cv).sort(function(a,b){ return st.cv[b].b - st.cv[a].b; }).map(function(k){ return [k, st.cv[k].s, st.cv[k].b]; });
+  var slotRows = Object.keys(st.slot).sort(function(a,b){ return wsrSlotMin(a) - wsrSlotMin(b); }).map(function(k){ return [fmtTime(k), st.slot[k].s, st.slot[k].b]; });
+  var dowOrder = ['Tuesday','Wednesday','Thursday','Friday','Saturday','Monday','Sunday'];
+  var dowRows = dowOrder.filter(function(d){ return st.dow[d] && st.dow[d].b; }).map(function(d){ return [d, st.dow[d].s, st.dow[d].b]; });
+  h += '<div class="ins-grid">'
+    + tbl('By Deposit', depRows)
+    + tbl('By Source', srcRows)
+    + tbl('By Confirmation Method', cvRows)
+    + tbl('By Day of Week', dowRows)
+    + '</div>'
+    + '<div class="ins-box" style="margin-top:14px"><h3>By Time Slot</h3><table class="ins-tbl"><tr><th>Slot</th><th class="num">Show</th><th class="num">S / B</th></tr>'
+    + slotRows.map(function(x){ return insRowHtml(x[0], x[1], x[2]); }).join('') + '</table></div>';
+  return h + '</div>';
+}
+function openInsights(){ if(MGR) return;
+  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday();
+  body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading the last 5 weeks of NR consultations…</div>';
+  if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>';
+  var p = (WSR.rows && WSR.monday === mon) ? Promise.resolve(WSR.rows) : wsrLoad(mon);
+  p.then(function(rows){
+    WSR.rows = rows; WSR.monday = mon;
+    body.innerHTML = '<div class="pk-bar"><div class="pk-hint">📈 Last 5 full weeks (NR consultations only · Booked = Showed + No-show + Canceled same day).</div></div>' + insCardHtml(rows, mon);
+    if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>'
+      + '<button class="btn ghost" onclick="openWeeklySR()">📊 Weekly</button>'
+      + '<button class="btn gold" id="ins-tg" onclick="insSendMe()">📤 Send to my Telegram</button>';
+  }).catch(function(e){ body.innerHTML = '<div style="padding:20px;color:#a03636">Could not load: '+esc(e.message||'error')+'</div>'; });
+}
+function insSendMe(){
+  var b = document.getElementById('ins-tg'); if(b){ b.disabled = true; b.textContent = 'Sending…'; }
+  var mon = WSR.monday || wsrMonday(), from = wsrAdd(mon,-35), to = wsrAdd(mon,-1);
+  cardToPng(insCardHtml(WSR.rows || [], mon)).then(function(b64){
+    return wsrUpload(b64, '📈 Show-rate insights (5 wks) · '+LOC_NAME[WSR.loc]+' — '+fmtDate(from)+' → '+fmtDate(to));
+  }).then(function(){ toast('Insights sent to your private Telegram chat'); })
     .catch(function(e){ toast('⚠ Could not send: '+e.message); })
     .then(function(){ if(b){ b.disabled = false; b.textContent = '📤 Send to my Telegram'; } });
 }
@@ -6339,6 +6522,7 @@ function renderReport(){
       '<button class="btn ghost" onclick="packGo(-1)" '+(REP.i===0?'disabled style="opacity:.4"':'')+'>← Back</button>'
     + '<button class="btn dark" id="rep-copy" onclick="copyReportText()">📋 Copy as text</button>'
     + '<button class="btn ghost" id="rep-wsr" onclick="openWeeklySR()" title="Weekly show rate (last full week)">📊 Weekly</button>'
+    + '<button class="btn ghost" id="rep-ins" onclick="openInsights()" title="Show-rate breakdown (last 5 weeks, NR only)">📈 Insights</button>'
     + '<button class="btn gold" id="rep-tg" onclick="repSendTelegram()" title="Send the 4 cards as pictures to the Telegram group">📤 Send to Telegram</button>'
     + (REP.i < PACK.length-1
         ? '<button class="btn primary" onclick="packGo(1)">Next card →</button>'
@@ -7039,10 +7223,10 @@ function loadNoReply(force){ if(MGR) return;
         if(!cur || ms > cur.ms) last[x.phone] = {ms:ms, msgId:x.msgId, fin: x.msgId === 'nodouble' || !!(cur && cur.fin)};
         else if(x.msgId === 'nodouble') cur.fin = true;
       });
-      NR.sent = last; NR.date = date; NR.loadedAt = Date.now(); NR.err = '';
+      NR.sent = last; NR.failed = d.failed || {}; NR.date = date; NR.loadedAt = Date.now(); NR.err = '';
     })
     .catch(function(){ NR.err = 'offline'; })
-    .then(function(){ NR.busy = false; if(TAB === 'board') renderBoard(); else renderNoReply(); });   /* board: ✅✅ badges too */
+    .then(function(){ NR.busy = false; if(TAB === 'board') renderBoard(); else renderNoReply(); });   /* board: ✅✅ + DND badges too */
   var tmr = tomorrowMiami();
   fetch(WEBAPP_URL+'?action=sent&date='+encodeURIComponent(tmr)+'&key='+encodeURIComponent(gsKey()))
     .then(function(r){ return r.json(); })
@@ -7050,9 +7234,79 @@ function loadNoReply(force){ if(MGR) return;
       if(!d || d.error) return;
       var nd = {};
       (d.sent||[]).forEach(function(x){ if(x.msgId === 'confirmed_long' && x.a === 'auto-nd' && x.t) nd[x.phone] = Date.parse(x.t) || 1; });
-      NR.nd = nd; NR.ndDate = tmr;
+      NR.nd = nd; NR.ndFailed = d.failed || {}; NR.ndDate = tmr;
       if(TAB === 'board' && bdate() === tmr) renderBoard();
     }).catch(function(){});
+}
+function smsFailBadge(phone){ if(MGR || !phone) return '';
+  var bd = bdate(), map = (bd === todayMiami() && NR.date === bd) ? NR.failed : (bd === tomorrowMiami() && NR.ndDate === bd) ? NR.ndFailed : null;
+  var f = map && map[phone];
+  if(!f) return '';
+  if(f.status === 'dnd') return '<span class="hb dnd" title="SMS blocked (DND / Opt-out) — call this client'+(f.detail ? ' · '+esc(f.detail) : '')+'">📵 DND</span>';
+  return '<span class="hb smsfail" title="Last SMS failed ('+esc(f.status)+') — call this client'+(f.detail ? ' · '+esc(f.detail) : '')+'">⚠ SMS</span>';
+}
+/* ================================================================
+   v2.3.69 — Client quick card (history + cached GHL messages)
+   ================================================================ */
+function closeClientCard(){ document.getElementById('client-modal').classList.remove('open'); }
+function ccJumpDate(d){
+  closeClientCard();
+  if(!d) return;
+  showTab('board');
+  document.getElementById('bdate').value = d;
+  loadBoard();
+}
+function openClientCard(phone, name){ if(MGR) return;
+  var ph = String(phone||'').replace(/\D/g,'').slice(-10);
+  if(!ph){ toast('No phone on this row'); return; }
+  document.getElementById('cc-title').textContent = (name || 'Client') + ' · ' + fmtPhone(ph);
+  var body = document.getElementById('cc-body'), nav = document.getElementById('cc-nav');
+  body.innerHTML = '<div style="padding:14px 2px;color:var(--gray)">Loading history &amp; recent messages…</div>';
+  nav.innerHTML = '<button class="btn ghost" onclick="closeClientCard()">Close</button>'
+    + '<button class="btn dark" onclick="openConv(\''+esc(ph)+'\')">💬 Open in GHL</button>';
+  document.getElementById('client-modal').classList.add('open');
+  if(!online() || !gsKey()){ body.innerHTML = '<div class="srch-err">Online connection required.</div>'; return; }
+  fetchT(WEBAPP_URL+'?action=clientcard&phone='+encodeURIComponent(ph)+kq(), {}, 30000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ closeClientCard(); authFail(); return; }
+      if(!d || !d.ok) throw new Error((d && d.error) || 'load failed');
+      if(d.convId) CONV_IDS[ph] = d.convId;
+      var s = d.summary || {};
+      var h = '<div class="cc-sum">'
+        + '<span class="cc-pill">Total: '+(s.total||0)+'</span>'
+        + (s.sh ? '<span class="cc-pill g">Showed: '+s.sh+'</span>' : '')
+        + (s.ns ? '<span class="cc-pill r">No-show: '+s.ns+'</span>' : '')
+        + (s.cx ? '<span class="cc-pill r">Canceled: '+s.cx+'</span>' : '')
+        + (s.rs ? '<span class="cc-pill">Resched.: '+s.rs+'</span>' : '')
+        + '</div>';
+      h += '<div class="cc-sec">Appointments (last 12 months)</div>';
+      if(!(d.appts||[]).length){
+        h += '<div style="font-size:13px;color:var(--gray)">No appointments found.</div>';
+      } else {
+        h += d.appts.map(function(a){
+          var cls = ST_CLS[a.status] || 'st-none';
+          return '<div class="srch-row'+(a.date>=todayMiami()?' fut':'')+'" onclick="ccJumpDate(\''+esc(a.date)+'\')">'
+            + '<span class="srch-d">'+esc(fmtDate(a.date))+(a.date===todayMiami()?' <span class="srch-today">today</span>':'')+'</span>'
+            + '<span class="srch-t">'+esc(fmtTime(a.slot))+'</span>'
+            + '<span class="srch-s '+cls+'">'+esc(a.status||'Pending')+'</span>'
+            + '<span class="srch-m">'+(a.dep?'$ · ':'')+esc(a.type)+(a.source?' · '+esc(a.source):'')+(a.plain?' · '+esc(a.plain):'')+'</span>'
+            + '</div>';
+        }).join('');
+      }
+      h += '<div class="cc-sec">Recent GHL messages (cached)</div>';
+      if(!(d.msgs||[]).length){
+        h += '<div style="font-size:12.5px;color:var(--gray)">No cached messages yet. Use "Open in GHL" to view the full thread.</div>';
+      } else {
+        h += d.msgs.map(function(m){
+          var dir = m.dir === 'in' || m.direction === 'inbound' ? 'in' : 'out';
+          var when = m.t ? new Date(m.t).toLocaleString('en-US',{timeZone:'America/New_York', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : '';
+          return '<div class="cc-msg '+dir+'">'+esc(m.body || m.text || m.message || '')+(when ? '<small>'+(dir==='in'?'Client':'Spa')+' · '+esc(when)+'</small>' : '')+'</div>';
+        }).join('');
+      }
+      body.innerHTML = h;
+    })
+    .catch(function(e){ body.innerHTML = '<div class="srch-err">Could not load: '+esc(e.message||'error')+'</div>'; });
 }
 /* ✅✅ = the client answered YES to today's double-confirmation text; the system confirmed them and sent "Thank you for confirming" */
 /* v2.3.30 — ✓✓ final confirmation (YES the day before, 2-day flow): read from the row's notes (#FC) */
