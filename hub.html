@@ -1177,6 +1177,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
   #board .drow.swiping{transition:none;position:relative;z-index:2}
   #board .drow.sw-r{background:var(--green)!important}
   #board .drow.sw-l{background:var(--orange)!important}
+  #board .drow.sw-l.sw-ns{background:var(--red-b)!important}   /* v2.3.76: Confirmed → No-show */
   .undo-bar.show{bottom:calc(78px + env(safe-area-inset-bottom))}
   .hpill{padding:4px 8px;margin-right:6px;border:none}
   .hpill .hp-t{display:none}
@@ -1250,7 +1251,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.75">Confirmation Hub <span class="hver">2.3.75</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.76">Confirmation Hub <span class="hver">2.3.76</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -7521,15 +7522,18 @@ document.addEventListener('click', function(e){                 /* clicking a cl
   KB.k = row.getAttribute('data-k'); kbApply();
 });
 
-/* ---- swipe (phone): right = Confirmed · left = Left VM ---- */
+/* ---- swipe (phone): right = Confirmed · left = Left VM ----
+   v2.3.76: if the client is already Confirmed → right = Showed · left = No-show */
 var SW = null, SW_MIN = 90;
+function swIsConf(row){ var r = rows[row.getAttribute('data-k')]; return !!r && r.status === 'Confirmed'; }
 function swEnd(){
   if(!SW) return;
   var s = SW, row = s.row; SW = null;
-  row.style.transform = ''; row.classList.remove('swiping','sw-r','sw-l');
+  row.style.transform = ''; row.classList.remove('swiping','sw-r','sw-l','sw-ns');
   if(!s.on) return;
-  if(s.dx >= SW_MIN) quickStatus(row.getAttribute('data-k'), 'Confirmed');
-  else if(s.dx <= -SW_MIN) quickStatus(row.getAttribute('data-k'), 'Left VM');
+  var conf = swIsConf(row);
+  if(s.dx >= SW_MIN) quickStatus(row.getAttribute('data-k'), conf ? 'Showed' : 'Confirmed');
+  else if(s.dx <= -SW_MIN) quickStatus(row.getAttribute('data-k'), conf ? 'No-show' : 'Left VM');
 }
 document.addEventListener('touchstart', function(e){
   SW = null;
@@ -7544,7 +7548,7 @@ document.addEventListener('touchmove', function(e){
   if(!SW.on){
     if(Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)){ SW = null; return; }   /* scrolling */
     if(Math.abs(dx) < 16) return;
-    SW.on = true; SW.row.classList.add('swiping');
+    SW.on = true; SW.row.classList.add('swiping'); SW.row.classList.toggle('sw-ns', swIsConf(SW.row));
   }
   SW.dx = Math.max(-150, Math.min(150, dx));
   SW.row.style.transform = 'translateX('+SW.dx+'px)';
@@ -7555,7 +7559,7 @@ document.addEventListener('touchcancel', function(){ if(SW){ SW.on = false; swEn
 function swipeTip(){
   if(MGR || !isMobile() || localStorage.getItem('solea_swipe_tip') || !kbRows().length) return;
   localStorage.setItem('solea_swipe_tip', '1');
-  setTimeout(function(){ toast('Tip: swipe a client right = Confirmed · left = Left VM'); }, 1200);
+  setTimeout(function(){ toast('Tip: swipe a client right = Confirmed · left = Left VM (if Confirmed: right = Showed · left = No-show)'); }, 1200);
 }
 
 /* ---- health pill (header): green = everything works · red = something failed → opens Settings → System ---- */
