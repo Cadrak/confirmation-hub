@@ -1250,7 +1250,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.74">Confirmation Hub <span class="hver">2.3.74</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.75">Confirmation Hub <span class="hver">2.3.75</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6853,7 +6853,7 @@ function msgFillApply(t){
   return t.replace(/\[([A-Za-z]+)\]/g, function(all, k){
     var v = MSGFILL[k]; if(!v) return all;
     if(k === 'NewDate') return dayLabel(v, msgLang);
-    if(k === 'NewTime') return fmtTime(v);
+    if(k === 'NewTime') return /[AP]M$/.test(v) ? v : fmtTime(v);     /* v2.3.75: a custom time already carries AM/PM */
     return v;
   });
 }
@@ -6865,10 +6865,26 @@ function msgFillRender(raw){
   var ci = +document.getElementById('mm-client').value, loc = (ci >= 0 && msgClients[ci]) ? msgClients[ci].loc : LOC_ID;
   box.innerHTML = keys.map(function(k){
     if(k === 'NewDate') return '<label>📅 New day <input type="date" min="'+todayMiami()+'" value="'+esc(MSGFILL.NewDate||'')+'" onchange="msgFillSet(\'NewDate\',this.value)"></label>';
-    if(k === 'NewTime') return '<label>🕒 New time <select onchange="msgFillSet(\'NewTime\',this.value)"><option value="">—</option>'
-      + (SLOTS[loc]||[]).map(function(t){ return '<option value="'+t+'"'+(MSGFILL.NewTime===t?' selected':'')+'>'+fmtTime(t)+'</option>'; }).join('') + '</select></label>';
+    if(k === 'NewTime'){                                   /* v2.3.75: last option = any time (native time picker) */
+      var cust = !!MSGFILL._custom;
+      return '<label>🕒 New time <select onchange="msgTimePick(this.value)"><option value="">—</option>'
+        + (SLOTS[loc]||[]).map(function(t){ return '<option value="'+t+'"'+(!cust && MSGFILL.NewTime===t?' selected':'')+'>'+fmtTime(t)+'</option>'; }).join('')
+        + '<option value="__custom"'+(cust?' selected':'')+'>Custom time…</option></select>'
+        + (cust ? ' <input type="time" step="300" value="'+esc(MSGFILL._custom24||'')+'" onchange="msgTimeCustom(this.value)" title="Any time — e.g. 1:15 PM">' : '')
+        + '</label>';
+    }
     return '<label>'+esc(k)+' <input type="text" value="'+esc(MSGFILL[k]||'')+'" oninput="msgFillSet(\''+k+'\',this.value,1)"></label>';
   }).join('');
+}
+function msgTimePick(v){
+  if(v === '__custom'){ MSGFILL._custom = 1; MSGFILL.NewTime = ''; MSGFILL._custom24 = ''; renderMsgModal();
+    var el = document.querySelector('#mm-fill input[type=time]'); if(el){ el.focus(); try{ el.showPicker && el.showPicker(); }catch(e){} } return; }
+  MSGFILL._custom = 0; MSGFILL._custom24 = ''; msgFillSet('NewTime', v);
+}
+function msgTimeCustom(v){                                /* "13:15" → "1:15 PM" */
+  MSGFILL._custom24 = v;
+  var m = /^(\d{1,2}):(\d{2})/.exec(v || ''), h = m ? +m[1] : 0;
+  msgFillSet('NewTime', m ? ((h % 12) || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM') : '');
 }
 function msgFillSet(k, v, typing){ MSGFILL[k] = v; if(typing){ document.getElementById('mm-text').innerHTML = esc(currentMsgText()).replace(/\[([A-Za-z]+)\]/g,'<span class="ph">[$1]</span>'); msgSendRender(); } else renderMsgModal(); }
 function currentMsgText(){ return msgFillApply(currentMsgText0()); }
