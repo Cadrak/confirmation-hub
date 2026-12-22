@@ -1251,7 +1251,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.76">Confirmation Hub <span class="hver">2.3.76</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.77">Confirmation Hub <span class="hver">2.3.77</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1913,14 +1913,14 @@ function newBadge(r){ if(MGR) return '';
 }
 function markNew(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
-  r.created = '+'; r._ts = Date.now();
+  rowTouch(r, ['created']); r.created = '+'; r._ts = Date.now();
   queueSave(slot, idx); renderBoard();
   toast((r.client||'Client')+' — marked 🆕 New today · gets the EOD Reminder tonight');
 }
 /* click on 🆕: the "created" date is wiped (a "-" tells the server to clear it), so the client leaves the EOD Reminder list */
 function clearNew(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
-  r.created = '-'; r._ts = Date.now();
+  rowTouch(r, ['created']); r.created = '-'; r._ts = Date.now();
   queueSave(slot, idx); renderBoard();
   toast((r.client||'Client')+' — “new” tag removed · no longer in the EOD Reminder list');
 }
@@ -2077,18 +2077,82 @@ var LASTWRITE = {};         /* 'date|loc' -> timestamp of the last local write *
 var FRESH_MS = 20000;       /* a local row edited in the last 20s always wins over the sheet */
 function markWrite(date, loc){ LASTWRITE[date+'|'+loc] = Date.now(); }
 
-function postRow(date, loc, slot, idx, r){ if(MGR && !AGENT) return Promise.resolve();
+/* v2.3.77 — PATCH: every save says which fields it changed (chg) and what they were before (base).
+   The server takes everything else from the sheet, so a device with an old copy of the day can never
+   put back old Face/Body, Dep. or language values when it only changes a status (bug of Dec 22). */
+function grpVal(r, g){
+  r = r || {}; var n = r.notes || '';
+  switch(g){
+    case 'status': return r.status || '';
+    case 'client': return String(r.client || '').trim();
+    case 'source': return r.source || '';
+    case 'blocked': return r.blocked ? '1' : '';
+    case 'created': return r.created || '';
+    case 'lang': return /#ES(?![A-Z])/.test(n) ? 'ES' : 'EN';
+    case 'type': return /#BODY/.test(n) ? 'Body' : 'Face';
+    case 'dep': return /#DEP/.test(n) ? '1' : '';
+    case 'phone': return (n.match(/#TEL(\d+)/) || [])[1] || '';
+    case 'note': return n.replace(TAG_RE, '').replace(/\s+/g, ' ').trim();
+  }
+  return '';
+}
+function rowTouch(r, groups){             /* call BEFORE changing the row: remembers which fields changed and their old value */
+  if(!r) return;
+  r._chg = r._chg || {}; r._base = r._base || {};
+  groups.forEach(function(g){ if(!r._chg[g]){ r._chg[g] = 1; r._base[g] = grpVal(r, g); } });
+}
+function rowTake(r){                      /* the fields to send now (and forget them on the row) */
+  var chg = r && r._chg ? Object.keys(r._chg) : [], base = (r && r._base) || {};
+  if(r){ delete r._chg; delete r._base; r._sent = {f: chg.length ? chg : ['all'], at: Date.now()}; }
+  return {chg: chg.length ? chg : ['all'], base: base};
+}
+/* a sheet row + ONLY the fields this device changed recently (unsent, or sent < 60 s ago). The other fields come from the sheet. */
+function tagGrp(t){ return /^#(ES|LLOCK|LCHK|LSUGES|LSUGEN)$/.test(t) ? 'lang' : t === '#BODY' ? 'type' : t === '#DEP' ? 'dep' : /^#TEL\d+$/.test(t) ? 'phone' : ''; }
+function overlayRow(sr, lr){
+  var f = {};
+  if(lr._chg) Object.keys(lr._chg).forEach(function(g){ f[g] = 1; });
+  if(lr._sent && Date.now() - lr._sent.at < 60000) lr._sent.f.forEach(function(g){ f[g] = 1; });
+  if(!sr || f.all || !Object.keys(f).length) return lr;
+  if(String(sr.client||'').trim().toLowerCase() !== String(lr.client||'').trim().toLowerCase() && !f.client) return sr;   /* someone else is in that room now */
+  var out = Object.assign({}, sr);
+  ['status','client','source','blocked','created'].forEach(function(g){ if(f[g]) out[g] = lr[g]; });
+  var st = String(sr.notes||'').match(TAG_RE) || [], lt = String(lr.notes||'').match(TAG_RE) || [], tags = [];
+  st.forEach(function(t){ var g = tagGrp(t); if(!(g && f[g]) && tags.indexOf(t) === -1) tags.push(t); });
+  lt.forEach(function(t){ var g = tagGrp(t); if(((g && f[g]) || t === '#CONF') && tags.indexOf(t) === -1) tags.push(t); });
+  var plain = (f.note ? lr.notes : sr.notes) || '';
+  out.notes = (tags.join(' ') + ' ' + String(plain).replace(TAG_RE, '').replace(/\s+/g, ' ').trim()).trim();
+  ['_ts','_chg','_base','_sent'].forEach(function(x){ if(lr[x]) out[x] = lr[x]; });
+  return out;
+}
+function rowPost(date, loc, slot, idx, r){ var t = rowTake(r); return function(){ return postRow(date, loc, slot, idx, r, t.chg, t.base); }; }
+function hubVer(){ var e = document.querySelector('.hver'); return e ? e.textContent.trim() : ''; }
+function devLabel(){
+  var id = localStorage.getItem('solea_dev'); if(!id){ id = Math.random().toString(36).slice(2, 6); localStorage.setItem('solea_dev', id); }
+  var ua = navigator.userAgent || '';
+  var b = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+  var os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : '';
+  var app = ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) ? 'app' : 'tab';
+  return (isMobile() ? 'phone' : 'pc') + ' ' + os + ' ' + b + ' ' + app + ' #' + id;
+}
+
+function postRow(date, loc, slot, idx, r, chg, base){ if(MGR && !AGENT) return Promise.resolve();
   markWrite(date, loc);
   if(!online()) return Promise.resolve();
   var key = date+'|'+loc;
+  chg = (chg && chg.length) ? chg : ['all'];
   INFLIGHT[key] = (INFLIGHT[key]||0) + 1;
-  var payload = {action:'upsert', date:date, loc:loc, slot:slot, idx:idx, agent:AGENT,
+  var payload = {action: chg.indexOf('all') !== -1 ? 'upsert' : 'patch', chg:chg, base:base||{}, ts:Date.now(), dev:devLabel(), hv:hubVer(),
+      date:date, loc:loc, slot:slot, idx:idx, agent:AGENT,
       client:r.client||'', source:r.source||'', notes:r.notes||'', status:r.status||'', blocked:!!r.blocked, created:r.created||''};
   function done(){ INFLIGHT[key] = Math.max(0, (INFLIGHT[key]||1) - 1); }
   return fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, payload))) })
     .then(function(res){ if(!res.ok) throw new Error('http '+res.status); return res.json().catch(function(){ return {}; }); })
     .then(function(d){ done(); if(d && d.error === 'key'){ outboxAdd(payload); authFail(); }
       else if(MGR && d && d.error){ toast('⚠ Not saved — '+(MGR_ERR[d.error] || d.error)); refreshNow(); }
+      else if(d && (d.stale || d.skipped)){                 /* the sheet had something newer: show it */
+        if(d.stale) toast('⚠ '+(r.client||'That row')+' changed on another device — not saved, reloading');
+        LASTWRITE[key] = 0; syncFromSheet(date, loc).then(function(){ if(date === bdate() && loc === LOC_ID && pendingEdits === 0){ loadLocal(); renderBoard(); } }).catch(function(){});
+      }
       return d; })
     .catch(function(){ done(); outboxAdd(payload); return null; });   /* never throws: the outbox owns retries */
 }
@@ -2097,7 +2161,18 @@ function postRow(date, loc, slot, idx, r){ if(MGR && !AGENT) return Promise.reso
 function outboxRead(){ try{ return JSON.parse(localStorage.getItem('solea_outbox')||'[]'); }catch(e){ return []; } }
 function outboxWrite(list){ localStorage.setItem('solea_outbox', JSON.stringify(list)); }
 function outboxAdd(p){
-  var list = outboxRead().filter(function(q){ return !(q.date===p.date && q.loc===p.loc && q.slot===p.slot && q.idx===p.idx); });
+  var old = null;
+  var list = outboxRead().filter(function(q){ var same = q.date===p.date && q.loc===p.loc && q.slot===p.slot && q.idx===p.idx; if(same) old = q; return !same; });
+  /* v2.3.77 — two unsent changes of the same row become one: the fields of both, the OLDEST "before" values and time
+     (so the server can tell if someone else changed those fields in the meantime) */
+  if(old && Array.isArray(p.chg)){
+    if(!Array.isArray(old.chg) || old.chg.indexOf('all') !== -1 || p.chg.indexOf('all') !== -1){ p.chg = ['all']; p.action = 'upsert'; }
+    else {
+      p.chg = old.chg.concat(p.chg.filter(function(g){ return old.chg.indexOf(g) === -1; }));
+      p.base = Object.assign({}, p.base || {}, old.base || {});
+      if(old.ts) p.ts = Math.min(old.ts, p.ts || old.ts);
+    }
+  }
   list.push(p); outboxWrite(list);
   setSync('err', list.length + ' unsaved · retrying');
 }
@@ -2114,7 +2189,7 @@ function outboxFlush(){ if(MGR && !AGENT) return;
   var list = outboxRead(); if(!list.length) return;
   outboxBusy = true;
   var p = list[0];
-  fetchT(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, p))) }, 45000)
+  fetchT(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey(Object.assign({}, p, {replay:true}))) }, 45000)
     .then(function(res){ if(!res.ok) throw new Error('http'); return res.json().catch(function(){ return {}; }); })
     .then(function(d){
       if(d && d.error === 'key'){ outboxBusy = false; authFail(); return; }
@@ -2210,15 +2285,20 @@ function syncFromSheet(date, loc){
       (d.rows||[]).forEach(function(r){ obj.rows[r.slot+'|'+r.idx] = r; });
       /* MERGE, don't replace: a row we edited in the last FRESH_MS, or while a save is still
          in the air for this day/location, keeps its local version. The sheet catches up later. */
-      var busy = (INFLIGHT[key]||0) > 0 || (Date.now() - (LASTWRITE[key]||0)) < FRESH_MS;
+      /* v2.3.77 — only rows edited in the last 20 s, still unsent (_chg), or edited < 60 s ago with a save in the air.
+         Before, ANY row with an old _ts won while this device was saving something else — that kept stale copies alive for hours. */
+      var inflight = (INFLIGHT[key]||0) > 0;
       Object.keys(local.rows).forEach(function(k){
-        var lr = local.rows[k];
-        var fresh = lr._ts && (Date.now() - lr._ts) < FRESH_MS;
-        if(fresh || (busy && lr._ts)) obj.rows[k] = lr;
+        var lr = local.rows[k], age = lr._ts ? Date.now() - lr._ts : 1e12;
+        if(age < FRESH_MS || (lr._chg && Object.keys(lr._chg).length) || (inflight && age < 60000)) obj.rows[k] = overlayRow(obj.rows[k], lr);
       });
       /* an unsent outbox item for this day/loc also wins */
       outboxRead().forEach(function(p){
-        if(p.date===date && p.loc===loc && local.rows[p.slot+'|'+p.idx]) obj.rows[p.slot+'|'+p.idx] = local.rows[p.slot+'|'+p.idx];
+        if(p.date===date && p.loc===loc && local.rows[p.slot+'|'+p.idx]){
+          var lr = local.rows[p.slot+'|'+p.idx];
+          if(Array.isArray(p.chg) && p.chg.indexOf('all') === -1){ lr = Object.assign({}, lr, {_sent:{f:p.chg, at:Date.now()}}); obj.rows[p.slot+'|'+p.idx] = overlayRow(obj.rows[p.slot+'|'+p.idx], lr); }
+          else obj.rows[p.slot+'|'+p.idx] = lr;              /* v2.3.77: an unsent change only keeps ITS fields */
+        }
       });
       writeLocal(date, loc, obj);
       if(d.settings && d.settings.SOURCES) applySources(String(d.settings.SOURCES).split(','));
@@ -2264,9 +2344,10 @@ function setRosterStatus(date, loc, slot, idx, status){
   var k = slot+'|'+idx;
   if(!d.rows[k]) d.rows[k] = {slot:slot, idx:idx, client:'', source:'', notes:'', status:'', blocked:false};
   if(status !== d.rows[k].status) status = sameDaySt(status, date);
+  rowTouch(d.rows[k], ['status']);
   d.rows[k].status = status; d.rows[k]._ts = Date.now(); stampConf(d.rows[k]);
-  writeLocal(date, loc, d);
-  postRow(date, loc, slot, idx, d.rows[k]);
+  var send = rowPost(date, loc, slot, idx, d.rows[k]);
+  writeLocal(date, loc, d); send();
   if(date === bdate() && loc === LOC_ID){ rows = readLocal(date, loc).rows; renderBoard(); }
 }
 function setRosterDeposit(date, loc, slot, idx, dep){
@@ -2274,11 +2355,12 @@ function setRosterDeposit(date, loc, slot, idx, dep){
   var k = slot+'|'+idx;
   if(!d.rows[k]) return;
   var n = d.rows[k].notes || '';
+  rowTouch(d.rows[k], ['dep']);
   d.rows[k].notes = packMeta({lang:/#ES/.test(n)?'ES':'EN', type:/#BODY/.test(n)?'Body':'Face',
                               dep:dep, conf:/#CONF/.test(n), lx:lxOf(n), phone:(n.match(/#TEL(\d+)/)||[])[1]||'', added:(n.match(/#ADD(\d{8})/)||[])[1]||'', notes:n.replace(TAG_RE,'').trim()});
   d.rows[k]._ts = Date.now();
-  writeLocal(date, loc, d);
-  postRow(date, loc, slot, idx, d.rows[k]);
+  var send = rowPost(date, loc, slot, idx, d.rows[k]);
+  writeLocal(date, loc, d); send();
   if(date === bdate() && loc === LOC_ID){ rows = readLocal(date, loc).rows; renderBoard(); }
 }
 
@@ -2355,7 +2437,8 @@ function queueSave(slot, idx){ if(MGR && !AGENT) return;
   clearTimeout(saveTimers[key]);
   saveTimers[key] = setTimeout(function(){
     delete saveTimers[key];
-    postRow(bdate(), LOC_ID, slot, idx, rows[key]||{})
+    var t = rowTake(rows[key]); saveLocal();                 /* v2.3.77: only the fields that changed */
+    postRow(bdate(), LOC_ID, slot, idx, rows[key]||{}, t.chg, t.base)
       .then(function(){ if(--pendingEdits<=0){ pendingEdits=0; if(!outboxRead().length) setSync('ok','synced '+hhmm()); } })
       .catch(function(){ pendingEdits=0; setSync('err', outboxRead().length + ' unsaved · retrying'); });
   }, 800);
@@ -2381,6 +2464,7 @@ function rowMeta(slot, idx){
 }
 function edit(slot, idx, field, val){ if(MGR && (MGR_FIELDS.indexOf(field) === -1 || mgrNeedName())){ renderBoard(); return; }
   var r = rowOf(slot, idx);
+  rowTouch(r, [field === 'notes' ? 'note' : field]);
   r._ts = Date.now();
   var wasBooked = !!(r.client||'').trim();
   if(field==='lang' || field==='type' || field==='notes' || field==='dep'){
@@ -2401,7 +2485,7 @@ function edit(slot, idx, field, val){ if(MGR && (MGR_FIELDS.indexOf(field) === -
 function toggleBlock(slot, idx){ if(MGR) return;
   var r = rowOf(slot, idx);
   if(!r.blocked && (r.client||'').trim()) return;
-  r.blocked = !r.blocked; r._ts = Date.now(); queueSave(slot, idx); renderBoard();
+  rowTouch(r, ['blocked']); r.blocked = !r.blocked; r._ts = Date.now(); queueSave(slot, idx); renderBoard();
 }
 function setTarget(slot, val){ targets[slot] = Math.max(0, +val||0); queueTarget(slot); renderBoard(); }
 function addRow(slot){
@@ -2420,7 +2504,7 @@ function removeRow(slot, idx){
   Object.keys(rows).forEach(function(k){ var p=k.split('|'); if(p[0]===slot) max=Math.max(max,+p[1]); });
   for(var i=idx+1;i<=max;i++){
     var from = rows[slot+'|'+i];
-    if(from){ from.idx=i-1; rows[slot+'|'+(i-1)]=from; delete rows[slot+'|'+i]; }
+    if(from){ from.idx=i-1; delete from._chg; delete from._base; rows[slot+'|'+(i-1)]=from; delete rows[slot+'|'+i]; }   /* moved rows are written whole */
     queueSave(slot, i-1);
   }
   if(max>=t) queueSave(slot, max);
@@ -3126,11 +3210,15 @@ function setRosterLang(date, loc, slot, idx, lang, auto, sug){
   if(!d.rows[k]) return;
   var n = d.rows[k].notes || '';
   if(auto && /#LLOCK/.test(n)) return;                                  /* never overwrite a manual choice */
-  d.rows[k].notes = packMeta({lang:lang, type:/#BODY/.test(n)?'Body':'Face', dep:/#DEP/.test(n), conf:/#CONF/.test(n),
+  var nn = packMeta({lang:lang, type:/#BODY/.test(n)?'Body':'Face', dep:/#DEP/.test(n), conf:/#CONF/.test(n),
                               lx:(auto ? lxAuto(lxOf(n), sug) : lxLock(lxOf(n))), phone:(n.match(/#TEL(\d+)/)||[])[1]||'', added:(n.match(/#ADD(\d{8})/)||[])[1]||'', notes:n.replace(TAG_RE,'').trim()});
+  var tagsOf = function(x){ return (String(x).match(/#ES(?![A-Z])|#LLOCK|#LCHK|#LSUG(?:ES|EN)/g)||[]).sort().join(' '); };
+  if(tagsOf(nn) === tagsOf(n)) return;                                   /* v2.3.77: nothing changed → nothing is written */
+  rowTouch(d.rows[k], ['lang']);
+  d.rows[k].notes = nn;
   d.rows[k]._ts = Date.now();
-  writeLocal(date, loc, d);
-  postRow(date, loc, slot, idx, d.rows[k]);
+  var send = rowPost(date, loc, slot, idx, d.rows[k]);
+  writeLocal(date, loc, d); send();
   if(date === bdate() && loc === LOC_ID){ rows = readLocal(date, loc).rows; renderBoard(); }
 }
 
@@ -3377,9 +3465,30 @@ function rzLoad(){
 }
 function rzList(all, loc){ return all.filter(function(r){ return r.loc === loc; }); }
 function rzRow(r, loc){
-  return {name:r.client, slot:r.slot, loc:loc, type:r.type, lang:r.lang, lx:r.lx||'', dep:!!r.dep, conf:!!r.conf, phone:r.phone||'', created:r.created||'',
+  var o = {name:r.client, slot:r.slot, loc:loc, type:r.type, lang:r.lang, lx:r.lx||'', dep:!!r.dep, conf:!!r.conf, phone:r.phone||'', created:r.created||'',
           source:r.source||'', notes:r.notes||'', status:r.status||'',
           src:{loc:loc, slot:r.slot, idx:r.idx}};
+  o._o = rzVals(o, true);                     /* v2.3.77: what the sheet had when the editor opened (Save sends only what differs) */
+  return o;
+}
+/* v2.3.77 — the values of an editor row, in the same terms the server compares (grpVal) */
+var RZ_FIELDS = ['client','source','status','created','lang','type','dep','phone','note'];
+function rzPacked(r, orig){
+  return {client:String(r.name||'').trim(), source:r.source||'', status:r.status||'', created:r.created||'', blocked:false,
+          notes: packMeta({lang:r.lang, type:r.type, dep:!!r.dep, conf:!!r.conf, lx:r.lx||'', phone:(orig ? (normPhone(r.phone)||'') : (normPhone(r.phone)||phoneFor(r.name))), notes:(r.notes||'').trim()})};
+}
+function rzVals(r, orig){
+  var x = rzPacked(r, orig), out = {};
+  RZ_FIELDS.forEach(function(g){ out[g] = grpVal(x, g); });
+  out.lx = lxClean(r.lx||'') + (/#LLOCK/.test(r.lx||'') ? ' L' : '');
+  return out;
+}
+function rzChanged(r){                        /* fields this editor row changed since it was loaded */
+  if(!r._o) return ['all'];
+  var now = rzVals(r, false), out = [];
+  RZ_FIELDS.forEach(function(g){ if(now[g] !== r._o[g]) out.push(g); });
+  if(now.lx !== r._o.lx && out.indexOf('lang') === -1) out.push('lang');
+  return out;
 }
 function rzSubText(n, loc){
   document.getElementById('rz-sub').innerHTML =
@@ -3387,6 +3496,7 @@ function rzSubText(n, loc){
     + ' — switch location above to fill the other spa') + '</span><span class="rz-subm">' + n + ' client' + (n===1?'':'s') + '</span>';
 }
 function rzFill(all, loc){
+  RZ.loadedAt = Date.now();
   var list = rzList(all, loc);
   RZ.rows = list.map(function(r){ return rzRow(r, loc); });
   rzBlank();                                   /* una sola fila en blanco; "＋ Add another" para más */
@@ -3669,15 +3779,19 @@ function rzSave(){
   }
   RZ.removed.forEach(function(src){ clearCell(src); removed++; });
   RZ.rows.forEach(function(r){
-    if(r.src && r.src.slot !== r.slot){ clearCell(r.src); r.src = null; }
+    if(r.src && r.src.slot !== r.slot){ clearCell(r.src); r.src = null; r._o = null; }
   });
 
-  /* 2) write every named row */
+  /* 2) write the named rows — v2.3.77: an existing row sends ONLY the fields changed in the editor; untouched rows are not written */
   RZ.rows.forEach(function(r){
     if(!(r.name||'').trim()) return;
     r.loc = loc;
-    var idx;
-    if(r.src){ idx = r.src.idx; updated++; }
+    var idx, chg = ['all'];
+    if(r.src){
+      chg = rzChanged(r);
+      if(!chg.length) return;
+      idx = r.src.idx; updated++;
+    }
     else{
       var t = targetFor(date, loc, r.slot, d.targets);
       var max = t;
@@ -3693,7 +3807,8 @@ function rzSave(){
     stampConf(row);
     d.rows[r.slot+'|'+idx] = row;
     r.src = {loc:loc, slot:r.slot, idx:idx};
-    postRow(date, loc, r.slot, idx, row);
+    postRow(date, loc, r.slot, idx, row, chg, chg[0] === 'all' ? {} : r._o);
+    r._o = rzVals(r, false);
   });
 
   writeLocal(date, loc, d);
@@ -3974,9 +4089,9 @@ function importCommit(){
       if(r.state === 'exists'){                         /* ya estaba en el roster: nombre completo y/o -> Confirmed */
         var ref = r.upgrade || r.toConf, k = ref.slot+'|'+ref.idx, row0 = d.rows[k];
         if(row0){
-          if(r.upgrade){ row0.client = r.name; renamed++; }
-          if(r.toConf && DONE_STATUSES.indexOf(row0.status||'') === -1){ row0.status = 'Confirmed'; confirmed++; }
-          row0._ts = Date.now(); postRow(date, loc, ref.slot, ref.idx, row0);
+          if(r.upgrade){ rowTouch(row0, ['client']); row0.client = r.name; renamed++; }
+          if(r.toConf && DONE_STATUSES.indexOf(row0.status||'') === -1){ rowTouch(row0, ['status']); row0.status = 'Confirmed'; confirmed++; }
+          row0._ts = Date.now(); if(row0._chg) rowPost(date, loc, ref.slot, ref.idx, row0)();
         }
         return;
       }
@@ -4013,7 +4128,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.62';
+var HUB_EXPECTED_SERVER = '2.1.63';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4339,7 +4454,7 @@ function renderSending(){
     + '<div class="set-sub" style="margin-top:14px">Integrations &amp; alerts <span class="set-note">(each one can be switched off without touching the code)</span></div>'
     + autoRow('OPP_SYNC', c.oppSync, 'Opportunity sync', 'When a client becomes <b>Confirmed</b>, their GHL opportunity moves to “Appointment Confirmed”.')
     + autoRow('LANG_DETECT', c.langDetect, 'Automatic language detection', 'Sets a new client’s language from their last messages in GHL (manual changes are never overwritten).')
-    + '<div class="set-row" style="margin:-2px 0 10px 0"><button class="btn ghost sm" id="lang-refresh" onclick="langRefresh()">🔄 Refresh Language</button><span class="set-note" id="lang-refresh-note" style="margin-left:8px">Re-reads today’s and tomorrow’s clients’ messages now and updates their language (clients you set by hand stay as they are).</span></div>'
+    + '<div class="set-row" style="margin:-2px 0 10px 0"><button class="btn ghost sm" id="lang-refresh" onclick="langRefresh()">🔄 Refresh Language</button><span class="set-note" id="lang-refresh-note" style="margin-left:8px">Re-reads the clients’ messages (today, tomorrow and the day after) now and updates their language (clients you set by hand stay as they are).</span></div>'
     + '<div id="lang-lock-list" style="margin:-4px 0 12px">'+langLockHtml()+'</div>'
     + '<div class="set-row" style="margin-bottom:10px;align-items:center"><b>📌 Tracked numbers (Replies):</b> keep showing their replies for '
       + '<input type="number" id="cfg-watchdays" class="set-txt" min="1" max="30" style="width:64px" value="'+(c.watchDays||3)+'"> days '
@@ -5666,7 +5781,7 @@ function lsugAccept(slot, idx){
   setRosterLang(bdate(), LOC_ID, slot, idx, g);              /* manual → locked */
   toast((r.client||'Client')+' → '+g);
 }
-var LDT = {busy:false, fail:{}, pause:0, strikes:0};
+var LDT = {busy:false, fail:{}, none:{}, pause:0, strikes:0};      /* none: no messages yet → not marked, not asked again this session */
 function ldNext(){
   var today = todayMiami(), out = null;
   [today, tomorrowMiami()].some(function(date){
@@ -5674,7 +5789,7 @@ function ldNext(){
       var d = readLocal(date, loc);
       return Object.keys(d.rows).some(function(k){
         var r = d.rows[k], n = r.notes || '', ph = (n.match(/#TEL(\d{10})/)||[])[1];
-        if(!(r.client||'').trim() || r.blocked || !ph || /#LCHK|#LLOCK/.test(n) || r.created !== today || (LDT.fail[ph]||0) >= 2) return false;
+        if(!(r.client||'').trim() || r.blocked || !ph || /#LCHK|#LLOCK/.test(n) || r.created !== today || (LDT.fail[ph]||0) >= 2 || LDT.none[ph]) return false;
         out = {date:date, loc:loc, slot:r.slot, idx:r.idx, phone:ph, client:r.client, lang:/#ES/.test(n)?'ES':'EN'};
         return true;
       });
@@ -5693,9 +5808,12 @@ function ldApply(c, d){
   } else if(d.conf === 'low' && d.sug && d.sug !== cur){
     setRosterLang(c.date, c.loc, c.slot, c.idx, cur, true, d.sug);              /* keep the language, show the ?ES / ?EN hint */
     return 'sug';
+  } else if(d.history){
+    setRosterLang(c.date, c.loc, c.slot, c.idx, cur, true, '');                 /* messages but nothing clear: just mark it checked */
+    return 'same';
   } else {
-    setRosterLang(c.date, c.loc, c.slot, c.idx, cur, true, '');                 /* no history / nothing clear: just mark it checked */
-    return d.history ? 'same' : 'none';
+    LDT.none[c.phone] = 1;                                                       /* v2.3.77: no messages yet → nothing written, checked again later */
+    return 'none';
   }
 }
 /* ---------- Settings → clients whose language was set by hand (#LLOCK): who they are + lock / unlock each one ----------
@@ -5736,19 +5854,21 @@ function langLockSet(key, on){
   var p = key.split('|'), date = p[0], loc = p[1], k = p[2]+'|'+p[3];
   var d = readLocal(date, loc), r = d.rows[k]; if(!r) return;
   var n = (r.notes || '').replace(/\s*#LLOCK/g, '');
+  rowTouch(r, ['lang']);
   r.notes = on ? (n + ' #LLOCK').trim() : n;
   r._ts = Date.now();
-  writeLocal(date, loc, d);
-  postRow(date, loc, r.slot, r.idx, r);
+  var send = rowPost(date, loc, r.slot, r.idx, r);
+  writeLocal(date, loc, d); send();
   LLK.shown[key] = 1;
   if(date === bdate() && loc === LOC_ID){ rows = readLocal(date, loc).rows; if(TAB === 'board') renderBoard(); }
   langLockRender();
   toast(r.client+' — language '+(on ? 'locked' : 'unlocked'));
 }
 /* ---------- Settings → "Refresh Language": re-reads today's and tomorrow's clients now ---------- */
+function dayAfterTomorrow(){ var p = tomorrowMiami().split('-'); return ymd(new Date(+p[0], +p[1]-1, +p[2]+1)); }
 function langRefreshList(){
   var out = [], seen = {}, locked = 0;
-  [todayMiami(), tomorrowMiami()].forEach(function(date){
+  [todayMiami(), tomorrowMiami(), dayAfterTomorrow()].forEach(function(date){      /* v2.3.77: same 3 days as the server */
     LOCS().forEach(function(loc){
       var d = readLocal(date, loc);
       Object.keys(d.rows).forEach(function(k){
@@ -5766,9 +5886,17 @@ function langRefresh(){
   if(LDT.busy || LDT.manual) return;
   if(!online() || !gsKey()){ toast('⚠ Needs the connected (online) mode'); return; }
   if(SCFG && SCFG.langDetect === false){ toast('⚠ Automatic language detection is OFF — turn it on first'); return; }
+  /* v2.3.77: read the 3 days from the sheet first, so the check works on fresh rows */
+  if(!LDT.synced){
+    LDT.busy = true; if(note) note.textContent = 'Reading the roster…';
+    var ds = [todayMiami(), tomorrowMiami(), dayAfterTomorrow()], jobs = [];
+    ds.forEach(function(dt){ LOCS().forEach(function(l){ jobs.push(syncFromSheet(dt, l).catch(function(){})); }); });
+    Promise.all(jobs).then(function(){ LDT.busy = false; LDT.synced = true; langRefresh(); LDT.synced = false; });
+    return;
+  }
   var L = langRefreshList(), list = L.list;
   langLockRender();
-  if(!list.length){ if(note) note.textContent = 'No clients with a phone number today or tomorrow'+(L.locked?' ('+L.locked+' locked by hand — see the list below).':'.'); return; }
+  if(!list.length){ if(note) note.textContent = 'No clients with a phone number in the next 3 days'+(L.locked?' ('+L.locked+' locked by hand — see the list below).':'.'); return; }
   LDT.busy = true; LDT.manual = true;
   var i = 0, res = {changed:0, sug:0, same:0, none:0, locked:L.locked, fail:0}, names = [];
   function paint(txt){ if(b){ b.disabled = LDT.manual; b.textContent = LDT.manual ? 'Scanning '+Math.min(i+1,list.length)+' of '+list.length+'…' : '🔄 Refresh Language'; } if(note && txt) note.textContent = txt; }
@@ -6332,12 +6460,14 @@ function phonesCommit(){
     var k = it.slot+'|'+it.idx, row = d.data.rows[k];
     if(!row) row = {slot:it.slot, idx:it.idx, client:it.raw.client, source:it.raw.source||'', notes:it.raw.notes||'', status:it.raw.status||'', blocked:false, created:it.raw.created||''};
     var m = unpackMeta({notes:row.notes, status:row.status});
+    if(d.data.rows[k]) rowTouch(row, ['phone']);                  /* v2.3.77: only the phone */
     row.notes = packMeta({lang:m.lang, type:m.type, dep:m.dep, conf:m.conf, lx:m.lx, phone:it.cand.phone, added:m.added, notes:m.notes});
     row._ts = Date.now();
     d.data.rows[k] = row; changed.push({date:it.date, loc:it.loc, row:row}); n++;
   });
+  var sends = changed.map(function(c){ return rowPost(c.date, c.loc, c.row.slot, c.row.idx, c.row); });
   Object.keys(byKey).forEach(function(k){ var d = byKey[k]; writeLocal(d.date, d.loc, d.data); });
-  changed.forEach(function(c){ postRow(c.date, c.loc, c.row.slot, c.row.idx, c.row); });
+  sends.forEach(function(f){ f(); });
   closeImport();
   toast(n + ' phone' + (n===1?'':'s') + ' added to the roster · ' + IMPP.dir.length + ' saved in the directory');
   if(document.getElementById('roster-modal').classList.contains('open')) rzLoad();
@@ -6347,7 +6477,35 @@ function phonesCommit(){
 
 
 /* Save, then jump straight to the next day so a whole week can be entered in one flow */
-function rzSaveNext(){ rzWhenSynced(rzSaveNext0); }
+function rzSaveNext(){ rzWhenSynced(function(){ rzFreshCheck(rzSaveNext0); }); }
+/* v2.3.77 — editor open for more than 10 min: read the sheet again before saving. Fields someone else changed meanwhile
+   that the editor did NOT touch take the sheet's value; if both changed the same field, ask. */
+function rzFreshCheck(fn){
+  if(!RZ.loadedAt || Date.now() - RZ.loadedAt < 600000 || !online()) return fn();
+  var date = RZ.date, loc = RZ.loc;
+  toast('Checking the sheet before saving…');
+  loadRoster(date, {fresh:true}).then(function(all){
+    if(RZ.date !== date || RZ.loc !== loc) return;
+    var byK = {}, clash = [];
+    rzList(all, loc).forEach(function(x){ byK[x.slot+'|'+x.idx] = x; });
+    RZ.rows.forEach(function(r){
+      if(!r.src || !r._o) return;
+      var x = byK[r.src.slot+'|'+r.src.idx]; if(!x) return;
+      var sv = rzVals(rzRow(x, loc), true), mine = rzChanged(r), both = [];
+      RZ_FIELDS.forEach(function(g){
+        if(sv[g] === r._o[g]) return;                                  /* nobody else changed it */
+        if(mine.indexOf(g) !== -1){ if(rzVals(r, false)[g] !== sv[g]) both.push(g); return; }
+        var fresh = rzRow(x, loc);                                     /* untouched here → take the sheet's value */
+        if(g === 'client') r.name = fresh.name; else if(g === 'note') r.notes = fresh.notes; else if(g === 'lang'){ r.lang = fresh.lang; r.lx = fresh.lx; } else r[g] = fresh[g];
+      });
+      r._o = sv;
+      if(both.length) clash.push((r.name||'') + ' — ' + both.join(', '));
+    });
+    RZ.loadedAt = Date.now(); rzRender();
+    if(clash.length && !confirm('Changed by someone else since you opened the editor, and also changed here:\n\n• ' + clash.join('\n• ') + '\n\nOK = save your values · Cancel = keep editing (nothing saved yet)')) return;
+    fn();
+  }).catch(function(){ fn(); });
+}
 function rzSaveNext0(){
   if(!rzSave()) return;
   var p = RZ.date.split('-');
@@ -6355,7 +6513,7 @@ function rzSaveNext0(){
   d.setDate(d.getDate()+1);
   RZ.date = ymd(d); RZ.removed = []; rzLoad();
 }
-function rzSaveClose(){ rzWhenSynced(function(){ if(rzSave()) closeRoster(); }); }
+function rzSaveClose(){ rzWhenSynced(function(){ rzFreshCheck(function(){ if(rzSave()) closeRoster(); }); }); }
 /* small non-blocking confirmation instead of alert() */
 function toast(msg){
   var t = document.getElementById('toast');
@@ -6554,12 +6712,12 @@ function overlayLocal(rows, days){
   out.forEach(function(r,i){ idx[r.date+'|'+r.loc+'|'+r.slot+'|'+r.idx] = i; });
   days.forEach(function(date){
     LOCS().forEach(function(loc){
-      var d = readLocal(date, loc), busy = (INFLIGHT[date+'|'+loc]||0) > 0;
+      var d = readLocal(date, loc), busy = (INFLIGHT[date+'|'+loc]||0) > 0;     /* v2.3.77: busy only counts for rows edited < 60 s ago */
       Object.keys(d.rows).forEach(function(k){
         var lr = d.rows[k];
         var fresh = lr._ts && (Date.now() - lr._ts) < FRESH_MS;
         var queued = pending.some(function(q){ return q.date===date && q.loc===loc && q.slot===lr.slot && q.idx===lr.idx; });
-        if(!(fresh || queued || (busy && lr._ts))) return;
+        if(!(fresh || queued || (lr._chg && Object.keys(lr._chg).length) || (busy && lr._ts && Date.now() - lr._ts < 60000))) return;
         var row = {date:date, loc:loc, slot:lr.slot, idx:lr.idx, client:lr.client||'', source:lr.source||'',
                    notes:lr.notes||'', status:lr.status||'', blocked:!!lr.blocked, created:lr.created||''};
         var ik = date+'|'+loc+'|'+lr.slot+'|'+lr.idx;
@@ -7442,7 +7600,13 @@ setInterval(function(){                          /* Week: se actualiza sola cada
 }, 30000);
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden && TAB==='week' && online()) loadWeek();
+  /* v2.3.77: the Day Board also reloads when the tab / app comes back (phones freeze timers in the background) */
+  if(!document.hidden && TAB==='board' && online() && pendingEdits===0) loadBoard();
 });
+/* v2.3.77: after picking a value in a Day Board dropdown the focus leaves it, so the 60 s refresh is not blocked for hours */
+document.addEventListener('change', function(e){
+  var t = e.target; if(t && t.tagName === 'SELECT' && t.closest && t.closest('#board')) setTimeout(function(){ try{ t.blur(); }catch(x){} }, 0);
+}, true);
 setInterval(function(){
   if(online() && pendingEdits===0 && TAB==='board'
      && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='SELECT'){ loadBoard(); }
