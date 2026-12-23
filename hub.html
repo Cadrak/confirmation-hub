@@ -1374,7 +1374,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.5.0">Confirmation Hub <span class="hver">0.1.5.0</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.5.1">Confirmation Hub <span class="hver">0.1.5.1</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2871,8 +2871,9 @@ function rowTools(r, slot, i){
       : '<button type="button" class="rtool rev" title="Ask for a Google review (adds the GHL tag send-review)" onclick="event.stopPropagation();reviewAsk(this,\''+k+')">⭐</button>';
   }
   if(lateDue(r, slot)) h += '<button type="button" class="rtool late" title="Running late check-in" aria-label="Running late check-in" onclick="event.stopPropagation();lateOpen(\''+k+')">⏰</button>';
-  if(!RSX_FINAL[r.status] && r.status !== CSR && r.status !== CXSD)
-    h += '<button type="button" class="rtool" title="Reschedule: pick a new day and time" aria-label="Reschedule" onclick="event.stopPropagation();rsxOpen(\''+k+')">↻</button>';
+  /* 0.1.5.1: ↻ solo en citas ya marcadas Rescheduled / Rescheduled same day que todavía no tienen la cita nueva (#TO) */
+  if((r.status === 'Rescheduled' || r.status === CSR) && !/#TO\d{8}T\d{4}/.test(r.notes||''))
+    h += '<button type="button" class="rtool" title="Rescheduled: pick the new day and time" aria-label="Pick the new day and time" onclick="event.stopPropagation();rsxOpen(\''+k+')">↻</button>';
   return h;
 }
 function boardResync(dates){
@@ -2947,8 +2948,9 @@ function rsxSlot(){
 function rsxPreview(){
   if(!RSX) return;
   var nd = document.getElementById('rsx-date').value, ns = rsxSlot();
-  var old = RSX.date === todayMiami() ? 'Rescheduled same day of appointment' : 'Rescheduled';
-  document.getElementById('rsx-note').innerHTML = 'The current appointment becomes <b>'+old+'</b>. '
+  var cur = (rows[RSX.slot+'|'+RSX.idx] || {}).status;
+  var old = (cur === 'Rescheduled' || cur === CSR) ? cur : (RSX.date === todayMiami() ? CSR : 'Rescheduled');
+  document.getElementById('rsx-note').innerHTML = 'This appointment stays <b>'+esc(old)+'</b>. '
     + (nd && ns ? 'The new one is created on <b>'+esc(fmtDate(nd))+' at '+esc(fmtTime(ns))+'</b> with the same name, phone, language, deposit, Face/Body and source. ' : '')
     + 'Then the “Rescheduled, new day &amp; time” text opens ready to send. Nothing is sent until you click Send.';
   document.getElementById('rsx-go').disabled = !(nd && ns);
@@ -4838,7 +4840,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.5.0';
+var HUB_EXPECTED_SERVER = '0.1.5.1';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
