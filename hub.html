@@ -1341,7 +1341,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.4.4">Confirmation Hub <span class="hver">0.1.4.4</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.4.5">Confirmation Hub <span class="hver">0.1.4.5</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4632,7 +4632,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.4.4';
+var HUB_EXPECTED_SERVER = '0.1.4.5';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6578,9 +6578,18 @@ function qrPaint(i){ var el = document.getElementById('qr-'+i); if(el) el.innerH
 function qrToggle(i){ var q = qrState(i); q.open = !q.open; q.err = ''; q.ok = ''; qrPaint(i); if(q.open){ var t = document.getElementById('qr-ta-'+i); if(t) t.focus(); } }
 function qrFill(i){
   var g = RPL.groups[i], q = qrState(i), m = MESSAGES[q.tpl]; if(!m) return;
+  var sl = q.slots && QR_SLOT_KINDS[q.tpl] && RPL.server && RPL.server.openSlots;     /* 0.1.4.5: 3 real openings (server) */
+  if(sl && sl[q.lang] && sl[q.lang].length >= 3 && firstName(g.e.client)){ q.text = qrSlotsText(firstName(g.e.client), q.lang, sl[q.lang]); q.slotsText = q.text; q.dirty = false; return; }
+  q.slotsText = '';
   q.text = fillMessage(m[q.lang], {client:g.e.client, slot:g.e.slot, loc:g.e.loc}, g.e.date, q.lang); q.dirty = false;
 }
-function qrTpl(i, id){ var q = qrState(i); q.tpl = id; if(id) qrFill(i); qrPaint(i); }
+var QR_SLOT_KINDS = {rp_resched:1, rp_sick:1, rp_cancel_save:1, rp_time_check:1};
+function qrSlotsText(name, lang, L){
+  return lang === 'es'
+    ? '¡Hola, '+name+'! Claro, con gusto te ayudamos a reagendar. Ahora mismo tenemos espacios disponibles el '+L[0]+', '+L[1]+' o '+L[2]+' — ¿alguno de estos te funciona?'
+    : 'Hi '+name+'! Of course, we\'d be happy to help you reschedule. We currently have openings on '+L[0]+', '+L[1]+', or '+L[2]+' — do any of those work for you?';
+}
+function qrTpl(i, id){ var q = qrState(i); q.tpl = id; q.slots = false; if(id) qrFill(i); qrPaint(i); }
 function qrLang(i, l){ var q = qrState(i); q.lang = l; if(q.tpl && !q.dirty) qrFill(i); else if(q.tpl && confirm('Replace the text with the '+l.toUpperCase()+' version of the template?')) qrFill(i); qrPaint(i); }
 function qrType(i, v){
   var q = qrState(i); q.text = v; q.dirty = true;
@@ -6590,6 +6599,7 @@ function qrType(i, v){
 function qrSend(i){
   var g = RPL.groups[i], q = qrState(i), e = g.e, text = q.text.trim();
   if(q.busy || !text) return;
+  if(q.slotsText && !confirm('Send these 3 openings to '+firstName(e.client)+'?\n\n'+text)) return;   /* 0.1.4.5: suggested openings need a confirm */
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   q.busy = true; q.err = ''; qrPaint(i);
   var qloc = e.watch ? ((RPL.server.sendLocs||[])[0] || 'brickell') : e.loc;
@@ -8375,7 +8385,7 @@ function rpSuggest(text){
   if(it === 'cancel') return /reschedul|reagend|another|otro d|other day|different day/.test(s) ? 'rp_resched' : 'client_cancel';
   return '';
 }
-function qrSuggest(i, id){ var q = qrState(i); q.open = true; q.tpl = id; q.err = ''; q.ok = ''; qrFill(i); qrPaint(i); }
+function qrSuggest(i, id){ var q = qrState(i); q.open = true; q.tpl = id; q.slots = !!QR_SLOT_KINDS[id]; q.err = ''; q.ok = ''; qrFill(i); qrPaint(i); }
 
 /* ---- Vagaro check: buttons on each difference (Day Board → 📥) ---- */
 function vcAct(btn, n, act){
