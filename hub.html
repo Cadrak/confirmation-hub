@@ -599,7 +599,6 @@ table.wk td{text-align:center;padding:8px 4px;border-radius:8px;font-size:15px;f
 table.wk td b{font-size:17px}
 table.wk td span{font-size:11.5px;font-weight:600;opacity:.65}
 table.wk td .wk-l2 span,table.wk td .wk-l3 span{font:inherit;opacity:1}
-table.wk tr.wk-fill td .wk-l3{font-size:10.5px;font-weight:600;opacity:.75}
 .wk-open{background:var(--green);color:#2e7d4f}
 .wk-tight{background:var(--orange);color:#8a5a10}
 .wk-full{background:var(--red);color:#a03636}
@@ -1058,7 +1057,7 @@ button.sqp{cursor:pointer}
   #weekgrid table.wk .wks{display:inline;opacity:1}
   #weekgrid table.wk td .wk-l1 span{display:block;font-size:9.5px;opacity:.75}
   #weekgrid table.wk td .wk-l1 span.og{display:inline;font-size:10.5px;opacity:1}
-  #weekgrid table.wk td .wk-l2,#weekgrid table.wk td .wk-l3,#weekgrid table.wk tr.wk-fill td .wk-l3{font-size:9.5px;letter-spacing:-.2px}
+  #weekgrid table.wk td .wk-l2,#weekgrid table.wk td .wk-l3{font-size:9.5px;letter-spacing:-.2px}
   #weekgrid table.wk td .wk-l2 span,#weekgrid table.wk td .wk-l3 span{font-size:inherit}
   #weekgrid table.wk td .wk-lk{display:block;border:0;background:none;padding:0;margin-top:1px;font-size:9px;letter-spacing:-.4px}
   #weekgrid table.wk tr.wk-tot td.wk-t{font-size:9.5px;letter-spacing:-.3px}
@@ -1460,7 +1459,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.6.7">Confirmation Hub <span class="hver">0.1.6.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.6.8">Confirmation Hub <span class="hver">0.1.6.8</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -5010,7 +5009,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.6.7';
+var HUB_EXPECTED_SERVER = '0.1.6.8';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -7934,11 +7933,13 @@ function overlayLocal(rows, days){
   });
   return out;
 }
+/* on copies: unpackMeta takes the tags out of the notes, and these rows are read again on every repaint
+   (0.1.6.8: the second paint lost #DEP, language and phone) */
 function buildWeekData(st){
   st.data = {};
   st.days.forEach(function(date){
     st.data[date] = st.remote.rows.filter(function(r){
-      return r.date===date && (r.client||'').trim() && !r.blocked; }).map(unpackMeta);
+      return r.date===date && (r.client||'').trim() && !r.blocked; }).map(function(r){ return unpackMeta(Object.assign({}, r)); });
   });
 }
 /* espera (máx. ~10 s) a que terminen los guardados en curso antes de leer la hoja */
@@ -8012,6 +8013,7 @@ function wkCacheRestore(){
   try{
     var c = JSON.parse(localStorage.getItem('solea_week_cache')||'null'), days = weekDates();
     if(!c || !c.remote || !c.days || c.days.join() !== days.join() || Date.now() - c.at > 12*3600e3) return;
+    if((c.remote.rows||[]).some(function(r){ return 'dep' in r; })) return;      /* saved by an older hub, without the tags */
     WEEK.days = days; WEEK.loc = LOC_ID; WEEK.remote = {rows: overlayLocal(c.remote.rows||[], days), targets: c.remote.targets||{}};
     buildWeekData(WEEK); WEEK.syncedAt = c.at;
   }catch(e){}
@@ -8057,7 +8059,7 @@ function weekCell(date, slot, locOverride){
     return CONFIRMED_STATUSES.indexOf(r.status) !== -1;
   }).length;
   var cap = Math.max(0, t - blocked);
-  var paid = list.filter(function(r){ return r.dep; }).length;
+  var paid = list.filter(function(r){ return r.dep || /#DEP\b/i.test(r.notes||''); }).length;
   return {cap:cap, target:t, booked:list.length, confirmed:conf, paid:paid, blocked:blocked, locked:cap > 0 && list.length >= cap && conf >= list.length};
 }
 /* phone labels for the Week tab: "Sat" (short weekday) and "Nov 27 → Dec 2" */
@@ -8081,13 +8083,13 @@ function weekCardHtml(loc, clickable){
       + '<span class="wkm">' + (isToday ? 'Today' : wkShortDay(d)) + '<br>' + (+d.split('-')[2]) + '</span></th>';
   });
   html += '</tr>';
-  var totCap=[], totBk=[], totCf=[], totFree=[];
-  WEEK.days.forEach(function(){ totCap.push(0); totBk.push(0); totCf.push(0); totFree.push(0); });
+  var totCap=[], totBk=[], totCf=[];
+  WEEK.days.forEach(function(){ totCap.push(0); totBk.push(0); totCf.push(0); });
   slots.forEach(function(slot){
     html += '<tr><td class="wk-t">'+slot+'</td>';
     WEEK.days.forEach(function(date,i){
       var c = weekCell(date, slot, loc);
-      totCap[i]+=c.cap; totBk[i]+=c.booked; totCf[i]+=c.confirmed; totFree[i]+=Math.max(0, c.cap-c.booked);
+      totCap[i]+=c.cap; totBk[i]+=c.booked; totCf[i]+=c.confirmed;
       if(c.cap===0){ html += '<td class="wk-x" title="Closed / blocked"></td>'; return; }
       var free = c.cap - c.booked;
       var cls = free<=0 ? 'wk-full' : (free===1 ? 'wk-tight' : 'wk-open');
@@ -8104,13 +8106,6 @@ function weekCardHtml(loc, clickable){
     var og = (WEEK.data[d]||[]).filter(function(r){ return r.loc===loc && !isGridSlot(loc, r.slot) && !offBook(r.status); }).length;
     html += '<td><div class="wk-l1"><b>'+totBk[i]+'/'+totCap[i]+'</b>'+(og?'<span class="og" style="color:#ffd76a;opacity:1"> +'+og+'</span>':'')+'</div>'
       + '<div class="wk-l2">'+totCf[i]+' '+wkWord('confirmed','conf.')+'</div></td>';
-  });
-  /* Fill %: same colours and limits as the capacity bar of the Day Board (red = full, amber = 2 or fewer left) */
-  html += '</tr><tr class="wk-fill"><td class="wk-t">Fill %</td>';
-  WEEK.days.forEach(function(d,i){
-    var free = totFree[i];
-    html += totCap[i] ? '<td class="'+(free<=0 ? 'wk-full' : free<=2 ? 'wk-tight' : 'wk-open')+'"><div class="wk-l1"><b>'+Math.round(totBk[i]/totCap[i]*100)+'%</b></div><div class="wk-l3">of target</div></td>'
-      : '<td class="wk-t" title="Closed / blocked">—</td>';
   });
   html += '</tr></table>';
   var gaps = totCap.reduce(function(a,c,i){ return a + (c - totBk[i]); }, 0);
