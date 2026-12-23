@@ -1414,7 +1414,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.5.6">Confirmation Hub <span class="hver">0.1.5.6</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.5.7">Confirmation Hub <span class="hver">0.1.5.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4896,7 +4896,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.5.6';
+var HUB_EXPECTED_SERVER = '0.1.5.7';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -5745,8 +5745,8 @@ function cardToPng(html){
     }, function(e){ document.body.removeChild(host); throw e; });
   });
 }
-function reportCfgFetch(station){
-  return fetchT(WEBAPP_URL+'?action=reportcfg'+(station?'&station=1':'')+kq(), {}, 45000).then(function(r){ return r.json(); })
+function reportCfgFetch(station, free){
+  return fetchT(WEBAPP_URL+'?action=reportcfg'+(station?'&station=1':'')+(free?'&free=1':'')+kq(), {}, 45000).then(function(r){ return r.json(); })
     .then(function(d){ if(d && d.error === 'key'){ authFail(); throw new Error('key'); } return d; });
 }
 function tgUpload(b64, caption, bt){
@@ -5770,11 +5770,11 @@ function repPack(track, cfg){
     return cards;
   });
 }
-function sendPack(track, cfg, onEach){
+function sendPack(track, cfg, onEach, preset){
   return repPack(track, cfg).then(function(cards){
     var chain = Promise.resolve(), n = 0;
-    var bid = (Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0, 8);
-    var blabel = (track === 'next' ? 'Next-Day' : 'Same-Day') + ' report · ' + hhmm() + ' Miami';
+    var bid = preset && preset.bid ? preset.bid : (Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0, 8);
+    var blabel = preset && preset.label ? preset.label : (track === 'next' ? 'Next-Day' : 'Same-Day') + ' report · ' + hhmm() + ' Miami';
     cards.forEach(function(c, i){
       chain = chain.then(function(){ return cardToPng(c.html); }).then(function(b64){ return tgUpload(b64, c.caption, {id:bid, i:i, n:cards.length, label:blabel}); }).then(function(){ n++; if(onEach) onEach(); });
     });
@@ -5815,7 +5815,9 @@ function stationDone(){
 }
 function stationTick(){ if(MGR) return;
   if(!STATION.on || !online() || !AUTH.ok) return;
-  reportCfgFetch(true).then(function(cfg){           /* every minute: also tells the server this station is alive */
+  var free = !STATION.busy && !document.getElementById('report-modal').classList.contains('open');
+  reportCfgFetch(true, free).then(function(cfg){     /* every minute: also tells the server this station is alive */
+    if(cfg && cfg.req && cfg.telegram && !STATION.busy){ stationReq(cfg.req, cfg); return; }   /* 0.1.5.7: /enviar_reportes package */
     if(!cfg || !cfg.enabled || !cfg.telegram || STATION.busy) return;
     if(document.getElementById('report-modal').classList.contains('open')) return;
     if(stationWeekly()) return;                        /* v2.3.56: Monday 9:00 weekly show-rate picture */
@@ -5828,6 +5830,17 @@ function stationTick(){ if(MGR) return;
     });
     if(entry) stationRun(entry);
   }).catch(function(){});
+}
+/* 0.1.5.7 — /enviar_reportes in Telegram: the server hands this station the package once (same batch as the Vagaro screenshot).
+   If nothing could be uploaded, the server is told right away and sends the text version instead. */
+function stationReq(rq, cfg){
+  STATION.busy = true; var sent = 0;
+  sendPack(rq.track === 'next' ? 'next' : 'same', cfg, function(){ sent++; }, {bid:rq.bid, label:rq.label})
+    .then(function(n){ toast('Reports package pictures sent to Telegram ('+n+')'); })
+    .catch(function(err){
+      toast('⚠ Report pictures failed: '+err.message+(sent ? '' : ' — the text version will be sent instead'));
+      return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'repreqfail', batch:rq.bid}))}, 45000).catch(function(){});
+    }).then(function(){ STATION.busy = false; });
 }
 function stationSlot(action, key){
   return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:action, slot:key}))}, 45000).then(function(r){ return r.json(); });
