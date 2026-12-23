@@ -1276,6 +1276,25 @@ html.mgr .rtool{display:none!important}
 .lv-mini span{font-size:11.5px;color:var(--gray)}
 .lv-empty{background:#f4f9f9;border-radius:12px;padding:16px;text-align:center;color:var(--gray);font-size:13px}
 .lv-src th:first-child,.lv-src td:first-child{width:30%}
+.sri{grid-column:1/-1}
+.sri h3 .sri-copy{margin-left:auto}
+.sri-row{border-top:1px solid #f1f5f5;padding:10px 0 4px;margin-top:8px}
+.sri-t{font-weight:600;font-size:13.5px;margin-bottom:6px}
+.sri-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sri-pair div{background:#f4f9f9;border-radius:12px;padding:10px 12px;min-width:0}
+.sri-pair div.win{background:#e3f4ec;box-shadow:inset 0 0 0 1.5px #9fd3b8}
+.sri-pair b{display:block;font-size:24px;line-height:1.1;color:var(--primary-dark)}
+.sri-pair span{font-size:12px;color:var(--gray)}
+.sri-at{margin-top:8px}
+.mrun{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;min-width:0}
+.mrun .mr{display:inline-flex;align-items:center;gap:5px;border:1px solid #e3eeee;border-radius:999px;padding:4px 10px;font-size:12px;background:#fff;cursor:pointer;white-space:nowrap;max-width:100%;color:inherit}
+.mrun .mr.g{background:#e9f7ef;border-color:#b9e2c9;color:#1d6b43}
+.mrun .mr.y{background:#fff6e0;border-color:#f0d590;color:#8a5a00}
+.mrun .mr.n{background:#f3f5f5;color:#7a8a8a}
+#board .drow.mr-flash{box-shadow:0 0 0 2px #f0c24b;border-radius:10px}
+.mrun .mr-h{font-size:11.5px;color:var(--gray);align-self:center;margin-right:2px}
+html.mgr .mrun{display:none!important}
+@media (max-width:640px){.sri-pair b{font-size:21px}.mrun .mr{font-size:11.5px;padding:4px 8px}}
 @media (max-width:760px){
   .lv-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lv-mini b{font-size:20px}
@@ -1345,7 +1364,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.4.7">Confirmation Hub <span class="hver">0.1.4.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.4.8">Confirmation Hub <span class="hver">0.1.4.8</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1393,6 +1412,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     </div>
     <div class="daycap" id="daycap"></div>
     <div class="avail" id="avail"></div>
+    <div class="mrun" id="mrun" style="display:none"></div>
     <div class="nr-panel" id="imp-panel" style="display:none"></div>
     <div class="nr-panel" id="nr-panel" style="display:none"></div>
     <div class="bfilt" id="board-filters"></div>
@@ -2728,7 +2748,7 @@ function cinfoBtn(phone, name){
   return '<button type="button" class="cinfo-btn" title="Client history & recent messages" onclick="event.stopPropagation();openClientCard(\''+esc(phone)+'\',\''+esc(String(name||'').replace(/'/g,"\\'"))+'\')">i</button>';
 }
 function renderBoard(){
-  renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); dpillSet('bdate', bdate());
+  renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); mrPaint(); dpillSet('bdate', bdate());
   var html='', filtering = (!MGR && BOARD_FILTER !== 'all'), shownRows = 0;
   SLOTS[LOC_ID].forEach(function(slot){
     var s = slotStats(slot), count = s.target;
@@ -3134,7 +3154,53 @@ function lvBlocks(d, names){
   else h += '<div class="lv-mini"><div><b>'+w[0]+'</b><span>Entered</span></div><div><b>'+w[1]+'</b><span>Replied · '+lvPct(w[1], w[0])+'</span></div>'
     + '<div><b>'+w[2]+'</b><span>Rebooked · '+lvPct(w[2], w[0])+'</span></div><div><b>'+w[3]+'</b><span>Showed · '+lvPct(w[3], w[0])+'</span></div></div>'
     + '<div class="lv-k" style="margin-top:6px">Recovery = rebooked out of everyone who entered Winback.</div>';
-  return h + '</div>';
+  h += '</div>';
+  return h + lvInsights(d.insights);   /* Tanda 18 — 🧠 show-rate insights (managers too) */
+}
+/* ================================================================
+   🧠 Show Rate Insights — Tanda 18 (0.1.4.8) · Andres F
+   Server: srInsights_ (Brickell, last 30 days, NR only, Booked = Showed + No-show + Canceled same day,
+   off-grid times included; cached 10 min). Not filtered by agent (the roster has no agent per visit).
+   ================================================================ */
+function sriF(x){ return x && x.b ? Math.round(x.s/x.b*100)+'% ('+x.s+'/'+x.b+')' : '— (0)'; }
+function sriP(x){ return x && x.b ? Math.round(x.s/x.b*100) : -1; }
+function sriLines(ins){
+  if(!ins || !ins.tot) return [];
+  var src = (ins.src||[]).filter(function(x){ return x.b >= 3; }), best = src[0], worst = src.length > 1 ? src[src.length-1] : null;
+  var gap = function(a, b){ var pa = sriP(a), pb = sriP(b); return pa < 0 || pb < 0 ? '' : ' → '+(pa >= pb ? '+' : '−')+Math.abs(pa-pb)+' pts'; };
+  return [
+    'Deposit: With $25 deposit '+sriF(ins.dep.y)+' vs. No deposit '+sriF(ins.dep.n)+gap(ins.dep.y, ins.dep.n),
+    '2-day flow: Got the 2-days-before text '+sriF(ins.d2.y)+' vs. Booked last minute '+sriF(ins.d2.n)+gap(ins.d2.y, ins.d2.n),
+    best ? 'Source: Best '+best.n+' '+sriF(best)+(worst ? ' · Worst '+worst.n+' '+sriF(worst) : ' (only one source with 3+ visits)') : 'Source: not enough visits yet (needs 3+ per source)'];
+}
+function sriText(){
+  var ins = (LV.d||{}).insights; if(!ins || !ins.tot) return '';
+  return ['🧠 *Show rate insights · Solea Brickell*', 'Last 30 days ('+ins.from+' to '+ins.to+') · overall '+sriF(ins.tot), '(NR consultations only · Booked = Showed + No-show + Canceled same day)', '']
+    .concat(sriLines(ins).map(function(l){ return '• '+l; })).join('\n');
+}
+function sriCopy(){ var t = sriText(); if(t) copyText(t, 'sri-copy', '📋 Copy insights'); }
+function lvInsights(ins){
+  var h = '<div class="lv-card sri"><h3>🧠 Show rate insights <span class="lv-sub">Brickell · last 30 days · NR only</span>'
+    + (ins && ins.tot && ins.tot.b ? '<button class="btn ghost sm sri-copy" id="sri-copy" onclick="sriCopy()" title="Copies the 3 conclusions in English, ready for WhatsApp">📋 Copy insights</button>' : '') + '</h3>';
+  if(!ins || ins.error) return h + '<div class="lv-empty">'+(ins && ins.error ? 'Could not calculate right now.' : 'Loading…')+'</div></div>';
+  if(!ins.tot || !ins.tot.b) return h + '<div class="lv-empty">No closed NR consultations in the last 30 days yet.</div></div>';
+  var pair = function(t, a, al, b, bl){
+    var pa = sriP(a), pb = sriP(b), win = pa >= 0 && pb >= 0 && pa !== pb ? (pa > pb ? 'a' : 'b') : '';
+    return '<div class="sri-row"><div class="sri-t">'+t+'</div><div class="sri-pair">'
+      + '<div class="'+(win==='a'?'win':'')+'"><b>'+(pa<0?'—':pa+'%')+'</b><span>'+al+' · '+(a.s||0)+'/'+(a.b||0)+'</span></div>'
+      + '<div class="'+(win==='b'?'win':'')+'"><b>'+(pb<0?'—':pb+'%')+'</b><span>'+bl+' · '+(b.s||0)+'/'+(b.b||0)+'</span></div></div></div>';
+  };
+  h += '<div class="lv-k">Overall: <b>'+sriF(ins.tot)+'</b> · Booked = Showed + No-show + Canceled same day (off-grid times included)</div>';
+  h += pair('💳 Deposit', ins.dep.y, 'With $25 deposit', ins.dep.n, 'No deposit');
+  h += pair('📆 2-day flow', ins.d2.y, 'Got 2-days-before text', ins.d2.n, 'Booked last minute');
+  var src = ins.src || [], ok = src.filter(function(x){ return x.b >= 3; });
+  h += '<div class="sri-row"><div class="sri-t">📣 By source <span class="lv-sub">best and worst among sources with 3+ visits</span></div>';
+  if(!src.length) h += '<div class="lv-empty">No data.</div>';
+  else h += '<div class="lv-bars">' + src.map(function(x){
+      var tag = ok.length > 1 && x.n === ok[0].n ? ' 🏆' : ok.length > 1 && x.n === ok[ok.length-1].n ? ' ⚠️' : '';
+      return '<div><span class="lb">'+esc(x.n)+tag+(x.b < 3 ? ' <span class="lv-sub">(few)</span>' : '')+'</span><i style="width:'+Math.max(4, Math.round(x.p*0.6))+'px"></i><b>'+x.p+'%</b><span class="lv-sub">'+x.s+'/'+x.b+'</span></div>';
+    }).join('') + '</div>';
+  return h + '</div><div class="lv-k sri-at">Calculated '+esc(ins.at||'')+(ins.cached ? ' (saved copy, refreshes every 10 min)' : '')+'</div></div>';
 }
 function lvSummary(){
   var d = LV.d || {}, P = lvPeriod(), names = d.agents || [];
@@ -4655,7 +4721,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.4.7';
+var HUB_EXPECTED_SERVER = '0.1.4.8';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8303,6 +8369,7 @@ function healthCalc(d){
 function healthPaint(d){
   var b = byId('health-dot'); if(!b || MGR) return;
   var bad = healthCalc(d); HEALTH.bad = bad; HEALTH.at = Date.now();
+  if(d && !d.offline) { HEALTH.d = d; try { mrPaint(); } catch(eM){} }   /* Tanda 18: Morning Run bar */
   b.style.display = '';
   b.className = 'hpill ' + (bad.length ? 'bad' : 'ok');
   b.innerHTML = bad.length ? '⚠<span class="hp-t"> '+bad.length+' issue'+(bad.length===1?'':'s')+'</span>' : '●<span class="hp-t"> System OK</span>';
@@ -8318,6 +8385,78 @@ function healthOpen(){ if(MGR) return; SET_TAB = 'system'; openSettings(); }
 setTimeout(loadHealth, 8000);
 setInterval(loadHealth, 5*60000);
 
+/* ================================================================
+   ✅ Morning Run Progress — Tanda 18 (0.1.4.8) · Andres F
+   Day Board, only when it shows TODAY (Miami), owner view only (hidden in .mgr).
+   📥 Vagaro file since 8 PM yesterday (server importedToday_) · 🌐 language hints to check (#LSUG) ·
+   🏷️ active clients with no Source · 🛫 pre-flight 8:30 (PF_DONE) · 📤 auto texts sent today (9:00 / 9:30 / 10:00).
+   Uses the status the hub already loads every 5 min (loadHealth) + the rows on screen. Nothing is sent from here.
+   ================================================================ */
+var MR_OFF = {'Canceled':1, 'Rescheduled':1, 'Moved':1};
+function mrActive(){
+  return Object.keys(rows).map(function(k){ return {k:k, r:rows[k]}; }).filter(function(x){
+    var r = x.r; return (r.client||'').trim() && !r.blocked && !MR_OFF[r.status] && r.status !== CSR && r.status !== CXSD;
+  });
+}
+function mrSentToday(last, ids){
+  var n = 0, t = todayMiami();
+  ids.forEach(function(id){ var x = last && last[id]; if(x && x.at && ymd(new Date(new Date(x.at).toLocaleString('en-US',{timeZone:'America/New_York'}))) === t) n += (+x.sent || 0); });
+  return n;
+}
+function mrPaint(){
+  var el = byId('mrun'); if(!el) return;
+  if(MGR || bdate() !== todayMiami()){ el.style.display = 'none'; return; }
+  var d = (typeof HEALTH !== 'undefined' && HEALTH && HEALTH.d) || {}, m = d.morning || {}, now = miamiNow(), nm = now.getHours()*60 + now.getMinutes(), pills = [];
+  var pill = function(cls, txt, title, act){ pills.push('<button type="button" class="mr '+cls+'" title="'+esc(title)+'" onclick="mrGo(\''+act+'\')">'+txt+'</button>'); };
+  var known = !!d.morning && !m.error;
+  /* 1) Vagaro */
+  if(!known) pill('n', '📥 Vagaro …', 'Checking the import log…', 'imp');
+  else if(m.imp) pill('g', '📥 Vagaro ✓', 'A Vagaro appointments file was imported since 8 PM yesterday.', 'imp');
+  else pill('y', '📥 Vagaro missing', 'No Vagaro appointments file imported since 8 PM yesterday. Run the morning export (Drive: Solea Imports/Brickell).', 'imp');
+  /* 2) languages + 3) source */
+  var act = mrActive(), lang = act.filter(function(x){ return lsugOf(x.r.notes) && !/#LLOCK/.test(x.r.notes||''); }), src = act.filter(function(x){ return !(x.r.source||'').trim(); });
+  pill(lang.length ? 'y' : 'g', '🌐 Languages '+(lang.length ? lang.length+' to check' : '✓'), lang.length ? lang.length+' client(s) with a language hint to check (tap to go to the first one).' : 'No language hints left to check today.', 'lang');
+  pill(src.length ? 'y' : 'g', '🏷️ Source '+(src.length ? src.length+' missing' : '✓'), src.length ? src.length+' active client(s) today without Source (tap to go to the first one). Face/Body: Face unless #BODY.' : 'Every active client today has a Source.', 'src');
+  /* 4) pre-flight */
+  var at = m.pfAt || 510, atL = Math.floor(at/60)+':'+String(at%60).padStart(2,'0');
+  if(!known) pill('n', '🛫 Pre-flight …', '', 'sys');
+  else if(m.pf) pill('g', '🛫 Pre-flight ✓', 'The '+atL+' AM pre-flight went out today.', 'sys');
+  else if(!m.pfOn || !m.pfDay) pill('n', '🛫 Pre-flight off', 'No pre-flight today (automatic confirmations off or not a send day).', 'sys');
+  else if(nm < at) pill('n', '🛫 Pre-flight '+atL, 'Goes out at '+atL+' AM Miami.', 'sys');
+  else if(nm >= at + 25) pill('y', '🛫 Pre-flight not sent', 'The '+atL+' AM pre-flight did not go out today — check Settings → System.', 'sys');
+  else pill('n', '🛫 Pre-flight '+atL+'…', 'Due now.', 'sys');
+  /* 5) auto texts */
+  var last = (d.auto||{}).last || {}, g = [mrSentToday(last, ['sd_reminder']), mrSentToday(last, ['d1_final','d1_noconf','d1_noconf_nodep']), mrSentToday(last, ['d2_confirm','d2_confirm_sun'])], tot = g[0]+g[1]+g[2];
+  var tip = '9:00 same day: '+g[0]+' · 9:30 day before: '+g[1]+' · 10:00 two days before: '+g[2];
+  if(!known) pill('n', '📤 Auto texts …', '', 'sys');
+  else if(d.sending && d.sending.enabled === false) pill('n', '📤 Auto texts paused', 'Sending is switched OFF on the server. '+tip, 'sys');
+  else if(tot) pill('g', '📤 Auto texts '+g.join(' · '), tip, 'sys');
+  else if(nm < 9*60) pill('n', '📤 Auto texts 9:00', 'First automatic texts at 9:00 AM Miami.', 'sys');
+  else if(nm >= 10*60+15) pill('y', '📤 Auto texts 0 sent', 'No automatic texts recorded today. '+tip, 'sys');
+  else pill('n', '📤 Auto texts '+g.join(' · '), tip, 'sys');
+  el.innerHTML = '<span class="mr-h">✅ Morning run</span>' + pills.join('');
+  el.style.display = '';
+}
+function mrScrollTo(k){
+  var r = document.querySelector('#board .drow[data-k="'+k+'"]'); if(!r) return false;
+  r.scrollIntoView({behavior:'smooth', block:'center'}); r.classList.add('mr-flash'); setTimeout(function(){ r.classList.remove('mr-flash'); }, 1600); return true;
+}
+function mrGo(what){
+  if(what === 'imp'){
+    var p = byId('imp-panel');
+    if(p && p.style.display !== 'none'){ if(!IMPS.open) impToggle(); p.scrollIntoView({behavior:'smooth', block:'start'}); }
+    else toast((typeof HEALTH !== 'undefined' && HEALTH.d && HEALTH.d.morning && HEALTH.d.morning.imp) ? '📥 Vagaro file imported — nothing left to review' : '📥 No Vagaro file since 8 PM yesterday: run the morning export to Drive (Solea Imports/Brickell)');
+    return;
+  }
+  if(what === 'lang' || what === 'src'){
+    var act = mrActive().filter(function(x){ return what === 'lang' ? (lsugOf(x.r.notes) && !/#LLOCK/.test(x.r.notes||'')) : !(x.r.source||'').trim(); });
+    if(!act.length){ toast('✓ Nothing to fix'); return; }
+    if(BOARD_FILTER !== 'all'){ BOARD_FILTER = 'all'; renderBoard(); }
+    mrScrollTo(act[0].k);
+    return;
+  }
+  SET_TAB = 'system'; openSettings();
+}
 /* ---- client search (all dates, by name or phone) ---- */
 var SRCH = {seq:0, t:0, q:'', d:null};
 function openSearch(){
