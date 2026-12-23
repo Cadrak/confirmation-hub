@@ -1263,6 +1263,26 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
   .ins-grid{grid-template-columns:1fr}
   .cinfo-btn{width:22px;height:22px;font-size:12px}
 }
+/* 0.1.6.0 — phone Day Board: quick bar + touch actions on each card (PC unchanged; never in the manager view) */
+.mqb,.mact{display:none}
+@media(max-width:760px){
+  .mqb{display:flex;gap:6px;margin:8px 0 2px}
+  .mqb button,.mact button{min-height:44px;min-width:0;box-sizing:border-box;border:1px solid #cfe3e2;border-radius:12px;background:#fff;color:var(--dark);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12.5px;padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mqb button{flex:1 1 0}
+  .mqb .mqb-p{flex:1.5 1 0}
+  .mqb button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+  .bf-chip[data-f=pend]{display:none}
+  html:not(.mgr) .boardbar #trk-same,html:not(.mgr) .boardbar #trk-next{display:none}     /* Today / Tomorrow live in the quick bar */
+  .mline .m-ghl{min-height:44px;min-width:44px;margin-left:auto;padding:0 4px;border:1px solid #cfe3e2;border-radius:10px;background:#fff;color:var(--dark);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;cursor:pointer;flex:0 0 auto}
+  .drow .mline .m-ghl + .ed{margin-left:0}
+  .drow .mline:has(.m-ghl){gap:4px}
+  .drow .mline:has(.m-ghl) .mph{font-size:12px}
+  .drow .mline:has(.m-ghl) .msrc{padding:1px 4px;font-size:10px}
+  .mact{display:flex;gap:6px;flex-basis:100%;min-width:0;padding:2px 0 4px}
+  .mact button{flex:1 1 0}
+  .mact .ma-ok{background:var(--green);border-color:var(--green-b);color:#1c6b46}
+}
+html.mgr .mqb,html.mgr .mact,html.mgr .m-ghl{display:none!important}
 /* v2.3.78 — ⭐ Review / ↻ Reschedule buttons, GHL Monitor tab, Reschedule window */
 .rtool{background:none;border:1px solid #cfe3e2;border-radius:8px;height:30px;min-width:30px;cursor:pointer;font-size:14px;color:var(--primary-dark);padding:0 6px}
 .rtool:hover{background:var(--primary-soft)}
@@ -1414,7 +1434,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.5.9">Confirmation Hub <span class="hver">0.1.5.9</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.6.0">Confirmation Hub <span class="hver">0.1.6.0</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1465,6 +1485,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="mrun" id="mrun" style="display:none"></div>
     <div class="nr-panel" id="imp-panel" style="display:none"></div>
     <div class="nr-panel" id="nr-panel" style="display:none"></div>
+    <div class="mqb" id="board-quick"></div>
     <div class="bfilt" id="board-filters"></div>
     <div id="board"></div>
   </div>
@@ -2787,7 +2808,8 @@ function boardMatchesFilter(r, m){
 function renderBoardFilters(){
   var el = document.getElementById('board-filters');
   if(!el) return;
-  if(MGR){ el.innerHTML = ''; return; }
+  var qb = byId('board-quick');
+  if(MGR){ el.innerHTML = ''; if(qb) qb.innerHTML = ''; return; }
   var cnt = {all:0, pend:0, nodep:0, noph:0, fd:0};
   Object.keys(rows).forEach(function(k){
     var r = rows[k];
@@ -2805,9 +2827,27 @@ function renderBoardFilters(){
     ['all','All'], ['pend','Pending'], ['nodep','No deposit'], ['noph','No phone'], ['fd','Front Desk']
   ];
   el.innerHTML = defs.map(function(d){
-    return '<button type="button" class="bf-chip'+(BOARD_FILTER===d[0]?' on':'')+'" onclick="setBoardFilter(\''+d[0]+'\')">'
+    return '<button type="button" data-f="'+d[0]+'" class="bf-chip'+(BOARD_FILTER===d[0]?' on':'')+'" onclick="setBoardFilter(\''+d[0]+'\')">'
       + d[1] + ' <span class="bf-n">'+cnt[d[0]]+'</span></button>';
   }).join('');
+  renderQuickBar(cnt.pend);
+}
+/* phone: Pending only + Today / Tomorrow */
+function renderQuickBar(pend){
+  var el = byId('board-quick'); if(!el) return;
+  var d = bdate(), on = BOARD_FILTER === 'pend';
+  el.innerHTML = '<button type="button" class="mqb-p'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="setBoardFilter(\''+(on?'all':'pend')+'\')">Pending only ('+pend+')</button>'
+    + '<button type="button" class="'+(d===trackDate('same')?'on':'')+'" onclick="setTrack(\'same\')">Today</button>'
+    + '<button type="button" class="'+(d===trackDate('next')?'on':'')+'" onclick="setTrack(\'next\')">Tomorrow</button>';
+}
+/* phone: one-tap status (with Undo) and the client's GHL chat, by current status */
+function mAct(m, r, slot, i){
+  if(MGR) return '';
+  var k = slot+'|'+i, b = function(st, label, cls){ return '<button type="button" class="'+(cls||'')+'" onclick="quickStatus(\''+k+'\',\''+st+'\')">'+label+'</button>'; }, h = '';
+  if(r.status === 'Confirmed' || r.status === 'No confirmation required') h = b('Showed','Showed','ma-ok') + b('No-show','No-show');
+  else if(DONE_STATUSES.indexOf(r.status) === -1 && !offBook(r.status)) h = b('Confirmed','✓ Confirm','ma-ok') + (r.status === 'Left VM' ? '' : b('Left VM','Left VM'));
+  if(h && m.phone) h += '<button type="button" onclick="openConv(\''+esc(m.phone)+'\')">Open in GHL</button>';
+  return h ? '<div class="mact">'+h+'</div>' : '';
 }
 function cinfoBtn(phone, name){
   if(MGR || !phone) return '';
@@ -3464,14 +3504,16 @@ function isMobile(){ return !!(MOB_MQ && MOB_MQ.matches); }
 function stBlank(){ return isMobile() ? 'Pending' : '— status —'; }
 function mStCls(r){ return ' rz-'+(ST_CLS[r.status] || 'st-none'); }        /* left colour stripe on phones (--stc) */
 function mLine(m, r, slot, i){
+  var acts = mAct(m, r, slot, i);
   var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">no phone</span>';
   return '<div class="mline">' + ph
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
     + '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
       + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>💲</span></label>'
     + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
+    + (acts || MGR || !m.phone ? '' : '<button type="button" class="m-ghl" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">GHL</button>')      /* finished clients: no action row, just the chat */
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
-    + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '');
+    + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '') + acts;
 }
 /* GHL wraps the hub in a section with top padding + white background: on phones, clear them on our ancestors */
 function mobileFit(){
@@ -4896,7 +4938,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.5.9';
+var HUB_EXPECTED_SERVER = '0.1.6.0';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -5503,22 +5545,37 @@ function renderWab(){
     + DAYS_LBL.map(function(dl,i){ var v = String(i+1); return '<label class="set-chk"><input type="checkbox" '+(c.days.indexOf(v)!==-1?'checked':'')+' onchange="wabDay(\''+v+'\',this.checked)"> '+dl+'</label>'; }).join('') + '</div>';
   h += '<div class="set-sub" style="margin-top:12px">Request expiry</div><div class="set-row"><input class="wab-in wab-num" type="number" min="5" max="120" value="'+Number(c.ttl)+'" oninput="WAB.d.ttl=this.value"> <span class="set-note">minutes — if the PC is off, older requests are dropped</span></div>';
   h += '</div></div>';
+  /* 0.1.6.0 — Vagaro routines (independent of the captures: own time and days) */
+  if(c.mrTime){
+    h += '<div class="'+(c.on?'':'wab-off')+'">'
+      + '<div class="set-row" style="margin-top:16px"><span class="set-pill '+(c.mrOn?'st-conf':'st-bad')+'">Morning Run Vagaro '+(c.mrOn?'ON':'OFF')+'</span>'
+      + '<button class="start-btn'+(c.mrOn?' on':'')+'" onclick="wabToggle(\'mrOn\')">'+(c.mrOn?'⛔ Turn Morning Run OFF':'✅ Turn Morning Run ON')+'</button></div>'
+      + '<div class="set-note">Exports from Vagaro, imports to the Hub and completes the notes of today, tomorrow and the day after. You get one summary in Telegram.</div>'
+      + '<div class="'+(c.mrOn?'':'wab-off')+'"><div class="set-row" style="margin-top:8px"><input type="time" aria-label="Morning Run time" value="'+esc(c.mrTime)+'" onchange="WAB.d.mrTime=this.value"> <span class="set-note">Miami time</span></div>'
+      + '<div class="set-row">'+DAYS_LBL.map(function(dl,i){ var v = String(i+1); return '<label class="set-chk"><input type="checkbox" '+((c.mrDays||[]).indexOf(v)!==-1?'checked':'')+' onchange="wabDay(\''+v+'\',this.checked,\'mrDays\')"> '+dl+'</label>'; }).join('')+'</div></div>'
+      + '<div class="set-row" style="margin-top:16px"><span class="set-pill '+(c.ssOn?'st-conf':'st-bad')+'">Vagaro sales → Lead Tracker '+(c.ssOn?'ON':'OFF')+'</span>'
+      + '<button class="start-btn'+(c.ssOn?' on':'')+'" onclick="wabToggle(\'ssOn\')">'+(c.ssOn?'⛔ Turn sales sync OFF':'✅ Turn sales sync ON')+'</button></div>'
+      + '<div class="'+(c.ssOn?'':'wab-off')+'"><div class="set-row"><input type="time" aria-label="Sales sync time" value="'+esc(c.ssTime)+'" onchange="WAB.d.ssTime=this.value"> <span class="set-note">Miami time, every day (last 30 days of sales)</span></div></div>'
+      + '</div>';
+  }
   h += '<div class="set-row" style="margin-top:12px"><button class="btn primary sm" onclick="wabSave()">Save</button></div>';
   h += '<div class="set-sub" style="margin-top:16px">Test</div><div class="set-row"><select class="set-sel" id="wab-day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select>'
     + '<button class="btn dark sm" onclick="wabShot()"'+(c.on?'':' disabled')+'>📸 Take Vagaro shot now</button></div>'
     + '<div class="set-note">The screenshot comes to your Telegram with 📤 / ✖ — nothing goes to WhatsApp until you press 📤.</div>';
   el.innerHTML = h;
 }
-function wabDay(v, on){ var a = WAB.d.days.filter(function(x){ return x !== v; }); if(on) a.push(v); WAB.d.days = a.sort(); }
+function wabDay(v, on, key){ key = key || 'days'; var a = (WAB.d[key]||[]).filter(function(x){ return x !== v; }); if(on) a.push(v); WAB.d[key] = a.sort(); }
 function wabToggle(k){ WAB.d[k] = !WAB.d[k]; wabSave(); }
 function wabSave(){
   var c = WAB.d; if(!c || WAB.busy) return;
   if(!String(c.group||'').trim()){ toast('⚠ Write the WhatsApp group name'); return; }
   if(!c.followReports && !c.schedule.length){ toast('⚠ Add at least one capture time'); return; }
   if(!c.days.length){ toast('⚠ Pick at least one day'); return; }
+  if(c.mrTime && !(c.mrDays||[]).length){ toast('⚠ Morning Run: pick at least one day'); return; }
   WAB.busy = true;
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'wacfgset', agent:AGENT,
-    cfg:{on:c.on, group:String(c.group).trim(), shotOn:c.shotOn, followReports:!!c.followReports, schedule:c.schedule, days:c.days, ttl:Number(c.ttl)}}))})
+    cfg:{on:c.on, group:String(c.group).trim(), shotOn:c.shotOn, followReports:!!c.followReports, schedule:c.schedule, days:c.days, ttl:Number(c.ttl),
+      mrOn:c.mrOn, mrTime:c.mrTime, mrDays:c.mrDays, ssOn:c.ssOn, ssTime:c.ssTime}}))})
     .then(function(r){ return r.json(); })
     .then(function(d){
       WAB.busy = false;
