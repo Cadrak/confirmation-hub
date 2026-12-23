@@ -455,6 +455,9 @@ html.mgr .drow .dname:hover{text-decoration:none;color:inherit}
 .callout-stop{background:var(--red);border:2px solid var(--red-b);color:#8f2f2f;border-radius:12px;padding:10px 14px;font-size:13.5px;margin:8px 0}
 tr.imp-exists td{opacity:.55}
 tr.imp-exists.imp-act td{opacity:1}
+.imp-btns{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px;vertical-align:middle}
+.imp-btns .btn{white-space:nowrap}
+@media (max-width:760px){ .imp-btns{display:flex;margin:6px 0 2px} .imp-btns .btn{min-height:34px;flex:0 0 auto} }
 tr.imp-new td b{color:#1c6b46}
 tr.imp-dup td{background:var(--orange)}
 tr.imp-moved td{background:#fff3d6}
@@ -1341,7 +1344,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.4.5">Confirmation Hub <span class="hver">0.1.4.5</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.4.6">Confirmation Hub <span class="hver">0.1.4.6</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4632,7 +4635,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.4.5';
+var HUB_EXPECTED_SERVER = '0.1.4.6';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -7770,12 +7773,12 @@ function rsMark(btn, n){ if(MGR) return;
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); return; }
-      if(!d || !d.ok){ toast('⚠ '+((d && d.error) || 'Could not update it')); btn.disabled = false; btn.textContent = '🔁 Mark old as Rescheduled'; return; }
+      if(!d || !d.ok){ toast('⚠ '+((d && d.error) || 'Could not update it')); btn.disabled = false; btn.textContent = '🔁 Rescheduled'; return; }
       IMPS.rsDone[loc+'|'+date+'|'+slot+'|'+name] = 1;
       toast(name+' — '+fmtDate(date)+' marked Rescheduled'+(d.linked ? ' · linked to the new appointment' : ''));
       loadBoard(); renderImports();
     })
-    .catch(function(){ toast('⚠ Could not reach the server'); btn.disabled = false; btn.textContent = '🔁 Mark old as Rescheduled'; });
+    .catch(function(){ toast('⚠ Could not reach the server'); btn.disabled = false; btn.textContent = '🔁 Rescheduled'; });
 }
 function impSeen(id){
   IMPS.rows.forEach(function(r){ if(r.id === id) r.seen = true; });
@@ -7797,7 +7800,7 @@ function renderImports(){ if(MGR) return;
       if(x.done) return ' <b class="imp-done">✓ '+esc(x.done)+'</b>';
       if(!x.k) return '';
       var n = IMPS.vcList.push({id:r.id, item:x}) - 1;
-      return acts.map(function(a){ return ' <button class="btn ghost sm" onclick="vcAct(this,'+n+',\''+a[0]+'\')">'+a[1]+'</button>'; }).join('');
+      return '<span class="imp-btns">'+acts.map(function(a){ return '<button class="btn ghost sm" onclick="vcAct(this,'+n+',\''+a[0]+'\')">'+a[1]+'</button>'; }).join('')+'</span>';   /* 0.1.4.6: compact, wraps on mobile */
     }
     (rv.moved||[]).forEach(function(x){ li.push('<li'+(x.done?' class="imp-ok"':'')+'>⏱ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' at '+fmtTime(x.slot)+' in Vagaro, but on the roster at '+esc(x.note)+'.'+(x.k ? '' : ' Fix the time (✎) or set the old row to Rescheduled.')
       + vcBtns(x, (x.from ? [['t','🕐 Change to '+fmtTime(x.slot)]] : []).concat([['i','🙈 Ignore']]))+'</li>'); });
@@ -7805,10 +7808,10 @@ function renderImports(){ if(MGR) return;
     (rv.resched||[]).forEach(function(x){
       var done = IMPS.rsDone[x.loc+'|'+x.from+'|'+x.fromSlot+'|'+x.name], n = IMPS.rsList.push(x) - 1;
       li.push('<li>🔁 <b>'+esc(x.name)+'</b> — new appointment '+fmtDate(x.date)+' '+fmtTime(x.slot)+' in Vagaro, but still on the roster on '+fmtDate(x.from)+' '+fmtTime(x.fromSlot)+(x.status?' ('+esc(x.status)+')':'')+'. Rescheduled?'
-        + (done ? ' <b style="color:#2e7d4f">✓ marked Rescheduled</b>' : ' <button class="btn ghost sm" onclick="rsMark(this,'+n+')">🔁 Mark old as Rescheduled</button>')+'</li>');
+        + (done ? ' <b class="imp-done">✓ rescheduled</b>' : '<span class="imp-btns"><button class="btn ghost sm" onclick="rsMark(this,'+n+')">🔁 Rescheduled</button></span>')+'</li>');
     });
     (rv.missing||[]).forEach(function(x){ li.push('<li'+(x.done?' class="imp-ok"':'')+'>❓ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is on the roster but NOT in '+(/^VagaroCheck_/i.test(r.file)?'Vagaro':'the file')+'. Canceled or moved in Vagaro?'
-      + vcBtns(x, [['c','❌ Mark Canceled'],['i','🙈 Ignore']])+'</li>'); });
+      + vcBtns(x, [['r','🔁 Rescheduled'],['c','❌ Canceled'],['i','🙈 Ignore']])+'</li>'); });
     if((rv.added||[]).length) li.push('<li class="imp-ok">➕ Added from Vagaro: '+rv.added.map(function(x){ return '<b>'+esc(x.name)+'</b> '+fmtDate(x.date)+' '+fmtTime(x.slot); }).join(' · ')+'</li>');
     (rv.conflict||[]).forEach(function(x){ li.push('<li>⚠ <b>'+esc(x.name)+'</b> — '+fmtDate(x.date)+' '+fmtTime(x.slot)+' is <b>Confirmed in Vagaro</b> but <b>'+esc(x.status)+'</b> in the hub. Check which one is right.</li>'); });
     (rv.phonesCheck||[]).forEach(function(x){ li.push('<li>📞 <b>'+esc(x.name)+'</b> ('+fmtDate(x.date)+' · '+(LOC_NAME[x.loc]||x.loc)+') — only part of the name matches: '+esc(x.cand)+'. Add it by hand if it is her.</li>'); });
@@ -8392,7 +8395,8 @@ function vcAct(btn, n, act){
   if(MGR) return;
   var x = (IMPS.vcList||[])[n]; if(!x) return;
   if(!online()){ toast('Offline — try again when connected'); return; }
-  if(act === 'c' && !confirm('Set '+x.item.name+' ('+fmtDate(x.item.date)+' '+fmtTime(x.item.slot)+') to Canceled?')) return;
+  var sameDay = x.item.date === todayMiami(), stName = act === 'c' ? (sameDay ? 'Canceled same day of appointment' : 'Canceled') : (sameDay ? 'Rescheduled same day of appointment' : 'Rescheduled');
+  if((act === 'c' || act === 'r') && !confirm('Set '+x.item.name+' ('+fmtDate(x.item.date)+' '+fmtTime(x.item.slot)+') to '+stName+'?')) return;
   btn.disabled = true; btn.textContent = '…';
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'vcact', id:x.id, k:x.item.k, act:act, agent:AGENT}))})
     .then(function(r){ return r.json(); })
