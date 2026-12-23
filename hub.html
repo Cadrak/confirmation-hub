@@ -598,13 +598,23 @@ table.wk th.wk-t,table.wk td.wk-t{background:var(--primary-soft);color:var(--pri
 table.wk td{text-align:center;padding:8px 4px;border-radius:8px;font-size:15px;font-weight:800;min-width:62px}
 table.wk td b{font-size:17px}
 table.wk td span{font-size:11.5px;font-weight:600;opacity:.65}
-table.wk td i{display:block;font-style:normal;font-size:10.5px;font-weight:700;color:#2e7d4f}
+table.wk td .wk-l2 span,table.wk td .wk-l3 span{font:inherit;opacity:1}
+table.wk tr.wk-fill td .wk-l3{font-size:10.5px;font-weight:600;opacity:.75}
 .wk-open{background:var(--green);color:#2e7d4f}
 .wk-tight{background:var(--orange);color:#8a5a10}
 .wk-full{background:var(--red);color:#a03636}
 .wk-x{background:#1c2b33}
+/* 0.1.6.7: 2/2 booked · 1/2 confirmed · $ pre-paid · 🔒 locked (.wks = short word, phones only) */
+table.wk td div{white-space:nowrap;line-height:1.3}
+table.wk td .wk-l2,table.wk td .wk-l3{font-size:11.5px;font-weight:700}
+table.wk td .wk-l2{color:#2e7d4f}
+table.wk td .wk-l2.z{color:inherit;font-weight:600;opacity:.6}
+table.wk td .wk-l3{opacity:.85}
+table.wk td .wk-lk{display:inline-block;font-size:10.5px;font-weight:800;line-height:1.35;padding:1px 8px;margin-top:3px;border:1px solid currentColor;border-radius:9px;background:#fff}
+table.wk .wks{display:none}
+@media (max-width:379px){#weekgrid table.wk tr td .wk-lk{font-size:8.5px}}
 tr.wk-tot td{background:var(--dark);color:#fff}
-tr.wk-tot td i{color:#7ee0dd}
+tr.wk-tot td .wk-l2{color:#7ee0dd}
 .wk-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--gray);margin-top:12px}
 .wk-legend i.k{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:5px;vertical-align:-2px}
 footer{background:var(--dark);color:#9fb6bd;text-align:center;font-size:12px;padding:16px 0;margin-top:26px;
@@ -1043,8 +1053,18 @@ button.sqp{cursor:pointer}
   #weekgrid table.wk td{min-width:0;padding:4px 0;font-size:12px;border-radius:6px;line-height:1.15}
   #weekgrid table.wk td b{font-size:14px}
   #weekgrid table.wk td span{font-size:9.5px}
-  #weekgrid table.wk td i{font-size:9.5px}
-  #weekgrid .wk-legend{flex-wrap:nowrap;gap:8px;font-size:10.5px;margin-top:7px;padding:0 3px;white-space:nowrap}
+  #weekgrid table.wk td div{line-height:1.2}
+  #weekgrid table.wk .wkf{display:none}
+  #weekgrid table.wk .wks{display:inline;opacity:1}
+  #weekgrid table.wk td .wk-l1 span{display:block;font-size:9.5px;opacity:.75}
+  #weekgrid table.wk td .wk-l1 span.og{display:inline;font-size:10.5px;opacity:1}
+  #weekgrid table.wk td .wk-l2,#weekgrid table.wk td .wk-l3,#weekgrid table.wk tr.wk-fill td .wk-l3{font-size:9.5px;letter-spacing:-.2px}
+  #weekgrid table.wk td .wk-l2 span,#weekgrid table.wk td .wk-l3 span{font-size:inherit}
+  #weekgrid table.wk td .wk-lk{display:block;border:0;background:none;padding:0;margin-top:1px;font-size:9px;letter-spacing:-.4px}
+  #weekgrid table.wk tr.wk-tot td.wk-t{font-size:9.5px;letter-spacing:-.3px}
+  #weekgrid table.wk tr.wk-tot td b{font-size:12px;letter-spacing:-.4px}
+  #weekgrid table.wk tr.wk-tot td .wk-l1 span.og{font-size:9px;letter-spacing:-.4px}
+  #weekgrid .wk-legend{flex-wrap:wrap;gap:4px 9px;font-size:10.5px;margin-top:7px;padding:0 3px;white-space:nowrap}
   #weekgrid .wk-legend i.k{width:10px;height:10px;margin-right:3px}
   #weekgrid .wkl{display:none}
   /* roster editor: full screen, header + buttons fixed, only the list scrolls */
@@ -1440,7 +1460,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.6.6">Confirmation Hub <span class="hver">0.1.6.6</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.6.7">Confirmation Hub <span class="hver">0.1.6.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4990,7 +5010,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.6.6';
+var HUB_EXPECTED_SERVER = '0.1.6.7';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8037,7 +8057,8 @@ function weekCell(date, slot, locOverride){
     return CONFIRMED_STATUSES.indexOf(r.status) !== -1;
   }).length;
   var cap = Math.max(0, t - blocked);
-  return {cap:cap, target:t, booked:list.length, confirmed:conf, blocked:blocked};
+  var paid = list.filter(function(r){ return r.dep; }).length;
+  return {cap:cap, target:t, booked:list.length, confirmed:conf, paid:paid, blocked:blocked, locked:cap > 0 && list.length >= cap && conf >= list.length};
 }
 /* phone labels for the Week tab: "Sat" (short weekday) and "Nov 27 → Dec 2" */
 function wkShortDay(d){ var p = d.split('-'); return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-US',{weekday:'short'}); }
@@ -8045,6 +8066,8 @@ function wkShortRange(a, b){
   function md(d){ var p = d.split('-'); return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-US',{month:'short', day:'numeric'}); }
   return md(a) + ' → ' + md(b);
 }
+/* full word, and the short one phones show */
+function wkWord(full, short){ return '<span class="wkf">'+full+'</span><span class="wks">'+short+'</span>'; }
 /* the week card for one location — used by the Week tab and by the report pack */
 function weekCardHtml(loc, clickable){
   var slots = SLOTS[loc];
@@ -8058,31 +8081,42 @@ function weekCardHtml(loc, clickable){
       + '<span class="wkm">' + (isToday ? 'Today' : wkShortDay(d)) + '<br>' + (+d.split('-')[2]) + '</span></th>';
   });
   html += '</tr>';
-  var totCap=[], totBk=[], totCf=[];
-  WEEK.days.forEach(function(){ totCap.push(0); totBk.push(0); totCf.push(0); });
+  var totCap=[], totBk=[], totCf=[], totFree=[];
+  WEEK.days.forEach(function(){ totCap.push(0); totBk.push(0); totCf.push(0); totFree.push(0); });
   slots.forEach(function(slot){
     html += '<tr><td class="wk-t">'+slot+'</td>';
     WEEK.days.forEach(function(date,i){
       var c = weekCell(date, slot, loc);
-      totCap[i]+=c.cap; totBk[i]+=c.booked; totCf[i]+=c.confirmed;
+      totCap[i]+=c.cap; totBk[i]+=c.booked; totCf[i]+=c.confirmed; totFree[i]+=Math.max(0, c.cap-c.booked);
       if(c.cap===0){ html += '<td class="wk-x" title="Closed / blocked"></td>'; return; }
       var free = c.cap - c.booked;
       var cls = free<=0 ? 'wk-full' : (free===1 ? 'wk-tight' : 'wk-open');
-      html += '<td class="'+cls+'"><b>'+c.booked+'</b><span>/'+c.cap+'</span>'
-        + (c.confirmed ? '<i>'+c.confirmed+'✓</i>' : '') + '</td>';
+      html += '<td class="'+cls+'"><div class="wk-l1"><b>'+c.booked+'/'+c.cap+'</b><span> booked</span></div>'
+        + '<div class="wk-l2'+(c.confirmed ? '' : ' z')+'">'+c.confirmed+'/'+c.cap+' '+wkWord('confirmed','conf.')+'</div>'
+        + (c.paid ? '<div class="wk-l3">$ '+c.paid+' '+wkWord('pre-paid','paid')+'</div>' : '')
+        + (c.locked ? '<div class="wk-lk" title="Full and all confirmed">🔒 locked</div>' : '') + '</td>';
     });
     html += '</tr>';
   });
-  html += '<tr class="wk-tot"><td class="wk-t">Total</td>';
+  html += '<tr class="wk-tot"><td class="wk-t">Booked</td>';
   WEEK.days.forEach(function(d,i){
     /* off-grid consults for that day (odd times) — shown as +N, not part of capacity */
     var og = (WEEK.data[d]||[]).filter(function(r){ return r.loc===loc && !isGridSlot(loc, r.slot) && !offBook(r.status); }).length;
-    html += '<td><b>'+totBk[i]+'</b><span>/'+totCap[i]+'</span>'+(og?'<span style="color:#ffd76a"> +'+og+'</span>':'')+'<i>'+totCf[i]+'✓</i></td>';
+    html += '<td><div class="wk-l1"><b>'+totBk[i]+'/'+totCap[i]+'</b>'+(og?'<span class="og" style="color:#ffd76a;opacity:1"> +'+og+'</span>':'')+'</div>'
+      + '<div class="wk-l2">'+totCf[i]+' '+wkWord('confirmed','conf.')+'</div></td>';
+  });
+  /* Fill %: same colours and limits as the capacity bar of the Day Board (red = full, amber = 2 or fewer left) */
+  html += '</tr><tr class="wk-fill"><td class="wk-t">Fill %</td>';
+  WEEK.days.forEach(function(d,i){
+    var free = totFree[i];
+    html += totCap[i] ? '<td class="'+(free<=0 ? 'wk-full' : free<=2 ? 'wk-tight' : 'wk-open')+'"><div class="wk-l1"><b>'+Math.round(totBk[i]/totCap[i]*100)+'%</b></div><div class="wk-l3">of target</div></td>'
+      : '<td class="wk-t" title="Closed / blocked">—</td>';
   });
   html += '</tr></table>';
   var gaps = totCap.reduce(function(a,c,i){ return a + (c - totBk[i]); }, 0);
   html += '<div class="wk-legend"><span><i class="k wk-open"></i> open</span><span><i class="k wk-tight"></i> 1 left</span>'
-    + '<span><i class="k wk-full"></i> full</span><span><i class="k wk-x"></i> closed<span class="wkl"> / blocked</span></span>'
+    + '<span><i class="k wk-full"></i> full</span><span><i class="k wk-x"></i> closed<span class="wkl"> / blocked</span></span><span>🔒 locked</span>'
+    + '<span>1/2 booked · 1/2 confirmed · $ pre-paid</span>'
     + '<span style="margin-left:auto;font-weight:700;color:var(--dark)">'+gaps+' open<span class="wkl"> slots across the 6 days</span></span></div>';
   html += '</div>';
   return html;
