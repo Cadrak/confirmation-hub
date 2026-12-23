@@ -1277,6 +1277,16 @@ html.mgr .rtool{display:none!important}
 .lv-empty{background:#f4f9f9;border-radius:12px;padding:16px;text-align:center;color:var(--gray);font-size:13px}
 .lv-src th:first-child,.lv-src td:first-child{width:30%}
 .sri{grid-column:1/-1}
+.lv-fold > h3{cursor:pointer;user-select:none;border-radius:8px}
+.lv-fold > h3:focus-visible{outline:2px solid var(--primary-dark);outline-offset:3px}
+.lv-chev{display:inline-block;width:14px;color:var(--gray);font-size:13px}
+.lv-card.lv-closed{padding-top:11px;padding-bottom:11px}
+.lv-card.lv-closed > *:not(h3){display:none!important}
+.lv-card.lv-closed > h3{margin:0}
+.lvsnap-body{margin:10px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lvsnap-img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e3eeee}
+.lvsnap-btns{display:flex;flex-wrap:wrap;gap:8px}
+html.mgr .lvsnap-tg{display:none!important}
 .sri h3 .sri-copy{margin-left:auto}
 .sri-row{border-top:1px solid #f1f5f5;padding:10px 0 4px;margin-top:8px}
 .sri-t{font-weight:600;font-size:13.5px;margin-bottom:6px}
@@ -1364,7 +1374,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.4.8">Confirmation Hub <span class="hver">0.1.4.8</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.4.9">Confirmation Hub <span class="hver">0.1.4.9</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3026,7 +3036,8 @@ function lvRender(){
   var d = LV.d, box = document.getElementById('lv-body'); if(!d || !box) return;
   var P = lvPeriod(), names = d.agents || [];
   var h = '<div class="lv-wrap"><div class="lv-top"><h2>🎯 Lead View</h2><span class="lv-at">Read only · data of '+esc(d.at)+(d.cached ? ' (saved copy, refreshes every 5 min)' : '')+'</span>'
-    + '<button class="btn ghost sm" onclick="lvLoad(1)">↻ Refresh</button></div>';
+    + '<button class="btn ghost sm" onclick="lvLoad(1)">↻ Refresh</button>'
+    + '<button class="btn ghost sm" onclick="lvSnap()" title="Executive PNG card of this view (KPIs, agents, lost reasons, show-rate insights)">📸 Snapshot</button></div>';
   h += '<div class="lv-pills">' + ['all'].concat(names).map(function(a){ return '<button class="lv-pill'+(LV.agent === a ? ' on' : '')+'" onclick="lvSet(\'agent\',\''+a+'\')">'+(a === 'all' ? 'All' : esc(a))+'</button>'; }).join('') + '</div>';
   h += '<div class="lv-pills">' + [['week','This week'],['7d','Last 7d'],['month','This month']].map(function(x){ return '<button class="lv-pill'+(LV.per === x[0] ? ' on' : '')+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>';
   (d.errors || []).forEach(function(e){ h += '<div class="lv-card lv-bad">⚠ '+esc(e)+'</div>'; });
@@ -3048,7 +3059,7 @@ function lvRender(){
   h += '<div class="lv-grid">';
   /* 💰 deposit chaser */
   var dep = (d.dep || []).filter(function(x){ return lvAgOk(x.a); });
-  h += '<div class="lv-card"><h3>💰 Deposit chaser <span class="lv-sub">'+dep.length+' waiting, longest first</span></h3>';
+  h += '<div class="lv-card lv-keep"><h3>💰 Deposit chaser <span class="lv-sub">'+dep.length+' waiting, longest first</span></h3>';
   h += dep.length ? '<ul class="lv-list">' + dep.slice(0, 25).map(function(x){
       return '<li><span class="lv-nm">'+lvWho(x)+'</span><span class="lv-ag">'+esc(x.a === 'Other' ? 'Unassigned' : x.a)+'</span><span class="lv-h'+(x.h > 24 ? ' w24' : x.h > 4 ? ' w4' : '')+'" title="'+esc(x.st)+'">'+lvHrs(x.h)+'</span></li>'; }).join('') + '</ul>'
       + (dep.length > 25 ? '<div class="lv-more">+ '+(dep.length - 25)+' more</div>' : '')
@@ -3099,6 +3110,7 @@ function lvRender(){
   }
   h += '</div></div>';
   box.innerHTML = h;
+  lvFoldApply(box);   /* Tanda 19 — collapsible analytics */
 }
 /* ---------- v2.3.79 — Lead View analytics: 🔁 No-show recovery · ⏱️ speed-to-lead · 💵 sources · 🎯 Winback ---------- */
 function lvDur(h){ if(!(h >= 0)) return '—'; var m = h*60; return m < 60 ? Math.round(m)+' min' : h < 48 ? (Math.round(h*10)/10)+' h' : Math.round(h/24)+' d'; }
@@ -3178,10 +3190,115 @@ function sriText(){
   return ['🧠 *Show rate insights · Solea Brickell*', 'Last 30 days ('+ins.from+' to '+ins.to+') · overall '+sriF(ins.tot), '(NR consultations only · Booked = Showed + No-show + Canceled same day)', '']
     .concat(sriLines(ins).map(function(l){ return '• '+l; })).join('\n');
 }
+/* ================================================================
+   📱 Lead View accordion — Tanda 19 (0.1.4.9) · Andres F
+   Always open: 4 KPIs, filters, ⚡ speed alert and 💰 Deposit chaser (.lv-keep).
+   Every other card folds with one tap on its title (▾/▸); state saved in localStorage.
+   Phones (≤640px) start with only 📊 Agents and 🧠 Show rate insights open.
+   ================================================================ */
+var LV_FOLD_KEY = 'solea_lv_fold', LV_FOLD_MOB = {'agents':1, 'show-rate-insights':1};
+function lvFoldState(){ try { return JSON.parse(localStorage.getItem(LV_FOLD_KEY) || '{}') || {}; } catch(e){ return {}; } }
+function lvFoldId(h){
+  var t = ''; for(var n = h.firstChild; n; n = n.nextSibling){ if(n.nodeType === 3) t += n.textContent; else if(n.classList && (n.classList.contains('lv-sub') || n.classList.contains('lv-chev'))) break; else if(n.tagName !== 'BUTTON') t += n.textContent; }
+  return t.toLowerCase().replace(/&amp;/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'card';
+}
+function lvFoldApply(box){
+  var st = lvFoldState(), mob = window.innerWidth <= 640;
+  box.querySelectorAll('.lv-grid > .lv-card').forEach(function(c){
+    if(c.classList.contains('lv-keep') || c.classList.contains('lv-bad')) return;
+    var h = c.querySelector('h3'); if(!h) return;
+    var id = lvFoldId(h), open = Object.prototype.hasOwnProperty.call(st, id) ? !!st[id] : (!mob || !!LV_FOLD_MOB[id]);
+    c.dataset.fold = id; c.classList.add('lv-fold'); c.classList.toggle('lv-closed', !open);
+    h.insertAdjacentHTML('afterbegin', '<span class="lv-chev" aria-hidden="true">'+(open ? '▾' : '▸')+'</span>');
+    h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', open ? 'true' : 'false');
+    h.onclick = function(e){ if(e.target.closest('button,a')) return; lvFold(c); };
+    h.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); lvFold(c); } };
+  });
+}
+function lvFold(c){
+  var open = c.classList.contains('lv-closed'), st = lvFoldState();
+  c.classList.toggle('lv-closed', !open); st[c.dataset.fold] = open ? 1 : 0;
+  try { localStorage.setItem(LV_FOLD_KEY, JSON.stringify(st)); } catch(e){}
+  var ch = c.querySelector('h3 .lv-chev'); if(ch) ch.textContent = open ? '▾' : '▸';
+  c.querySelector('h3').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+/* ================================================================
+   📸 Lead View snapshot — Tanda 19 (0.1.4.9) · Andres F
+   Same engine as the weekly show-rate PNG (cardToPng / html2canvas). Period + agent filter, 4 KPIs,
+   agents table, top 3 lost reasons and the 3 show-rate insights. Download in 1 click; owner view can
+   also send it to the owner's private Telegram chat (reportimage, to:'owner'). Managers: download only.
+   ================================================================ */
+var LVSNAP = {b64:'', name:''};
+function lvSnapHtml(){
+  var d = LV.d || {}, P = lvPeriod(), names = (d.agents || []).filter(lvAgOk), ins = d.insights;
+  var C = {ink:'#16343a', mute:'#6b7f84', line:'#e3eeee', soft:'#f4f9f9', acc:'#1f6f78'};
+  var th = 'style="text-align:right;padding:8px 10px;color:'+C.mute+';font-size:13px;font-weight:600;border-bottom:1px solid '+C.line+'"';
+  var td = 'style="text-align:right;padding:9px 10px;font-size:15px;border-bottom:1px solid '+C.line+'"';
+  var kpi = function(v, l){ return '<div style="flex:1;background:'+C.soft+';border-radius:14px;padding:14px 16px"><div style="font-size:36px;font-weight:700;color:'+C.acc+';line-height:1.1">'+v+'</div><div style="font-size:13px;color:'+C.mute+';margin-top:4px">'+l+'</div></div>'; };
+  var depNow = (d.dep || []).filter(function(x){ return lvAgOk(x.a); }).length;
+  var h = '<div style="width:900px;font-family:Segoe UI,Arial,sans-serif;color:'+C.ink+';background:#fff;padding:26px 30px;border:1px solid '+C.line+';border-radius:18px">'
+    + '<div style="font-size:13px;color:'+C.mute+'">Solea Brickell · Lead View</div>'
+    + '<div style="font-size:26px;font-weight:700;margin:4px 0 2px">'+esc(P.rg.label.charAt(0).toUpperCase()+P.rg.label.slice(1))+(LV.agent !== 'all' ? ' · '+esc(LV.agent) : ' · All agents')+'</div>'
+    + '<div style="font-size:13px;color:'+C.mute+';margin-bottom:16px">'+esc(P.rg.from)+' to '+esc(P.rg.to)+'</div>'
+    + '<div style="display:flex;gap:12px;margin-bottom:20px">'+kpi(P.tot.l, 'New leads')+kpi(depNow, 'Deposit pending now')+kpi(P.tot.b, 'Booked')+kpi(P.tot.s, 'Showed')+'</div>'
+    + '<div style="display:flex;gap:22px;align-items:flex-start">'
+    + '<div style="flex:1.25"><div style="font-weight:700;font-size:16px;margin-bottom:6px">Agents</div><table style="width:100%;border-collapse:collapse"><tr><th '+th.replace('right','left')+'>Agent</th><th '+th+'>Leads</th><th '+th+'>Booked</th><th '+th+'>Showed</th><th '+th+'>Book %</th></tr>'
+    + names.map(function(a){ var x = P.ag[a] || {l:0,b:0,s:0}; return '<tr><td '+td.replace('right','left')+'><b>'+esc(a)+'</b></td><td '+td+'>'+x.l+'</td><td '+td+'>'+x.b+'</td><td '+td+'>'+x.s+'</td><td '+td+'>'+lvPct(x.b, x.l)+'</td></tr>'; }).join('')
+    + '</table></div>';
+  var top = Object.keys(P.lost || {}).sort(function(a, b){ return P.lost[b] - P.lost[a]; }).slice(0, 3);
+  h += '<div style="flex:1"><div style="font-weight:700;font-size:16px;margin-bottom:6px">Top lost reasons</div>'
+    + (top.length ? top.map(function(k, i){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid '+C.line+';font-size:15px"><span>'+(i+1)+'. '+esc(k)+'</span><b>'+P.lost[k]+'</b></div>'; }).join('') : '<div style="color:'+C.mute+';font-size:14px;padding:8px 0">No lost leads in this period.</div>')
+    + '</div></div>';
+  var L = sriLines(ins);
+  h += '<div style="margin-top:20px;background:'+C.soft+';border-radius:14px;padding:14px 18px"><div style="font-weight:700;font-size:16px;margin-bottom:6px">Show rate insights <span style="font-weight:400;color:'+C.mute+';font-size:13px">· last 30 days · NR only'+(ins && ins.tot && ins.tot.b ? ' · overall '+sriF(ins.tot) : '')+'</span></div>'
+    + (L.length ? L.map(function(l){ return '<div style="font-size:15px;padding:5px 0">• '+esc(l)+'</div>'; }).join('') : '<div style="color:'+C.mute+';font-size:14px">Not available right now.</div>')
+    + '</div>'
+    + '<div style="margin-top:14px;font-size:12px;color:'+C.mute+'">Booked = Showed + No-show + Canceled same day (NR, off-grid times included) · Generated '+esc(miamiNow().toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}))+' Miami · Confirmation Hub</div></div>';
+  return h;
+}
+function lvSnapModal(){
+  var m = byId('lvsnap-modal'); if(m) return m;
+  m = document.createElement('div'); m.className = 'modal-bg'; m.id = 'lvsnap-modal';
+  m.innerHTML = '<div class="modal wide"><button class="close-x" onclick="lvSnapClose()">×</button><div class="tp-title">📸 Lead View snapshot</div>'
+    + '<div id="lvsnap-body" class="lvsnap-body"></div><div class="lvsnap-btns"><button class="btn primary" id="lvsnap-dl" onclick="lvSnapDownload()" disabled>⬇ Download PNG</button>'
+    + '<button class="btn ghost lvsnap-tg" id="lvsnap-tg" onclick="lvSnapTelegram()" disabled>📤 Send to my Telegram</button></div><div class="lv-k" id="lvsnap-note"></div></div>';
+  m.addEventListener('click', function(e){ if(e.target === m) lvSnapClose(); });
+  document.body.appendChild(m); return m;
+}
+function lvSnapClose(){ var m = byId('lvsnap-modal'); if(m) m.classList.remove('open'); }
+function lvSnap(){
+  if(!LV.d){ toast('Lead View is still loading'); return; }
+  var m = lvSnapModal(); m.classList.add('open');
+  byId('lvsnap-body').innerHTML = '<div class="lv-empty">Drawing the card…</div>'; byId('lvsnap-note').textContent = '';
+  byId('lvsnap-dl').disabled = true; byId('lvsnap-tg').disabled = true; byId('lvsnap-tg').style.display = MGR ? 'none' : '';
+  var stamp = miamiNow(), pad = function(n){ return String(n).padStart(2,'0'); };
+  LVSNAP.name = 'Solea-LeadView-'+ymd(stamp)+'_'+pad(stamp.getHours())+pad(stamp.getMinutes())+'.png';
+  cardToPng(lvSnapHtml()).then(function(b64){
+    LVSNAP.b64 = b64;
+    byId('lvsnap-body').innerHTML = '<img class="lvsnap-img" alt="Lead View snapshot" src="data:image/png;base64,'+b64+'">';
+    byId('lvsnap-dl').disabled = false; byId('lvsnap-tg').disabled = MGR;
+  }).catch(function(e){ byId('lvsnap-body').innerHTML = '<div class="lv-empty">⚠ Could not draw the card: '+esc(String(e && e.message || e))+'</div>'; });
+}
+function lvSnapDownload(){
+  if(!LVSNAP.b64) return;
+  var bin = atob(LVSNAP.b64), arr = new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], {type:'image/png'})), a = document.createElement('a');
+  a.href = url; a.download = LVSNAP.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  byId('lvsnap-note').textContent = '⬇ Saved as '+LVSNAP.name;
+}
+function lvSnapTelegram(){
+  if(MGR || !LVSNAP.b64) return;
+  var b = byId('lvsnap-tg'), P = lvPeriod(); b.disabled = true; b.textContent = 'Sending…';
+  wsrUpload(LVSNAP.b64, '📸 Lead View · '+P.rg.label+(LV.agent !== 'all' ? ' · '+LV.agent : '')+' — '+P.rg.from+' → '+P.rg.to)
+    .then(function(){ byId('lvsnap-note').textContent = '✓ Sent to your private Telegram chat'; toast('📸 Sent to Telegram'); })
+    .catch(function(e){ byId('lvsnap-note').textContent = '⚠ Not sent: '+(e && e.message || e); })
+    .then(function(){ b.disabled = false; b.textContent = '📤 Send to my Telegram'; });
+}
 function sriCopy(){ var t = sriText(); if(t) copyText(t, 'sri-copy', '📋 Copy insights'); }
 function lvInsights(ins){
   var h = '<div class="lv-card sri"><h3>🧠 Show rate insights <span class="lv-sub">Brickell · last 30 days · NR only</span>'
-    + (ins && ins.tot && ins.tot.b ? '<button class="btn ghost sm sri-copy" id="sri-copy" onclick="sriCopy()" title="Copies the 3 conclusions in English, ready for WhatsApp">📋 Copy insights</button>' : '') + '</h3>';
+    + (ins && ins.tot && ins.tot.b ? '<button class="btn ghost sm sri-copy" id="sri-copy" onclick="event.stopPropagation();sriCopy()" title="Copies the 3 conclusions in English, ready for WhatsApp">📋 Copy insights</button>' : '') + '</h3>';
   if(!ins || ins.error) return h + '<div class="lv-empty">'+(ins && ins.error ? 'Could not calculate right now.' : 'Loading…')+'</div></div>';
   if(!ins.tot || !ins.tot.b) return h + '<div class="lv-empty">No closed NR consultations in the last 30 days yet.</div></div>';
   var pair = function(t, a, al, b, bl){
@@ -4721,7 +4838,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.4.8';
+var HUB_EXPECTED_SERVER = '0.1.4.9';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
