@@ -1266,6 +1266,17 @@ html.mgr .rtool{display:none!important}
 .lv-bars div{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
 .lv-bars i{display:block;height:8px;border-radius:4px;background:var(--primary-dark);opacity:.75;min-width:4px}
 .lv-bars .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.lv-mini div{background:#f4f9f9;border-radius:12px;padding:10px 10px 8px;min-width:0}
+.lv-mini b{display:block;font-size:22px;line-height:1.1;color:var(--primary-dark)}
+.lv-mini span{font-size:11.5px;color:var(--gray)}
+.lv-empty{background:#f4f9f9;border-radius:12px;padding:16px;text-align:center;color:var(--gray);font-size:13px}
+.lv-src th:first-child,.lv-src td:first-child{width:30%}
+@media (max-width:760px){
+  .lv-mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lv-mini b{font-size:20px}
+  .lv-src{font-size:12px}
+}
 html.mgr .lv-tech{display:none!important}
 @media (max-width:760px){
   .lv-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1330,7 +1341,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.78">Confirmation Hub <span class="hver">2.3.78</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.79">Confirmation Hub <span class="hver">2.3.79</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3014,6 +3025,7 @@ function lvRender(){
   h += top.length ? '<div class="lv-bars">' + top.map(function(k){ return '<div><span class="lb" title="'+esc(k)+'">'+esc(k)+'</span><i style="width:'+Math.round(P.lost[k]/mx*90)+'px"></i><b>'+P.lost[k]+'</b></div>'; }).join('') + '</div>'
     : '<div class="lv-k">No lost leads recorded '+P.rg.label+'.</div>';
   h += '<div style="margin-top:12px"><button class="btn ghost sm" id="lv-copy" onclick="lvCopy()">📋 Copy summary</button></div></div>';
+  h += lvBlocks(d, names);             /* v2.3.79 — 🔁 recovery · ⏱️ speed · 💵 sources · 🎯 winback */
   /* load per agent (live GHL) */
   (d.pipes || []).forEach(function(p){
     if(p.missing){ h += '<div class="lv-card"><h3>'+esc(p.name.replace(/\b\w/g, function(c){ return c.toUpperCase(); }))+'</h3><div class="lv-k">Not in GHL yet (it comes with the migration).</div></div>'; return; }
@@ -3044,6 +3056,62 @@ function lvRender(){
   }
   h += '</div></div>';
   box.innerHTML = h;
+}
+/* ---------- v2.3.79 — Lead View analytics: 🔁 No-show recovery · ⏱️ speed-to-lead · 💵 sources · 🎯 Winback ---------- */
+function lvDur(h){ if(!(h >= 0)) return '—'; var m = h*60; return m < 60 ? Math.round(m)+' min' : h < 48 ? (Math.round(h*10)/10)+' h' : Math.round(h/24)+' d'; }
+function lvMed(a){ if(!a.length) return -1; a = a.slice().sort(function(x, y){ return x - y; }); var k = a.length >> 1; return a.length % 2 ? a[k] : (a[k-1] + a[k]) / 2; }
+function lvPct(a, b){ return b ? Math.round(a/b*100)+'%' : '—'; }
+function lvMoney(n){ return n >= 10000 ? '$'+Math.round(n/1000)+'k' : n >= 1000 ? '$'+(Math.round(n/100)/10)+'k' : '$'+Math.round(n); }
+function lvAgName(a){ return a === 'Other' ? 'Unassigned' : esc(a); }
+function lvBlocks(d, names){
+  var h = '', today = d.today || todayMiami(), all = names.concat(['Other']);
+  /* 🔁 recovery (last 14 days) */
+  var rc = (d.recov || []).filter(function(x){ return lvAgOk(x[1]); }), rcA = {}, rcT = {n:0, r:0, ns:0, cx:0};
+  rc.forEach(function(x){ var a = rcA[x[1]] || (rcA[x[1]] = {n:0, r:0}); a.n++; a.r += x[2]; rcT.n++; rcT.r += x[2]; rcT[x[3]]++; });
+  h += '<div class="lv-card"><h3>🔁 No-show &amp; canceled recovery <span class="lv-sub">last 14 days, Brickell</span></h3>';
+  if(!rcT.n) h += '<div class="lv-k">No no-shows or cancellations in the last 14 days.</div>';
+  else {
+    h += '<div class="lv-mini"><div><b>'+rcT.n+'</b><span>No-show / canceled</span></div><div><b>'+rcT.r+'</b><span>Rebooked</span></div><div><b>'+(rcT.n - rcT.r)+'</b><span>Not rescued yet</span></div><div><b>'+lvPct(rcT.r, rcT.n)+'</b><span>Recovery</span></div></div>'
+      + '<div class="lv-k" style="margin:6px 0">'+rcT.ns+' no-show · '+rcT.cx+' canceled (Rescheduled not counted). Rebooked = has a later appointment in the roster.</div>';
+    h += '<table class="lv-tbl"><tr><th>Agent</th><th>Lost</th><th>Rebooked</th><th>Rate</th></tr>';
+    all.forEach(function(a){ var x = rcA[a]; if(!x) return; h += '<tr><td>'+lvAgName(a)+'</td><td>'+x.n+'</td><td>'+x.r+'</td><td>'+lvPct(x.r, x.n)+'</td></tr>'; });
+    h += '</table>';
+  }
+  h += '</div>';
+  /* ⏱️ speed-to-lead per agent (period filter) */
+  var rg = lvRange(), sp = {};
+  (d.leads || []).forEach(function(r){ if(r[0] < rg.from || r[0] > rg.to || !(r[6] >= 0) || !lvAgOk(r[1])) return; (sp[r[1]] = sp[r[1]] || []).push(r[6]); });
+  h += '<div class="lv-card"><h3>⏱️ Speed to lead <span class="lv-sub">creation → first contact, leads of '+rg.label+'</span></h3>';
+  var any = Object.keys(sp).length;
+  if(!any) h += '<div class="lv-k">No first-contact times recorded '+rg.label+'.</div>';
+  else {
+    h += '<table class="lv-tbl"><tr><th>Agent</th><th>Average</th><th>Median</th><th>Leads</th></tr>';
+    all.forEach(function(a){ var v = sp[a]; if(!v) return; var avg = v.reduce(function(s, x){ return s + x; }, 0) / v.length;
+      h += '<tr><td>'+lvAgName(a)+'</td><td'+(avg > 1 ? ' class="lv-bad"' : '')+'>'+lvDur(avg)+'</td><td>'+lvDur(lvMed(v))+'</td><td>'+v.length+'</td></tr>'; });
+    h += '</table><div class="lv-k" style="margin-top:6px">From “Hrs to 1st Contact” in the Solea Lead Tracker. Red = average over 1 h.</div>';
+  }
+  h += '</div>';
+  /* 💵 sources (last 30 days) */
+  var from30 = wsrAdd(today, -29), src = {};
+  (d.leads || []).forEach(function(r){ if(r[0] < from30 || r[0] > today || !lvAgOk(r[1])) return; var x = src[r[5]] || (src[r[5]] = {l:0, b:0, s:0, rev:0}); x.l++; x.b += r[2]; x.s += r[3]; x.rev += r[7] || 0; });
+  var known = ['Viktoria (Ads)', 'Viktoria (DM)', 'Wendy', 'Organic', 'Winback'];
+  var order = known.concat(Object.keys(src).filter(function(k){ return known.indexOf(k) === -1; }).sort(function(a, b){ return src[b].l - src[a].l; }));
+  h += '<div class="lv-card"><h3>💵 Source performance <span class="lv-sub">leads created in the last 30 days</span></h3><table class="lv-tbl lv-src"><tr><th>Source</th><th>Leads</th><th>Booked</th><th>Show</th><th>Revenue</th></tr>';
+  var st = {l:0, b:0, s:0, rev:0};
+  order.forEach(function(k){ var x = src[k] || {l:0, b:0, s:0, rev:0}; if(!x.l && known.indexOf(k) === -1) return;
+    st.l += x.l; st.b += x.b; st.s += x.s; st.rev += x.rev;
+    h += '<tr><td title="'+esc(k)+'">'+esc(k.replace('Viktoria ', 'Vik. '))+'</td><td>'+x.l+'</td><td>'+lvPct(x.b, x.l)+'</td><td>'+lvPct(x.s, x.b)+'</td><td>'+(x.rev ? lvMoney(x.rev) : '—')+'</td></tr>'; });
+  h += '<tr class="tot"><td>Total</td><td>'+st.l+'</td><td>'+lvPct(st.b, st.l)+'</td><td>'+lvPct(st.s, st.b)+'</td><td>'+(st.rev ? lvMoney(st.rev) : '—')+'</td></tr></table>'
+    + '<div class="lv-k" style="margin-top:6px">Booked % = booked / leads · Show % = showed / booked · Revenue = Vagaro sales over $100 matched to the lead.</div></div>';
+  /* 🎯 Winback (last 30 days) */
+  var wb = ((d.winback || {}).list || []).filter(function(x){ return lvAgOk(x[0]); }), w = [0, 0, 0, 0];
+  wb.forEach(function(x){ w[0]++; if(x[1] >= 1) w[1]++; if(x[1] >= 2) w[2]++; if(x[1] >= 3) w[3]++; });
+  h += '<div class="lv-card"><h3>🎯 Winback recovery <span class="lv-sub">Reactivation / Winback, last 30 days</span></h3>';
+  if(!w[0]) h += '<div class="lv-empty">Waiting for migration — 0 leads in Winback yet.</div>';
+  else h += '<div class="lv-mini"><div><b>'+w[0]+'</b><span>Entered</span></div><div><b>'+w[1]+'</b><span>Replied · '+lvPct(w[1], w[0])+'</span></div>'
+    + '<div><b>'+w[2]+'</b><span>Rebooked · '+lvPct(w[2], w[0])+'</span></div><div><b>'+w[3]+'</b><span>Showed · '+lvPct(w[3], w[0])+'</span></div></div>'
+    + '<div class="lv-k" style="margin-top:6px">Recovery = rebooked out of everyone who entered Winback.</div>';
+  return h + '</div>';
 }
 function lvSummary(){
   var d = LV.d || {}, P = lvPeriod(), names = d.agents || [];
@@ -4564,7 +4632,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.64';
+var HUB_EXPECTED_SERVER = '2.1.65';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
