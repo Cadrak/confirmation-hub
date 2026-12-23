@@ -738,6 +738,18 @@ select.agent option{color:#1c2b33;background:#fff}
 .set-num{width:72px;border:1px solid #cfe3e2;border-radius:10px;padding:6px 8px;font-size:14px;font-weight:800;text-align:center}
 .set-txt{width:300px;max-width:100%;border:1px solid #dfeaea;border-radius:10px;padding:7px 10px;font-size:13px}
 .set-sel{border:1px solid #dfeaea;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
+/* 0.1.5.4 — 📱 WhatsApp Bridge & Vagaro Captures (Settings → Reports; never in the manager view) */
+html.mgr .wab-sec,html.mgr #settings-wab{display:none!important}
+.wab-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:#f3f8f8;font-size:13px;font-weight:700;margin-bottom:12px;max-width:100%;box-sizing:border-box}
+.wab-live.on{background:#e6f6ec;color:#1d6b3a}
+.wab-live .wab-ago{font-weight:500;color:var(--gray)}
+.wab-in{border:1px solid #dfeaea;border-radius:10px;padding:7px 10px;font-size:13px;width:100%;max-width:420px;box-sizing:border-box;min-width:0}
+.wab-num{width:84px;max-width:84px}
+.wab-off{opacity:.55}
+.wab-times{display:flex;flex-wrap:wrap;gap:6px}
+.wab-times span{background:#f3f8f8;border-radius:10px;padding:3px 9px;font-size:12px;font-weight:700}
+#settings-wab .set-row{margin-bottom:6px;min-width:0}
+#settings-wab input[type=time]{min-width:0;max-width:130px}
 #settings-modal input[type=time]{border:1px solid #dfeaea;border-radius:10px;padding:5px 8px;font-size:13px}
 .stat-row{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #eef5f5;font-size:13px;flex-wrap:wrap}
 .stat-row b{min-width:210px}
@@ -1374,7 +1386,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.5.3">Confirmation Hub <span class="hver">0.1.5.3</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.5.4">Confirmation Hub <span class="hver">0.1.5.4</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1627,6 +1639,10 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
           <button class="hbtn" id="station-btn" onclick="toggleStation()" title="Turn this computer into the report station: it sends the scheduled report pictures to Telegram while the hub stays open">📸 Report pictures: OFF</button>
           <span class="set-note">Turn it ON on one computer that keeps the hub open: it sends the scheduled report pictures to Telegram.</span>
         </div>
+      </div>
+      <div class="set-sec wab-sec">
+        <h3>📱 WhatsApp Bridge &amp; Vagaro Captures</h3>
+        <div id="settings-wab"></div>
       </div>
     </div>
 
@@ -4840,7 +4856,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.5.3';
+var HUB_EXPECTED_SERVER = '0.1.5.4';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4925,7 +4941,7 @@ function setSettingsTab(t, noCheck){
     if(online()) loadWeekData().then(function(){ if(live('rooms')){ renderRoomsDefault(); renderSettingsRooms(); } });
   }
   if(t === 'messages'){ renderSending(); renderTimes(); loadSrvCfg().then(function(){ if(live('messages')) renderSending(); }); }
-  if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); }
+  if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); WAB.d = null; wabLoad(); }
   if(t === 'system'){ loadStatus(); renderNight(); loadSrvCfg().then(function(){ if(live('system')) renderNight(); }); }
   if(t === 'general'){ renderStatusEditor(); renderSunnyRow(); loadSrvCfg(); }
 }
@@ -5328,6 +5344,110 @@ function testReportNow(){
       if(d && d.error === 'key'){ authFail(); return; }
       if(d && d.error === 'admin'){ adminFail(); return; }
       toast(d && d.ok ? 'Test report sent to Telegram ('+d.sent+' messages)' : '⚠ Test failed: '+((d && d.error) === 'wait' ? 'wait a few seconds' : ((d && d.error) || 'no answer')));
+    }).catch(function(){ toast('⚠ Could not reach the server'); });
+}
+/* ---------- 0.1.5.4 — 📱 WhatsApp Bridge & Vagaro Captures (saved in the SETTINGS sheet; Settings password; hidden for managers)
+   The live line only reads the server cache (the PC bridge reports itself every 10 s): no sheet reads. ---------- */
+var WAB = {cfg:null, d:null, stat:null, at:0, timer:null, err:'', busy:false};
+var WAB_WA = {connected:'WhatsApp connected', ready:'WhatsApp connected', qr_needed:'WhatsApp needs the QR scan', disconnected:'WhatsApp reconnecting', starting:'WhatsApp starting', dry_run:'test mode (DRY RUN)'};
+function wabQ(){ return kq()+'&admin='+encodeURIComponent(adminTok()); }
+function wabLoad(){
+  var el = byId('settings-wab'); if(!el || MGR) return;
+  if(!online()){ el.innerHTML = '<div class="set-note">Local mode — there is no server.</div>'; return; }
+  if(!WAB.d) el.innerHTML = '<div class="set-note">Loading…</div>';
+  fetch(WEBAPP_URL+'?action=wacfg'+wabQ()).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ adminFail(); return; }
+      if(!d || !d.ok || !d.cfg){ WAB.err = 'The script is an older version.'; WAB.d = null; return; }
+      WAB.err = ''; WAB.cfg = d.cfg; WAB.d = JSON.parse(JSON.stringify(d.cfg)); WAB.stat = {seen:d.seen, online:d.online, now:d.now}; WAB.at = Date.now();
+    }).catch(function(){ WAB.err = 'Could not reach the server.'; })
+    .then(function(){ if(settingsOpen() && SET_TAB === 'reports'){ renderWab(); wabTimer(true); } });
+}
+function wabTimer(on){
+  if(WAB.timer){ clearInterval(WAB.timer); WAB.timer = null; }
+  if(!on) return;
+  var n = 0;
+  WAB.timer = setInterval(function(){
+    if(!settingsOpen() || SET_TAB !== 'reports'){ wabTimer(false); return; }
+    n++; wabLiveRender();
+    if(n % 3 === 0) fetch(WEBAPP_URL+'?action=wastat'+wabQ()).then(function(r){ return r.json(); })
+      .then(function(d){ if(d && d.ok){ WAB.stat = {seen:d.seen, online:d.online, now:d.now}; WAB.at = Date.now(); wabLiveRender(); } }).catch(function(){});
+  }, 5000);
+}
+function wabLiveHtml(){
+  var st = WAB.stat || {}, s = st.seen;
+  if(!s || !st.online) return '<div class="wab-live" id="wab-live">⚪ PC Bridge offline'+(s && s.t ? '<span class="wab-ago">· last seen '+rpAgo(new Date(Number(s.t)).toISOString())+'</span>' : '<span class="wab-ago">· never connected</span>')+'</div>';
+  var ago = Math.max(0, Math.round(((st.now || Date.now()) - Number(s.t))/1000 + (Date.now() - WAB.at)/1000));
+  return '<div class="wab-live on" id="wab-live">🟢 PC Bridge online <span class="wab-ago">(last seen '+ago+'s ago)</span>'+(s.wa ? ' · '+esc(WAB_WA[s.wa] || ('WhatsApp '+s.wa)) : '')+'</div>';
+}
+function wabLiveRender(){ var e = byId('wab-live'); if(e) e.outerHTML = wabLiveHtml(); }
+function renderWab(){
+  var el = byId('settings-wab'); if(!el) return;
+  if(WAB.err && !WAB.d){ el.innerHTML = '<div class="callout-stop">'+esc(WAB.err)+'</div>'; return; }
+  var c = WAB.d; if(!c){ el.innerHTML = '<div class="set-note">Loading…</div>'; return; }
+  var h = wabLiveHtml();
+  h += '<div class="set-row"><span class="set-pill '+(c.on?'st-conf':'st-bad')+'">WhatsApp Bridge is '+(c.on?'ON':'OFF')+'</span>'
+    + '<button class="start-btn'+(c.on?' on':'')+'" onclick="wabToggle(\'on\')">'+(c.on?'⛔ Turn bridge OFF':'✅ Turn bridge ON')+'</button></div>'
+    + '<div class="set-note" style="margin-bottom:10px">'+(c.on ? 'Reports in Telegram carry a <b>📤 Send to WhatsApp</b> button. Nothing reaches WhatsApp until you press it.' : 'OFF: reports go out without the 📤 button and no Vagaro captures are requested.')+'</div>';
+  h += '<div class="'+(c.on?'':'wab-off')+'">';
+  h += '<div class="set-sub" style="margin-top:6px">WhatsApp group name</div><div class="set-row"><input class="wab-in" id="wab-group" maxlength="100" value="'+esc(c.group)+'" oninput="WAB.d.group=this.value"></div>'
+    + '<div class="set-note" style="margin-bottom:10px">Exact name, as in WhatsApp. The PC bridge picks it up on its next check (no .env change). Default: '+esc(c.defaultGroup)+'</div>';
+  h += '<div class="set-row" style="margin-top:12px"><span class="set-pill '+(c.shotOn?'st-conf':'st-bad')+'">Automatic Vagaro captures '+(c.shotOn?'ON':'OFF')+'</span>'
+    + '<button class="start-btn'+(c.shotOn?' on':'')+'" onclick="wabToggle(\'shotOn\')">'+(c.shotOn?'⛔ Turn captures OFF':'✅ Turn captures ON')+'</button></div>';
+  h += '<div class="'+(c.shotOn?'':'wab-off')+'">';
+  h += '<div class="set-sub" style="margin-top:12px">Capture times (Miami)</div>'
+    + '<div class="set-row"><label class="set-chk"><input type="checkbox" '+(c.followReports?'checked':'')+' onchange="WAB.d.followReports=this.checked;renderWab()"> Use the same times as Reports</label></div>';
+  if(c.followReports){
+    h += '<div class="wab-times">'+((c.reportTimes||[]).map(function(r){ return '<span>'+esc(r.time)+' · '+(r.day==='tomorrow'?'Tomorrow':'Today')+'</span>'; }).join('') || '<span>no report times</span>')+'</div>';
+  } else {
+    h += c.schedule.map(function(r,i){
+        return '<div class="set-row"><input type="time" value="'+esc(r.time)+'" onchange="WAB.d.schedule['+i+'].time=this.value"> '
+          + '<select class="set-sel" onchange="WAB.d.schedule['+i+'].day=this.value"><option value="today"'+(r.day==='today'?' selected':'')+'>Today</option><option value="tomorrow"'+(r.day==='tomorrow'?' selected':'')+'>Tomorrow</option></select> '
+          + '<button class="btn ghost sm" onclick="WAB.d.schedule.splice('+i+',1);renderWab()" title="Remove this time">✕</button></div>';
+      }).join('')
+      + '<div class="set-row"><button class="btn ghost sm" onclick="WAB.d.schedule.push({time:\'12:00\',day:\'today\'});renderWab()">＋ Add a time</button>'
+      + '<button class="btn ghost sm" onclick="WAB.d.schedule=JSON.parse(JSON.stringify(WAB.d.defaultSchedule));renderWab()">↺ Original times</button></div>';
+  }
+  h += '<div class="set-sub" style="margin-top:12px">Days</div><div class="set-row">'
+    + DAYS_LBL.map(function(dl,i){ var v = String(i+1); return '<label class="set-chk"><input type="checkbox" '+(c.days.indexOf(v)!==-1?'checked':'')+' onchange="wabDay(\''+v+'\',this.checked)"> '+dl+'</label>'; }).join('') + '</div>';
+  h += '<div class="set-sub" style="margin-top:12px">Request expiry</div><div class="set-row"><input class="wab-in wab-num" type="number" min="5" max="120" value="'+Number(c.ttl)+'" oninput="WAB.d.ttl=this.value"> <span class="set-note">minutes — if the PC is off, older requests are dropped</span></div>';
+  h += '</div></div>';
+  h += '<div class="set-row" style="margin-top:12px"><button class="btn primary sm" onclick="wabSave()">Save</button></div>';
+  h += '<div class="set-sub" style="margin-top:16px">Test</div><div class="set-row"><select class="set-sel" id="wab-day"><option value="today">Today</option><option value="tomorrow">Tomorrow</option></select>'
+    + '<button class="btn dark sm" onclick="wabShot()"'+(c.on?'':' disabled')+'>📸 Take Vagaro shot now</button></div>'
+    + '<div class="set-note">The screenshot comes to your Telegram with 📤 / ✖ — nothing goes to WhatsApp until you press 📤.</div>';
+  el.innerHTML = h;
+}
+function wabDay(v, on){ var a = WAB.d.days.filter(function(x){ return x !== v; }); if(on) a.push(v); WAB.d.days = a.sort(); }
+function wabToggle(k){ WAB.d[k] = !WAB.d[k]; wabSave(); }
+function wabSave(){
+  var c = WAB.d; if(!c || WAB.busy) return;
+  if(!String(c.group||'').trim()){ toast('⚠ Write the WhatsApp group name'); return; }
+  if(!c.followReports && !c.schedule.length){ toast('⚠ Add at least one capture time'); return; }
+  if(!c.days.length){ toast('⚠ Pick at least one day'); return; }
+  WAB.busy = true;
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'wacfgset', agent:AGENT,
+    cfg:{on:c.on, group:String(c.group).trim(), shotOn:c.shotOn, followReports:!!c.followReports, schedule:c.schedule, days:c.days, ttl:Number(c.ttl)}}))})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      WAB.busy = false;
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ adminFail(); return; }
+      if(!d || !d.ok){ toast('⚠ Not saved: '+((d && d.error) || 'no answer')); renderWab(); return; }
+      WAB.cfg = d.cfg; WAB.d = JSON.parse(JSON.stringify(d.cfg)); WAB.stat = {seen:d.seen, online:d.online, now:d.now}; WAB.at = Date.now();
+      toast('WhatsApp Bridge settings saved'); renderWab();
+    }).catch(function(){ WAB.busy = false; toast('⚠ Could not reach the server'); renderWab(); });
+}
+function wabShot(){
+  var day = (byId('wab-day') || {}).value === 'tomorrow' ? 'tomorrow' : 'today';
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'washot', day:day, agent:AGENT}))})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(d && d.error === 'admin'){ adminFail(); return; }
+      if(!d || !d.ok){ toast('⚠ '+((d && d.error) || 'no answer')); return; }
+      toast(d.online ? '📸 Requested — the preview arrives in Telegram in a few seconds' : '📸 Requested, but the PC bridge is offline: it goes out when the PC turns it on (or expires)');
     }).catch(function(){ toast('⚠ Could not reach the server'); });
 }
 /* ---------- System status ---------- */
@@ -5938,6 +6058,11 @@ function setRole(role){
   MGR = m; applyMgr();
   if(MGR && TAB === 'replies') TAB = 'board';
 }
+/* 0.1.5.4 — the owner turned the manager view off (Telegram /pausarjefes or /apagar): a clean message, no technical details */
+function mgrOffShow(){
+  localStorage.removeItem('solea_hub_key');
+  showLock('Manager view is temporarily unavailable.');
+}
 function authFail(msg){
   localStorage.removeItem('solea_hub_key');
   showLock(msg || 'The key is wrong or was changed. Enter it again.');
@@ -5946,7 +6071,7 @@ function authFail(msg){
    Apps Script can close every session (cerrarSesionesHub) and the hub asks for the key again. */
 function authCheck(key){                       /* resolves 'ok' | 'key' | 'offline' */
   return fetch(WEBAPP_URL+'?action=auth&open=1&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'key' ? 'key' : 'offline')); })
+    .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'mgr_off' ? 'mgr_off' : (d && d.error === 'key' ? 'key' : 'offline'))); })
     .catch(function(){ return 'offline'; });
 }
 /* KILL SWITCH — the owner can pause the whole hub from the server (Apps Script). The server blocks every
@@ -5962,6 +6087,7 @@ function pausedWatch(){
     .then(function(d){
       var was = PAUSED;
       pausedShow(d && d.error === 'off');
+      if(d && d.error === 'mgr_off'){ mgrOffShow(); return; }
       if(was && !PAUSED){ if(d && d.ok){ unlockOk(); } else authFail('Enter the hub key to continue.'); }
     }).catch(function(){});
 }
@@ -5977,6 +6103,7 @@ function lockSubmit(){
   document.getElementById('lock-msg').textContent = 'Checking…';
   authCheck(v).then(function(res){
     if(res === 'off'){ pausedShow(true); return; }
+    if(res === 'mgr_off'){ mgrOffShow(); return; }
     if(res === 'ok'){ unlockOk(); }
     else if(res === 'key') showLock('Wrong key. Try again.');
     else showLock('Could not reach the server. Check the connection and try again.');
@@ -5988,6 +6115,7 @@ function authStart(){
   if(!k){ showLock(''); authCheck('').then(function(res){ if(res === 'off') pausedShow(true); }); return; }
   authCheck(k).then(function(res){
     if(res === 'off'){ pausedShow(true); return; }
+    if(res === 'mgr_off'){ mgrOffShow(); return; }
     if(res === 'ok' || res === 'offline') unlockOk();   /* offline: the cached data is already on this device */
     else authFail('The key was changed. Enter the new one.');
   });
