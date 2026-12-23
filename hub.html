@@ -721,6 +721,31 @@ select.agent option{color:#1c2b33;background:#fff}
 .set-tabs button.active{color:var(--dark);border-bottom-color:var(--primary)}
 .set-pane{display:none}
 .set-pane.active{display:block}
+/* 0.1.5.6 — Settings search + Reports & WA cards */
+.set-srch{position:relative;margin:0 0 10px}
+.set-srch input{width:100%;box-sizing:border-box;margin:0;padding:9px 36px 9px 12px;border:1px solid #cfe3e2;border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:var(--dark)}
+.set-srch input::-webkit-search-cancel-button{display:none}
+.set-srch input:focus{outline:2px solid var(--primary);outline-offset:0;border-color:var(--primary)}
+#set-q-x{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--gray);font-size:14px;padding:6px 9px;border-radius:8px;display:none}
+#set-q-x:hover{color:var(--dark);background:#eef5f5}
+.set-srch.has #set-q-x{display:block}
+.set-q-res{display:none;font-size:12px;color:var(--gray);margin:-2px 0 8px}
+#settings-modal.set-searching .set-q-res{display:block}
+#settings-modal.set-searching .set-tabs button.active{background:none;color:var(--gray);border-bottom-color:transparent}
+#settings-modal.set-searching #adm-lock,#settings-modal.set-searching #adm-bar{display:none!important}
+#settings-modal.set-searching .set-pane{display:block}
+#settings-modal.set-searching .set-pane.q-off,#settings-modal.set-searching .set-sec.q-miss{display:none!important}
+#settings-modal.set-searching .set-sec{border-top:1px solid #e3f0f0}
+.set-q-tag{display:inline-block;font-size:11px;font-weight:700;color:var(--primary-dark);background:var(--primary-soft);border-radius:10px;padding:2px 8px;margin-bottom:6px}
+.set-q-tag{display:none}
+#settings-modal.set-searching .set-q-tag{display:inline-block}
+.set-q-empty{display:none;text-align:center;color:var(--gray);padding:28px 8px;font-size:14px}
+#settings-modal.set-searching.q-none .set-q-empty{display:block}
+#settings-modal.set-searching.q-none #spane-system{display:block!important}
+.set-q-lock{margin-top:6px;font-size:12px;color:var(--gray)}
+#settings-modal .set-cards .set-sec{border:1px solid #e3f0f0;border-radius:14px;padding:14px;margin:0 0 12px;background:#fff}
+#settings-modal .set-cards .set-sec:first-of-type{border-top:1px solid #e3f0f0}
+html.dark #settings-modal .set-cards .set-sec{background:transparent}
 /* v2.3.31 — Settings password (Rooms, Messages, Reports) */
 .set-tabs button.lk::after{content:' 🔒';font-size:11px}
 .adm-lock{display:none;padding:26px 6px 18px}
@@ -1088,7 +1113,10 @@ button.sqp{cursor:pointer}
   #settings-modal.open{display:block}
   #settings-modal .modal{max-width:none!important;width:100%;max-height:none;border-radius:0;box-shadow:none;padding:0 12px 20px;animation:none;overflow:visible;background:var(--light)}
   #settings-modal .close-x,#settings-modal .tp-title{display:none}
-  #settings-modal .set-tabs{position:sticky;top:0;z-index:5;background:var(--light);margin:0 -12px 10px;padding:8px 12px;border-bottom:1px solid #e3f0f0;
+  #settings-modal .set-top{position:sticky;top:0;z-index:5;background:var(--light);margin:0 -12px 10px;padding:8px 12px;border-bottom:1px solid #e3f0f0}
+  #settings-modal .set-srch{margin:0 0 8px}
+  #settings-modal .set-srch input{font-size:16px;padding:8px 36px 8px 12px}
+  #settings-modal .set-tabs{margin:0;padding:0;border-bottom:none;
     flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
   #settings-modal .set-tabs::-webkit-scrollbar{display:none}
   #settings-modal .set-tabs button{flex:0 0 auto;border:1px solid #cfe3e2;border-radius:16px;background:#fff;margin:0;padding:7px 12px;font-size:12px;white-space:nowrap;min-height:36px}
@@ -1386,7 +1414,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.5.5">Confirmation Hub <span class="hver">0.1.5.5</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.5.6">Confirmation Hub <span class="hver">0.1.5.6</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1528,27 +1556,34 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   <div class="modal wide">
     <button class="close-x" onclick="closeSettings()">×</button>
     <div class="tp-title">⚙️ Settings</div>
-    <div class="set-tabs">
-      <button id="stab-general" class="active" onclick="setSettingsTab('general')"><span class="m-em">⚙️ </span>General</button>
-      <button id="stab-rooms" onclick="setSettingsTab('rooms')"><span class="m-em">🚪 </span>Rooms</button>
-      <button id="stab-messages" onclick="setSettingsTab('messages')"><span class="m-em">💬 </span>Messages</button>
-      <button id="stab-reports" onclick="setSettingsTab('reports')"><span class="m-em">📊 </span>Reports</button>
-      <button id="stab-system" onclick="setSettingsTab('system')"><span class="m-em">🖥️ </span>System</button>
+    <div class="set-top">
+      <div class="set-srch">
+        <input id="set-q" type="search" placeholder="🔍 Search settings..." autocomplete="off" aria-label="Search settings" oninput="setSearch()" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();event.stopPropagation();setSearchClear();}">
+        <button type="button" id="set-q-x" title="Clear search" aria-label="Clear search" onclick="setSearchClear()">✕</button>
+      </div>
+      <div class="set-tabs">
+        <button id="stab-device" class="active" onclick="setSettingsTab('device')"><span class="m-em">👤 </span>My Device</button>
+        <button id="stab-spa" onclick="setSettingsTab('spa')"><span class="m-em">🏢 </span>Spa &amp; Roster</button>
+        <button id="stab-messages" onclick="setSettingsTab('messages')"><span class="m-em">💬 </span>Messages</button>
+        <button id="stab-reports" onclick="setSettingsTab('reports')"><span class="m-em">📊 </span>Reports &amp; WA</button>
+        <button id="stab-system" onclick="setSettingsTab('system')"><span class="m-em">🖥️ </span>System &amp; Logs</button>
+      </div>
     </div>
+    <div id="set-q-res" class="set-q-res"></div>
     <div id="adm-bar" style="display:none"></div>
     <div class="adm-lock" id="adm-lock">
       <div class="adm-box">
         <div class="adm-ico">🔒</div>
         <h3>Manager password</h3>
-        <p>Rooms, Messages and Reports are locked. Enter the Settings password to open them. It is saved on this device.</p>
+        <p>Spa &amp; Roster, Messages and Reports &amp; WA are locked. Enter the Settings password to open them. It is saved on this device.</p>
         <input id="adm-pass" type="password" autocomplete="off" placeholder="Settings password" onkeydown="if(event.key==='Enter')adminSubmit()">
         <button class="btn primary" onclick="adminSubmit()">Unlock</button>
         <div id="adm-msg"></div>
       </div>
     </div>
 
-    <div class="set-pane active" id="spane-general">
-      <div class="set-sec">
+    <div class="set-pane active" id="spane-device" data-tabname="👤 My Device">
+      <div class="set-sec" data-kw="location spa brickell sunny isles view ubicacion sede vista pantalla">
         <h3>Location</h3>
         <div class="set-row">
           <div class="switch">
@@ -1557,16 +1592,15 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
           </div>
           <span class="set-note">The spa shown in the Day Board, Week, Timeline and Replies.</span>
         </div>
-        <div id="sunny-row"></div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="name agent who nombre agente quien">
         <h3>Your name</h3>
         <div class="set-row">
           <span class="agent" id="agent-label" onclick="changeAgent()" title="Click to change">👤 set name</span>
           <span class="set-note">Saved with every update you make.</span>
         </div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="appearance theme dark light auto tema oscuro claro apariencia modo noche">
         <h3>Appearance</h3>
         <div class="set-row">
           <div class="switch">
@@ -1577,7 +1611,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
           <span class="set-note">Only on this device. Auto follows the phone or computer setting.</span>
         </div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="notifications sound sonido notificaciones alerta pop-up popup alarma chime">
         <h3>Notifications</h3>
         <div class="set-row">
           <button class="start-btn" id="notif-btn" onclick="toggleNotif()">🔔 Start notifications</button>
@@ -1585,7 +1619,28 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
           <span class="set-note">Sound and pop-up when a client on your roster replies. This device only.</span>
         </div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="session sign out logout log out salir cerrar sesion dispositivo key llave">
+        <h3>Session</h3>
+        <div class="set-row"><button class="btn ghost" onclick="signOut()">🚪 Sign out of this device</button>
+          <span class="set-note">This device forgets the hub key and the Settings password; the hub asks for the key again. Other devices stay signed in.</span></div>
+      </div>
+    </div>
+
+    <div class="set-pane" id="spane-spa" data-tabname="🏢 Spa &amp; Roster">
+      <div class="set-sec" data-kw="rooms cuartos salas cabinas slot capacity capacidad normal default">
+        <h3>Normal rooms per time slot</h3>
+        <div id="settings-rooms-default"></div>
+      </div>
+      <div class="set-sec" data-kw="rooms per day cuartos por dia salas calendario fecha">
+        <h3>Rooms per day</h3>
+        <div id="settings-rooms"></div>
+      </div>
+      <div class="set-sec" data-kw="locations sunny isles brickell sedes ubicaciones activar desactivar on off">
+        <h3>Locations</h3>
+        <div class="set-note">Turn Sunny Isles on or off for the whole hub (everyone, every device).</div>
+        <div id="sunny-row"></div>
+      </div>
+      <div class="set-sec" data-kw="lead sources fuentes origen source solea">
         <h3>Lead sources</h3>
         <div class="set-row">
           <button class="btn ghost sm" onclick="editSources()" title="Edit the lead-source list">✎ Edit sources</button>
@@ -1593,33 +1648,22 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
         </div>
         <div class="set-note" style="margin-top:6px">The options in the Source dropdown of the roster. Rows that already have a source keep it even if you remove it from the list. New clients start as <b>Solea</b>.</div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="client statuses estados status cliente colores">
         <h3>Client statuses</h3>
         <div id="settings-statuses"></div>
       </div>
     </div>
 
-    <div class="set-pane" id="spane-rooms">
-      <div class="set-sec">
-        <h3>Normal rooms per time slot</h3>
-        <div id="settings-rooms-default"></div>
-      </div>
-      <div class="set-sec">
-        <h3>Rooms per day</h3>
-        <div id="settings-rooms"></div>
-      </div>
-    </div>
-
-    <div class="set-pane" id="spane-messages">
-      <div class="set-sec">
+    <div class="set-pane" id="spane-messages" data-tabname="💬 Messages">
+      <div class="set-sec" data-kw="sending envio enviar sms texts mensajes on off permisos">
         <h3>Sending</h3>
         <div id="settings-sending"></div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="default send times horas horarios envio programado schedule">
         <h3>Default send times</h3>
         <div id="settings-times"></div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="message texts templates plantillas textos mensajes address direccion phone telefono landmark spa info idioma spanish english">
         <h3>Message texts &amp; spa info</h3>
         <div class="set-row">
           <button class="btn primary sm" onclick="openTemplates()">✎ Edit message texts</button>
@@ -1628,46 +1672,42 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
       </div>
     </div>
 
-    <div class="set-pane" id="spane-reports">
-      <div class="set-sec">
+    <div class="set-pane set-cards" id="spane-reports" data-tabname="📊 Reports &amp; WA">
+      <div class="set-sec" data-kw="telegram reports reportes horarios schedule same-day next-day weekly semanal">
         <h3>Telegram reports</h3>
         <div id="settings-reports"></div>
       </div>
-      <div class="set-sec">
+      <div class="set-sec" data-kw="report pictures fotos imagenes images station estacion png">
         <h3>Report pictures</h3>
         <div class="set-row">
           <button class="hbtn" id="station-btn" onclick="toggleStation()" title="Turn this computer into the report station: it sends the scheduled report pictures to Telegram while the hub stays open">📸 Report pictures: OFF</button>
           <span class="set-note">Turn it ON on one computer that keeps the hub open: it sends the scheduled report pictures to Telegram.</span>
         </div>
       </div>
-      <div class="set-sec wab-sec">
+      <div class="set-sec wab-sec" data-kw="whatsapp wa bridge vagaro capturas screenshots captura grupo group puente">
         <h3>📱 WhatsApp Bridge &amp; Vagaro Captures</h3>
         <div id="settings-wab"></div>
       </div>
-    </div>
-
-    <div class="set-pane" id="spane-system">
-      <div class="set-sec">
-        <h3>System status</h3>
-        <div id="settings-status"></div>
-      </div>
-      <div class="set-sec sys-own">
+      <div class="set-sec sys-own" data-kw="reminder recordatorio 8:15 import importar noche night 8:15 pm drive">
         <h3>🌙 8:15 PM import reminder</h3>
         <div id="sys-night"></div>
       </div>
-      <div class="set-sec sys-own">
+    </div>
+
+    <div class="set-pane" id="spane-system" data-tabname="🖥️ System &amp; Logs">
+      <div class="set-sec" data-kw="system status estado sistema salud health version servidor triggers">
+        <h3>System status</h3>
+        <div id="settings-status"></div>
+      </div>
+      <div class="set-sec sys-own" data-kw="logs historial sent enviados sms log textos mensajes enviados">
         <details id="sys-sent" ontoggle="if(this.open) sentLogLoad()"><summary class="lg-sum"><b>📤 Sent Log</b> <span class="set-note">last 50 texts, newest first</span></summary>
           <div class="lv-pills" id="sent-filt"></div><div id="sent-list"></div></details>
       </div>
-      <div class="set-sec sys-own">
+      <div class="set-sec sys-own" data-kw="logs historial activity actividad auditoria audit acciones manuales">
         <details id="sys-audit" ontoggle="if(this.open) auditLoad()"><summary class="lg-sum"><b>🕵️ Activity Log</b> <span class="set-note">last 30 manual actions</span></summary>
           <div id="audit-list"></div></details>
       </div>
-      <div class="set-sec">
-        <h3>Session</h3>
-        <div class="set-row"><button class="btn ghost" onclick="signOut()">🚪 Sign out of this device</button>
-          <span class="set-note">This device forgets the hub key and the Settings password; the hub asks for the key again. Other devices stay signed in.</span></div>
-      </div>
+      <div class="set-q-empty" id="set-q-empty">No matching settings</div>
     </div>
   </div>
 </div>
@@ -3492,7 +3532,7 @@ function mSetSync(on){
     bg.style.bottom = (t ? t.getBoundingClientRect().height : 0) + 'px';
   } else { bg.style.top = ''; bg.style.bottom = ''; }
 }
-var SET_IC = {'Location':'📍','Your name':'👤','Notifications':'🔔','Lead sources':'🏷️','Client statuses':'🚦','Normal rooms per time slot':'🚪','Rooms per day':'📆',
+var SET_IC = {'Session':'🚪','Locations':'🗺️','Location':'📍','Your name':'👤','Notifications':'🔔','Lead sources':'🏷️','Client statuses':'🚦','Normal rooms per time slot':'🚪','Rooms per day':'📆',
               'Sending':'📤','Default send times':'⏰','Message texts & spa info':'✏️','Telegram reports':'📨','Report pictures':'🖼️','System status':'🖥️','Appearance':'🌓'};
 function setIcons(){
   document.querySelectorAll('#settings-modal .set-sec h3').forEach(function(h){
@@ -4856,7 +4896,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.5.5';
+var HUB_EXPECTED_SERVER = '0.1.5.6';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4915,35 +4955,85 @@ function cfgSet(name, value, okMsg){
       return d;
     }).catch(function(){ toast('⚠ Could not reach the server'); return null; });
 }
-var SET_TAB = 'general';
+var SET_TAB = 'device';
+var SET_TAB_ALIAS = {general:'device', rooms:'spa', settings:'device'};     /* 0.1.5.6: old tab names still open the right tab */
 function settingsOpen(){ var m = byId('settings-modal'); return !!m && m.classList.contains('open'); }
 function openSettings(){ if(MGR) return;
   byId('settings-modal').classList.add('open');
   SET_DATE = bdate() || todayMiami();                 /* the date the Day Board is showing */
   renderSourcesNow();
+  SET_LOADED = {};
   setSettingsTab(SET_TAB);
   mSetSync(true);
 }
-function closeSettings(){ byId('settings-modal').classList.remove('open'); mSetSync(false); }
+function closeSettings(){ setSearchClear(true); byId('settings-modal').classList.remove('open'); mSetSync(false); }
+var SET_TABS = ['device','spa','messages','reports','system'], SET_LOADED = {};
 function setSettingsTab(t, noCheck){
+  t = SET_TAB_ALIAS[t] || t; if(SET_TABS.indexOf(t) === -1) t = 'device';
+  if(setSearchQ() && !noCheck) setSearchClear(true);                /* picking a tab ends the search */
   SET_TAB = t;
   var locked = !!ADMIN_TABS[t] && !adminOpen();
-  ['general','rooms','messages','reports','system'].forEach(function(x){
+  SET_TABS.forEach(function(x){
     byId('stab-'+x).classList.toggle('active', x === t); byId('spane-'+x).classList.toggle('active', x === t && !locked);
   });
   byId('adm-lock').classList.toggle('active', locked);
   adminTabsMark(); adminBar(t);
   if(!noCheck && online() && (ADMIN_TABS[t] || ADM.set === null)) adminCheck();
   if(locked){ byId('adm-msg').textContent = ''; setTimeout(function(){ var i = byId('adm-pass'); if(i && settingsOpen()) i.focus(); }, 60); return; }
-  var live = function(tab){ return settingsOpen() && SET_TAB === tab; };
-  if(t === 'rooms'){
-    renderRoomsDefault(); renderSettingsRooms(true);
-    if(online()) loadWeekData().then(function(){ if(live('rooms')){ renderRoomsDefault(); renderSettingsRooms(); } });
+  setLoadTab(t);
+  if(setSearchQ()) setSearch();
+}
+/* fills a tab's sections (also used by the search when it shows sections of another tab) */
+function setLoadTab(t){
+  SET_LOADED[t] = 1;
+  var live = function(tab){ return settingsOpen() && (SET_TAB === tab || !!setSearchQ()); };
+  if(t === 'spa'){
+    renderRoomsDefault(); renderSettingsRooms(true); renderStatusEditor(); renderSunnyRow();
+    loadSrvCfg().then(function(){ if(live('spa')) renderSunnyRow(); });
+    if(online()) loadWeekData().then(function(){ if(live('spa')){ renderRoomsDefault(); renderSettingsRooms(); } });
   }
   if(t === 'messages'){ renderSending(); renderTimes(); loadSrvCfg().then(function(){ if(live('messages')) renderSending(); }); }
-  if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); WAB.d = null; wabLoad(); }
-  if(t === 'system'){ loadStatus(); renderNight(); loadSrvCfg().then(function(){ if(live('system')) renderNight(); }); }
-  if(t === 'general'){ renderStatusEditor(); renderSunnyRow(); loadSrvCfg(); }
+  if(t === 'reports'){ renderReportsCfg(); renderNight(); loadSrvCfg().then(function(){ if(live('reports')){ renderReportsCfg(); renderNight(); } }); WAB.d = null; wabLoad(); }
+  if(t === 'system'){ loadStatus(); }
+  if(t === 'device'){ loadSrvCfg(); }
+}
+/* ---------- 0.1.5.6 — 🔍 Search settings ----------
+   Filters the sections of every tab by title, text and data-kw (English + Spanish words).
+   Never shows sections of locked tabs (only a note), nor Manager View hidden ones (.wab-sec, .sys-own). */
+function setSearchQ(){ var i = byId('set-q'); return i ? i.value.trim() : ''; }
+function setNorm(x){ return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); }
+function setSearchClear(silent){
+  var i = byId('set-q'); if(!i) return;
+  var had = !!i.value; i.value = '';
+  setSearch();
+  if(had && !silent && settingsOpen()) setSettingsTab(SET_TAB, true);
+}
+function setSearch(){
+  var m = byId('settings-modal'), q = setNorm(setSearchQ()), box = byId('set-q-res'), wrap = document.querySelector('#settings-modal .set-srch');
+  if(wrap) wrap.classList.toggle('has', !!q);
+  m.classList.toggle('set-searching', !!q);
+  if(!q){ m.classList.remove('q-none'); document.querySelectorAll('#settings-modal .set-pane').forEach(function(p){ p.classList.remove('q-off'); });
+    document.querySelectorAll('#settings-modal .set-sec.q-miss').forEach(function(x){ x.classList.remove('q-miss'); }); if(box) box.innerHTML = ''; return; }
+  var words = q.split(' '), mgr = document.documentElement.classList.contains('mgr'), hits = 0, lockedHits = 0;
+  SET_TABS.forEach(function(t){
+    var pane = byId('spane-'+t); if(!pane) return;
+    var locked = !!ADMIN_TABS[t] && !adminOpen(), paneHits = 0;
+    pane.querySelectorAll('.set-sec').forEach(function(sec){
+      var hidden = mgr && (sec.classList.contains('wab-sec') || sec.classList.contains('sys-own'));
+      var txt = hidden ? '' : setNorm((sec.getAttribute('data-kw') || '') + ' ' + sec.textContent.replace((sec.querySelector(':scope > .set-q-tag') || {}).textContent || '\u0000', ''));
+      var ok = !hidden && words.every(function(w){ return txt.indexOf(w) !== -1; });
+      if(ok && locked){ lockedHits++; ok = false; }                      /* never revealed while locked */
+      sec.classList.toggle('q-miss', !ok);
+      if(ok){ paneHits++;
+        if(!sec.querySelector(':scope > .set-q-tag')){ var tag = document.createElement('span'); tag.className = 'set-q-tag'; tag.textContent = pane.getAttribute('data-tabname') || t; sec.insertBefore(tag, sec.firstChild); } }
+    });
+    pane.classList.toggle('q-off', !paneHits);
+    if(paneHits && !SET_LOADED[t]) setLoadTab(t);
+    hits += paneHits;
+  });
+  m.classList.toggle('q-none', !hits);
+  if(box) box.innerHTML = (hits ? hits + ' matching setting' + (hits === 1 ? '' : 's') : '')
+    + (lockedHits ? '<div class="set-q-lock">🔒 Unlock Manager password to search Spa &amp; Roster, Messages, and Reports &amp; WA.</div>' : '');
 }
 /* ---------- v2.3.31 — Settings password ----------
    Rooms, Messages and Reports open only with the manager password (ADMIN_PASS in Apps Script → Script Properties).
@@ -4951,7 +5041,7 @@ function setSettingsTab(t, noCheck){
    The server refuses changes from those tabs without the token, so the lock is not only on screen.
    Apps Script: cerrarSesionesAdmin() closes every device · cerrarTodasLasSesiones() also asks for the hub key again.
    With no ADMIN_PASS set, the tabs stay open and show a note. */
-var ADMIN_TABS = {rooms:1, messages:1, reports:1};
+var ADMIN_TABS = {spa:1, messages:1, reports:1};
 var ADM = {set:null, checking:false};
 function adminTok(){ return localStorage.getItem('solea_admin_tok') || ''; }
 function adminOpen(){ return !online() || ADM.set === false || !!adminTok(); }
