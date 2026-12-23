@@ -1459,7 +1459,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.7.3">Confirmation Hub <span class="hver">0.1.7.3</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.7.4">Confirmation Hub <span class="hver">0.1.7.4</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -4971,7 +4971,7 @@ function importCommit(){
         var ref = r.upgrade || r.toConf, k = ref.slot+'|'+ref.idx, row0 = d.rows[k];
         if(row0){
           if(r.upgrade){ rowTouch(row0, ['client']); row0.client = r.name; renamed++; }
-          if(r.toConf && DONE_STATUSES.indexOf(row0.status||'') === -1){ rowTouch(row0, ['status']); row0.status = 'Confirmed'; confirmed++; }
+          if(r.toConf && DONE_STATUSES.indexOf(row0.status||'') === -1){ rowTouch(row0, ['status','imp']); row0.status = 'Confirmed'; confirmed++; }   /* imp: it comes from Vagaro, so it is not sent back there */
           row0._ts = Date.now(); if(row0._chg) rowPost(date, loc, ref.slot, ref.idx, row0)();
         }
         return;
@@ -5009,7 +5009,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.7.3';
+var HUB_EXPECTED_SERVER = '0.1.7.4';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -5628,10 +5628,11 @@ function renderWab(){
       + '<div class="set-row" style="margin-top:16px"><span class="set-pill '+(c.ssOn?'st-conf':'st-bad')+'">Vagaro sales → Lead Tracker '+(c.ssOn?'ON':'OFF')+'</span>'
       + '<button class="start-btn'+(c.ssOn?' on':'')+'" onclick="wabToggle(\'ssOn\')">'+(c.ssOn?'⛔ Turn sales sync OFF':'✅ Turn sales sync ON')+'</button></div>'
       + '<div class="'+(c.ssOn?'':'wab-off')+'"><div class="set-row"><input type="time" aria-label="Sales sync time" value="'+esc(c.ssTime)+'" onchange="WAB.d.ssTime=this.value"> <span class="set-note">Miami time, every day (last 30 days of sales)</span></div></div>'
-      + (c.scTime ? wabSw('acOn','Auto-confirm in Vagaro on SMS "Yes"','auto-confirm','','','When a client answers Yes by text and the Hub marks Confirmed, their NR appointment is also set to Confirmed in Vagaro with a note. You get one line in Telegram.')
+      + (c.scTimes ? wabSw('acOn','Auto-confirm in Vagaro (SMS & manual)','auto-confirm','','','When a client answers Yes by text, or someone marks Confirmed in the Hub or Telegram, their NR appointment is also set to Confirmed in Vagaro with a note. No other status is ever sent. You get one line in Telegram.')
         + wabSw('vkOn','Auto Vagaro Check','Vagaro check','','','Compares today and tomorrow, every day. You only get a message when something does not match; nothing changes until you press its button in Telegram.')
         + '<div class="set-note" id="wab-vk"'+(c.vkOn?'':' style="display:none"')+'>'+wabVk(c)+'</div>'
-        + wabSw('scOn','Auto Show/No-show check','Show/No-show check','scTime','Miami time, every day','Proposes Showed or No-show for clients still in Confirmed. Nothing changes until you press the button in Telegram.') : '')
+        + wabSw('scOn','Auto Show/No-show check','Show/No-show check','','','Proposes Showed or No-show for today\'s clients still in Confirmed, every day. You only get a message when there is something to change; nothing changes until you press the button in Telegram.')
+        + '<div class="set-note" id="wab-sc"'+(c.scOn?'':' style="display:none"')+'>'+wabSc(c)+'</div>' : '')
       + '</div>';
   }
   h += '<div class="set-row" style="margin-top:12px"><button class="btn primary sm" onclick="wabSave()">Save</button></div>';
@@ -5650,12 +5651,14 @@ function wabSw(k, title, what, tk, tnote, note){
 }
 /* 0.1.7.3 — the check times come from the report and capture times (server); info only */
 function wabVk(c){ var t = c.vkTimes || []; return t.length ? 'Runs automatically 15 min before each report: <b>'+esc(t.join(', '))+'</b> (Miami)' : 'It has no times to run: reports and captures are OFF.'; }
+function wabSc(c){ return 'Runs automatically 10 min before each report and at closing: <b>'+esc((c.scTimes||[]).join(', '))+'</b> (Miami)'; }
 function wabVkRefresh(){                                    // report times changed: refresh the times, keep what is being edited in this card
   if(!WAB.d || !online()) return;
   fetch(WEBAPP_URL+'?action=wacfg'+wabQ()).then(function(r){ return r.json(); }).then(function(d){
     if(!d || !d.ok || !d.cfg || !WAB.d) return;
-    WAB.d.vkTimes = d.cfg.vkTimes; WAB.d.reportTimes = d.cfg.reportTimes;
+    WAB.d.vkTimes = d.cfg.vkTimes; WAB.d.scTimes = d.cfg.scTimes; WAB.d.reportTimes = d.cfg.reportTimes;
     var e = byId('wab-vk'); if(e) e.innerHTML = wabVk(WAB.d);
+    var s = byId('wab-sc'); if(s) s.innerHTML = wabSc(WAB.d);
   }).catch(function(){});
 }
 function wabDay(v, on, key){ key = key || 'days'; var a = (WAB.d[key]||[]).filter(function(x){ return x !== v; }); if(on) a.push(v); WAB.d[key] = a.sort(); }
@@ -5669,7 +5672,7 @@ function wabSave(){
   WAB.busy = true;
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'wacfgset', agent:AGENT,
     cfg:{on:c.on, group:String(c.group).trim(), shotOn:c.shotOn, followReports:!!c.followReports, schedule:c.schedule, days:c.days, ttl:Number(c.ttl),
-      mrOn:c.mrOn, mrTime:c.mrTime, mrDays:c.mrDays, ssOn:c.ssOn, ssTime:c.ssTime, acOn:c.acOn, scOn:c.scOn, scTime:c.scTime, vkOn:c.vkOn}}))})
+      mrOn:c.mrOn, mrTime:c.mrTime, mrDays:c.mrDays, ssOn:c.ssOn, ssTime:c.ssTime, acOn:c.acOn, scOn:c.scOn, vkOn:c.vkOn}}))})
     .then(function(r){ return r.json(); })
     .then(function(d){
       WAB.busy = false;
