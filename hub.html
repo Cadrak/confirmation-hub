@@ -1220,6 +1220,85 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
   .ins-grid{grid-template-columns:1fr}
   .cinfo-btn{width:22px;height:22px;font-size:12px}
 }
+/* v2.3.78 — ⭐ Review / ↻ Reschedule buttons, GHL Monitor tab, Reschedule window */
+.rtool{background:none;border:1px solid #cfe3e2;border-radius:8px;height:30px;min-width:30px;cursor:pointer;font-size:14px;color:var(--primary-dark);padding:0 6px}
+.rtool:hover{background:var(--primary-soft)}
+.rtool.rev{border-color:#f1d9a0}
+.rtool.revdone{display:inline-flex;align-items:center;border-color:transparent;cursor:default;opacity:.75;font-size:12px}
+html.mgr .rtool{display:none!important}
+@media (max-width:760px){.drow > .rtool{display:none}}
+.lv-wrap{padding:4px 0 24px;max-width:1040px}
+.lv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lv-top h2{margin:0;font-size:18px}
+.lv-at{color:var(--gray);font-size:12px;flex:1;min-width:140px}
+.lv-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lv-pill{border:1px solid #cfe3e2;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;min-height:36px;color:var(--dark)}
+.lv-pill.on{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff;font-weight:600}
+.lv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.lv-kpi{background:#fff;border:1px solid #e3eeee;border-radius:14px;padding:12px 14px}
+.lv-kpi b{display:block;font-size:30px;line-height:1.1;color:var(--primary-dark)}
+.lv-kpi span{font-size:12px;color:var(--gray)}
+.lv-card{background:#fff;border:1px solid #e3eeee;border-radius:14px;padding:14px 16px;margin-bottom:12px;min-width:0}
+.lv-card h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lv-sub{font-weight:400;color:var(--gray);font-size:12px}
+.lv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lv-tbl{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.lv-tbl th{text-align:right;font-weight:600;color:var(--gray);font-size:11.5px;padding:4px 6px;border-bottom:1px solid #e3eeee}
+.lv-tbl th:first-child,.lv-tbl td:first-child{text-align:left;width:34%}
+.lv-tbl td{text-align:right;padding:7px 6px;border-bottom:1px solid #f1f5f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-tbl tr.tot td{font-weight:700;border-bottom:0}
+.lv-old{color:#a03636;font-weight:700;font-size:11px;display:block}
+.lv-list{list-style:none;margin:0;padding:0}
+.lv-list li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f5f5;font-size:13.5px;min-width:0}
+.lv-list li:last-child{border-bottom:0}
+.lv-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-nm a{color:var(--primary-dark);font-weight:600;text-decoration:none}
+.lv-ag{color:var(--gray);font-size:12px;white-space:nowrap}
+.lv-h{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#eef5f5;white-space:nowrap}
+.lv-h.w4{background:#fff1d6;color:#8a5a00}
+.lv-h.w24{background:#fbe0e0;color:#a03636}
+.lv-alert{background:#fff5f5;border:1.5px solid #e8a3a3;border-radius:14px;padding:12px 16px;margin:8px 0 12px}
+.lv-alert h3{margin:0 0 6px;font-size:15px;color:#a03636}
+.lv-more{font-size:12px;color:var(--gray);margin-top:6px}
+.lv-k{color:var(--gray);font-size:12px}
+.lv-v{font-size:13.5px;margin:2px 0 8px;word-break:break-word}
+.lv-bad{color:#a03636}
+.lv-bars div{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.lv-bars i{display:block;height:8px;border-radius:4px;background:var(--primary-dark);opacity:.75;min-width:4px}
+.lv-bars .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.mgr .lv-tech{display:none!important}
+@media (max-width:760px){
+  .lv-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lv-kpi b{font-size:26px}
+  .lv-grid{grid-template-columns:1fr}
+  .lv-card{padding:12px}
+  .lv-pill{padding:6px 11px;font-size:12.5px}
+  .lv-tbl{font-size:12.5px}
+  .lv-tbl td,.lv-tbl th{padding:6px 4px}
+}
+#rsx-modal .modal{max-width:430px}
+.rsx-row{display:flex;flex-direction:column;gap:4px;margin:12px 0;font-size:13px;font-weight:600}
+.rsx-row input,.rsx-row select{border:1px solid #dfeaea;border-radius:10px;padding:8px 10px;font-size:14px;font-weight:400}
+.rsx-note{font-size:12.5px;color:var(--gray);margin:8px 0 16px;line-height:1.45}
+.wsr-nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.wsr-nav b{min-width:120px;text-align:center}
+/* v2.3.78 — Copy pending · Settings → System: 8:15 PM reminder, Sent Log, Activity Log */
+html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
+.lg-sum{cursor:pointer;padding:6px 0;font-size:14px;list-style-position:inside}
+.lg-list{list-style:none;margin:8px 0 0;padding:0}
+.lg-list li{padding:9px 0;border-bottom:1px solid #eef3f3;font-size:13px;display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.lg-list li:last-child{border-bottom:0}
+.lg-t{color:var(--gray);font-size:12px}
+.lg-m{min-width:0;word-break:break-word}
+.lg-d{grid-column:2/4;color:var(--gray);font-size:12px;word-break:break-word}
+.lg-st{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e6f4ec;color:#1d7a4a;white-space:nowrap}
+.lg-st.bad{background:#fbe0e0;color:#a03636}
+.lg-st.warn{background:#fff1d6;color:#8a5a00}
+@media (max-width:760px){
+  .lg-list li{grid-template-columns:minmax(0,1fr) auto}
+  .lg-t{grid-column:1/3}
+  .lg-d{grid-column:1/3}
+}
 </style>
 </head>
 <body>
@@ -1251,7 +1330,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 2.3.77">Confirmation Hub <span class="hver">2.3.77</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 2.3.78">Confirmation Hub <span class="hver">2.3.78</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1269,6 +1348,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
       <button id="tab-btn-mreport" class="mgr-only" onclick="openReport()" title="Reports"><i class="ti">📊</i><span class="tlbl"> Reports</span></button>
       <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="ti">✉️</i><span class="tlbl"> Messages</span></button>
       <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="ti">💬</i><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
+      <button id="tab-btn-leads" onclick="showTab('leads')" title="Lead View"><i class="ti">🎯</i><span class="tlbl"> Lead View</span></button>
       <!-- phone only: Refresh + Settings move to the bottom bar -->
       <button class="m-only" id="m-settings" onclick="openSettings()" title="Settings" aria-label="Settings"><i class="ti">⚙️</i></button>
       <button class="m-only" id="m-refresh" onclick="refreshNow()" title="Refresh" aria-label="Refresh"><i class="ti">🔄</i></button>
@@ -1292,6 +1372,7 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
       <span class="dpill"><span class="dpill-t" id="bdate-pill"></span><input type="date" id="bdate" onchange="loadBoard()"></span>
       <button class="btn primary sm" onclick="openRoster()" title="Edit roster" aria-label="Edit roster">✏️<span class="blbl"> Edit roster</span></button>
       <button class="btn gold sm" onclick="openReport()" title="Report" aria-label="Report">📊<span class="blbl"> Report</span></button>
+      <button class="btn ghost sm cp-pend" onclick="copyPending()" title="Copy the clients still pending of this day (for WhatsApp)" aria-label="Copy pending">📋<span class="blbl"> Copy pending</span></button>
       <button class="btn ghost sm srch-btn" onclick="openSearch()" title="Find a client (all dates) · shortcut /" aria-label="Find a client">🔍<span class="blbl"> Search</span></button>
       <div class="sync"><div class="dot" id="sync-dot"></div><span id="sync-txt">local mode</span></div>
     </div>
@@ -1340,6 +1421,11 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
   <!-- ============ WEEK ============ -->
   <div class="tabpane" id="tab-week">
     <div id="weekgrid"></div>
+  </div>
+
+  <!-- ============ 🎯 LEAD VIEW (v2.3.78, read only; managers too, without the sync status) ============ -->
+  <div class="tabpane" id="tab-leads">
+    <div id="lv-body"></div>
   </div>
 
   <!-- ============ MESSAGES ============ -->
@@ -1504,6 +1590,18 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
         <h3>System status</h3>
         <div id="settings-status"></div>
       </div>
+      <div class="set-sec sys-own">
+        <h3>🌙 8:15 PM import reminder</h3>
+        <div id="sys-night"></div>
+      </div>
+      <div class="set-sec sys-own">
+        <details id="sys-sent" ontoggle="if(this.open) sentLogLoad()"><summary class="lg-sum"><b>📤 Sent Log</b> <span class="set-note">last 50 texts, newest first</span></summary>
+          <div class="lv-pills" id="sent-filt"></div><div id="sent-list"></div></details>
+      </div>
+      <div class="set-sec sys-own">
+        <details id="sys-audit" ontoggle="if(this.open) auditLoad()"><summary class="lg-sum"><b>🕵️ Activity Log</b> <span class="set-note">last 30 manual actions</span></summary>
+          <div id="audit-list"></div></details>
+      </div>
       <div class="set-sec">
         <h3>Session</h3>
         <div class="set-row"><button class="btn ghost" onclick="signOut()">🚪 Sign out of this device</button>
@@ -1554,6 +1652,22 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
 </div>
 
 <!-- ===== Message viewer ===== -->
+<!-- v2.3.78 — ↻ Reschedule 1-click -->
+<div class="modal-bg" id="rsx-modal">
+  <div class="modal">
+    <button class="close-x" onclick="rsxClose()">×</button>
+    <div class="tp-title" style="font-size:18px">↻ Reschedule</div>
+    <div id="rsx-who" style="font-size:13px;color:var(--gray);margin-top:4px"></div>
+    <label class="rsx-row">📅 New day <input type="date" id="rsx-date" onchange="rsxPreview()"></label>
+    <label class="rsx-row">🕒 New time <select id="rsx-time" onchange="rsxTime(this.value)"></select>
+      <input type="time" id="rsx-custom" step="300" style="display:none" onchange="rsxPreview()" title="Any time, e.g. 1:15 PM"></label>
+    <div class="rsx-note" id="rsx-note"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn ghost" onclick="rsxClose()">Cancel</button>
+      <button class="btn gold" id="rsx-go" onclick="rsxGo()">Reschedule</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="msg-modal">
   <div class="modal">
     <button class="close-x" onclick="closeMsgModal()">×</button>
@@ -1965,7 +2079,7 @@ function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 function showTab(t){
   if(MGR && t === 'replies') t = 'board';
   TAB = t; localStorage.setItem('solea_hub_tab', t);
-  ['board','timeline','week','messages','replies'].forEach(function(x){
+  ['board','timeline','week','messages','replies','leads'].forEach(function(x){
     document.getElementById('tab-'+x).classList.toggle('active', x===t);
     document.getElementById('tab-btn-'+x).classList.toggle('active', x===t);
   });
@@ -1973,6 +2087,7 @@ function showTab(t){
   if(t==='timeline'){ renderLanes(); renderTlDay(); renderSched(); loadSched(); }
   if(t==='week') openWeek();
   if(t==='replies'){ renderReplies(); loadReplies(); }
+  if(t==='leads') lvLoad();
 }
 function setLocation(l){
   LOC_ID = l; localStorage.setItem('solea_hub_loc', l);
@@ -2208,12 +2323,12 @@ setInterval(outboxFlush, 20000);
    Confirmed / No confirmation required / Moved, and KEPT even if the row later
    becomes Showed, Canceled or Rescheduled. Showed by itself never stamps #CONF.
    This is what the confirmation rate is measured on. */
-var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}/g;
+var TAG_RE = /#ES|#BODY|#DEP|#CONF|#TEL\d+|#ADD\d{8}|#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}|#REV/g;
 /* v2.3.59 — set by the server: #CV… = how the client confirmed (TXT replied YES · TG Telegram button · HUB an agent marked it · VAG Vagaro import · NCR no confirmation required) · #BK<day> = the day the client entered the roster */
 /* v2.3.30 — 2-day flow tags, set by the server: #D2 = got the “2 days before” text · #FC = final confirmation ✓✓ (YES the day before) */
 /* language tags: #LLOCK = an agent set the language by hand (never overwritten) · #LCHK = the client's messages were already checked ·
    #LSUGES / #LSUGEN = a hint from the messages that was not clear enough to change the language by itself */
-var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}/g;       /* #D2 / #FC / reschedule links ride along with the language tags so no save ever drops them */
+var LX_RE = /#LLOCK|#LCHK|#LSUG(?:ES|EN)|#D2|#FC|#(?:FROM|TO)\d{8}T\d{4}|#CV(?:TXT|TG|HUB|VAG|NCR)|#BK\d{8}|#REV/g;       /* #D2 / #FC / reschedule links ride along with the language tags so no save ever drops them */
 function lxOf(n){ return (String(n||'').match(LX_RE)||[]).join(' '); }
 function lxClean(lx){ return String(lx||'').replace(/#LSUG(?:ES|EN)/g,'').replace(/#LLOCK/g,'').replace(/#LCHK/g,'').replace(/\s+/g,' ').trim(); }
 function lxLock(lx){ return (lxClean(lx)+' #LCHK #LLOCK').trim(); }                       /* manual change: locked, no suggestion */
@@ -2302,6 +2417,7 @@ function syncFromSheet(date, loc){
       });
       writeLocal(date, loc, obj);
       if(d.settings && d.settings.SOURCES) applySources(String(d.settings.SOURCES).split(','));
+      if(d.settings) setReviewOn(d.settings.REVIEW_BTN);      /* v2.3.78: ⭐ Review stays hidden until SETTINGS → REVIEW_BTN = true */
       return obj;
     });
 }
@@ -2634,7 +2750,7 @@ function renderBoard(){
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
           + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>$</span></label>'
         + '<span class="dnote" title="'+esc(dnoteTxt(m))+'">'+dnoteHtml(m)+'</span>'
-        + sel(STATUSES, r.status, ST_CLS[r.status]||'', slot, i, 'status', stBlank()) + mgrNoteBtn(slot, i)
+        + sel(STATUSES, r.status, ST_CLS[r.status]||'', slot, i, 'status', stBlank()) + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
         + '<button class="blockbtn ed" title="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
         + mLine(m, r, slot, i)
         + '</div>';
@@ -2668,7 +2784,7 @@ function renderBoard(){
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
           + ' onchange="edit(\''+r.slot+'\','+r.idx+',\'dep\', this.checked)"><span>$</span></label>'
         + '<span class="dnote" title="'+esc(dnoteTxt(m))+'">'+dnoteHtml(m)+'</span>'
-        + sel(STATUSES, r.status, ST_CLS[r.status]||'', r.slot, r.idx, 'status', stBlank()) + mgrNoteBtn(r.slot, r.idx)
+        + sel(STATUSES, r.status, ST_CLS[r.status]||'', r.slot, r.idx, 'status', stBlank()) + mgrNoteBtn(r.slot, r.idx) + rowTools(r, r.slot, r.idx)
         + '<button class="blockbtn ed" title="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
         + mLine(m, r, r.slot, r.idx)
         + '</div>';
@@ -2690,6 +2806,326 @@ function sel(opts, val, cls, slot, i, field, blank){
     + opts.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o||blank)+'</option>'; }).join('')
     + '</select>';
 }
+/* ================================================================
+   v2.3.78 — ⭐ Review (hidden until SETTINGS → REVIEW_BTN = true) · ↻ Reschedule 1-click · 🎯 Lead View
+   ================================================================ */
+var REVIEW_ON = localStorage.getItem('solea_review_on') === '1';
+function setReviewOn(v){
+  var on = String(v||'').trim().toLowerCase() === 'true';
+  if(on === REVIEW_ON) return;
+  REVIEW_ON = on; localStorage.setItem('solea_review_on', on ? '1' : '0');
+  if(TAB === 'board' && pendingEdits === 0) renderBoard();
+}
+var RSX_FINAL = {'Showed':1, 'No-show':1, 'Canceled':1, 'Rescheduled':1, 'Moved':1};
+function rowTools(r, slot, i){
+  if(MGR || !(r.client||'').trim() || r.blocked) return '';
+  var h = '', k = esc(String(slot)) + '\',' + (+i);
+  if(REVIEW_ON && r.status === 'Showed'){
+    h += /#REV(?![A-Z0-9])/.test(r.notes||'')
+      ? '<span class="rtool revdone" title="Review already requested (GHL tag send-review)">⭐✓</span>'
+      : '<button type="button" class="rtool rev" title="Ask for a Google review (adds the GHL tag send-review)" onclick="event.stopPropagation();reviewAsk(this,\''+k+')">⭐</button>';
+  }
+  if(!RSX_FINAL[r.status] && r.status !== CSR && r.status !== CXSD)
+    h += '<button type="button" class="rtool" title="Reschedule: pick a new day and time" aria-label="Reschedule" onclick="event.stopPropagation();rsxOpen(\''+k+')">↻</button>';
+  return h;
+}
+function boardResync(dates){
+  dates.forEach(function(dt){ LASTWRITE[dt+'|'+LOC_ID] = 0; });
+  return Promise.all(dates.map(function(dt){ return syncFromSheet(dt, LOC_ID); })).catch(function(){})
+    .then(function(){ if(pendingEdits === 0){ loadLocal(); renderBoard(); } });
+}
+/* ---------- ⭐ Review ---------- */
+function reviewAsk(btn, slot, i){
+  var r = rows[slot+'|'+i]; if(!r || !REVIEW_ON) return;
+  if(!online()){ toast('Offline — try again when connected'); return; }
+  if(!confirm('Ask '+r.client+' for a Google review?\n\nThis adds the tag "send-review" to the client in GHL; the GHL workflow sends the message.')) return;
+  btn.disabled = true; btn.textContent = '…';
+  var date = bdate();
+  fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'review', date:date, loc:LOC_ID, slot:slot, idx:+i, client:r.client, agent:AGENT}))}, 30000)
+    .then(function(x){ return x.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok){ toast('⚠ '+((d && d.error) || 'Could not send it')); btn.disabled = false; btn.textContent = '⭐'; return; }
+      toast('⭐ '+r.client+(d.already ? ': review was already requested' : ': review request sent'));
+      if(!/#REV/.test(r.notes||'')) r.notes = ((r.notes||'') + ' #REV').trim();
+      renderBoard(); boardResync([date]);
+    })
+    .catch(function(){ toast('⚠ Could not reach the server'); btn.disabled = false; btn.textContent = '⭐'; });
+}
+/* ---------- ↻ Reschedule ---------- */
+var RSX = null;
+function rsxOpen(slot, i){ if(MGR) return;
+  var r = rows[slot+'|'+i]; if(!r) return;
+  RSX = {date: bdate(), loc: LOC_ID, slot: slot, idx: +i, client: r.client};
+  document.getElementById('rsx-who').innerHTML = '<b>'+esc(r.client)+'</b><br>Now: '+esc(fmtDate(RSX.date))+' at '+esc(fmtTime(slot))+', '+esc(LOC_NAME[LOC_ID]);
+  var d = document.getElementById('rsx-date'); d.min = todayMiami(); d.value = '';
+  document.getElementById('rsx-time').innerHTML = '<option value="">Pick a time</option>'
+    + SLOTS[LOC_ID].map(function(t){ return '<option value="'+t+'">'+fmtTime(t)+'</option>'; }).join('')
+    + '<option value="__custom">Custom time…</option>';
+  var c = document.getElementById('rsx-custom'); c.style.display = 'none'; c.value = '';
+  var b = document.getElementById('rsx-go'); b.textContent = 'Reschedule';
+  rsxPreview();
+  document.getElementById('rsx-modal').classList.add('open');
+}
+function rsxClose(){ document.getElementById('rsx-modal').classList.remove('open'); }
+function rsxTime(v){
+  var c = document.getElementById('rsx-custom');
+  c.style.display = v === '__custom' ? '' : 'none';
+  if(v === '__custom'){ c.focus(); try{ c.showPicker && c.showPicker(); }catch(e){} }
+  rsxPreview();
+}
+function rsxSlot(){
+  var v = document.getElementById('rsx-time').value;
+  if(v !== '__custom') return v;
+  var m = /^(\d{1,2}):(\d{2})/.exec(document.getElementById('rsx-custom').value || '');
+  return m ? normSlot(m[1]+':'+m[2]) : '';
+}
+function rsxPreview(){
+  if(!RSX) return;
+  var nd = document.getElementById('rsx-date').value, ns = rsxSlot();
+  var old = RSX.date === todayMiami() ? 'Rescheduled same day of appointment' : 'Rescheduled';
+  document.getElementById('rsx-note').innerHTML = 'The current appointment becomes <b>'+old+'</b>. '
+    + (nd && ns ? 'The new one is created on <b>'+esc(fmtDate(nd))+' at '+esc(fmtTime(ns))+'</b> with the same name, phone, language, deposit, Face/Body and source. ' : '')
+    + 'Then the “Rescheduled, new day &amp; time” text opens ready to send. Nothing is sent until you click Send.';
+  document.getElementById('rsx-go').disabled = !(nd && ns);
+}
+function rsxGo(){
+  if(!RSX) return;
+  var nd = document.getElementById('rsx-date').value, ns = rsxSlot();
+  if(!nd || !ns){ toast('Pick the new day and time'); return; }
+  if(nd < todayMiami()){ toast('The new day is in the past'); return; }
+  if(!online()){ toast('Offline — try again when connected'); return; }
+  var x = RSX, b = document.getElementById('rsx-go'); b.disabled = true; b.textContent = 'Saving…';
+  fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'reschedule', date:x.date, loc:x.loc, slot:x.slot, idx:x.idx, client:x.client, newDate:nd, newSlot:ns, agent:AGENT, dev:devLabel(), hv:hubVer()}))}, 45000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      b.textContent = 'Reschedule';
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok){ b.disabled = false; toast('⚠ '+((d && d.error) || 'Could not reschedule')); return; }
+      rsxClose();
+      toast('↻ '+x.client+' → '+fmtDate(nd)+' at '+fmtTime(ns)+(d.warn ? '. '+d.warn : ''));
+      boardResync(nd === x.date ? [x.date] : [x.date, nd]).then(function(){
+        if(TAB === 'week') loadWeek();
+        rsxMsg(nd, ns, x.loc, d.idx);
+      });
+    })
+    .catch(function(){ b.disabled = false; b.textContent = 'Reschedule'; toast('⚠ Could not reach the server'); });
+}
+/* opens "Rescheduled — new day & time" for the client's NEW appointment, in the client's language, day and time filled in */
+function rsxMsg(nd, ns, loc, idx){
+  var id = 'rp_resched_done'; if(!MESSAGES[id]) return;
+  openMsg(id);
+  var seq = ++msgSeq; msgDate = nd;
+  MSGFILL = {NewDate: nd, NewTime: ns};
+  if(!isGridSlot(loc, ns)){ var hm = ns.split(':'), h = +hm[0]; if(h < 8) h += 12; MSGFILL._custom = 1; MSGFILL._custom24 = (h < 10 ? '0' : '')+h+':'+hm[1]; }
+  document.getElementById('mm-when').textContent = 'New appointment · Clients of '+fmtDate(nd);
+  function pick(list){
+    fillClientSelect(list);
+    var s = document.getElementById('mm-client');
+    for(var k = 0; k < list.length; k++){ if(list[k].loc === loc && list[k].slot === ns && +list[k].idx === +idx){ s.value = String(k); break; } }
+    msgClientChanged();
+  }
+  pick(localRoster(nd));
+  loadRoster(nd, {fresh:true}).then(function(list){ if(seq !== msgSeq || msgDate !== nd) return; pick(list); });
+}
+/* ---------- 🎯 Lead View (read only; managers see it without the sync status) ---------- */
+var LV = {busy:false, d:null, agent:'all', per:'week'};
+function lvLoad(fresh){
+  var box = document.getElementById('lv-body'); if(!box) return;
+  if(!LV.d) box.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading leads…</div>';
+  else lvRender();
+  if(LV.busy) return; LV.busy = true;
+  fetchT(WEBAPP_URL+'?action=leadview'+(fresh ? '&fresh=1' : '')+kq(), {}, 120000)
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); throw new Error('key'); }
+      if(!d || d.error) throw new Error((d && d.error) || 'no data');
+      LV.d = d; lvRender();
+    })
+    .catch(function(e){ if(!LV.d) box.innerHTML = '<div style="padding:20px;color:#a03636">Could not load Lead View: '+esc(e.message||'error')+'</div>'; else toast('⚠ Could not refresh Lead View'); })
+    .then(function(){ LV.busy = false; });
+}
+function lvSet(k, v){ LV[k] = v; lvRender(); }
+function lvRange(){
+  var t = (LV.d && LV.d.today) || todayMiami();
+  if(LV.per === '7d') return {from: wsrAdd(t, -6), to: t, label: 'last 7 days'};
+  if(LV.per === 'month') return {from: t.slice(0, 8)+'01', to: t, label: 'this month'};
+  return {from: wsrMonday(), to: t, label: 'this week'};
+}
+function lvAgOk(a){ return LV.agent === 'all' || a === LV.agent; }
+function lvPeriod(){
+  var rg = lvRange(), ag = {}, lost = {}, tot = {l:0, b:0, s:0};
+  ((LV.d && LV.d.agents) || []).concat(['Other']).forEach(function(a){ ag[a] = {l:0, b:0, s:0}; });
+  ((LV.d && LV.d.leads) || []).forEach(function(r){
+    if(r[0] < rg.from || r[0] > rg.to) return;
+    var x = ag[r[1]] || ag.Other; x.l++; x.b += r[2]; x.s += r[3];
+    if(!lvAgOk(r[1])) return;
+    tot.l++; tot.b += r[2]; tot.s += r[3];
+    if(r[4]) lost[r[4]] = (lost[r[4]] || 0) + 1;
+  });
+  return {rg: rg, ag: ag, lost: lost, tot: tot};
+}
+function lvHrs(h){ return h >= 48 ? Math.round(h/24)+' d' : (h >= 10 ? Math.round(h) : h)+' h'; }
+function lvMin(m){ return m >= 120 ? (Math.round(m/6)/10)+' h' : m+' min'; }
+function lvWho(x){ return x.u ? '<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.n)+'</a>' : esc(x.n); }
+function lvRender(){
+  var d = LV.d, box = document.getElementById('lv-body'); if(!d || !box) return;
+  var P = lvPeriod(), names = d.agents || [];
+  var h = '<div class="lv-wrap"><div class="lv-top"><h2>🎯 Lead View</h2><span class="lv-at">Read only · data of '+esc(d.at)+(d.cached ? ' (saved copy, refreshes every 5 min)' : '')+'</span>'
+    + '<button class="btn ghost sm" onclick="lvLoad(1)">↻ Refresh</button></div>';
+  h += '<div class="lv-pills">' + ['all'].concat(names).map(function(a){ return '<button class="lv-pill'+(LV.agent === a ? ' on' : '')+'" onclick="lvSet(\'agent\',\''+a+'\')">'+(a === 'all' ? 'All' : esc(a))+'</button>'; }).join('') + '</div>';
+  h += '<div class="lv-pills">' + [['week','This week'],['7d','Last 7d'],['month','This month']].map(function(x){ return '<button class="lv-pill'+(LV.per === x[0] ? ' on' : '')+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>';
+  (d.errors || []).forEach(function(e){ h += '<div class="lv-card lv-bad">⚠ '+esc(e)+'</div>'; });
+  /* ⚡ speed-to-lead alert (top) */
+  var sp = (d.speed || []).filter(function(x){ return lvAgOk(x.a); });
+  if(sp.length){
+    h += '<div class="lv-alert"><h3>⚡ '+sp.length+' new lead'+(sp.length !== 1 ? 's' : '')+' waiting more than 20 min for a first contact</h3>'
+      + (d.bizNow ? '' : '<div class="lv-k">Outside business hours (9 AM–7 PM Miami): the clock is paused until tomorrow.</div>')
+      + '<ul class="lv-list">' + sp.slice(0, 8).map(function(x){ return '<li><span class="lv-nm">'+lvWho(x)+'</span><span class="lv-ag">'+esc(x.a === 'Other' ? 'Unassigned' : x.a)+'</span><span class="lv-h w24">'+lvMin(x.m)+'</span></li>'; }).join('') + '</ul>'
+      + (sp.length > 8 ? '<div class="lv-more">+ '+(sp.length - 8)+' more</div>' : '') + '</div>';
+  }
+  /* KPIs */
+  var depNow = (d.dep || []).filter(function(x){ return lvAgOk(x.a); }).length;
+  h += '<div class="lv-kpis">'
+    + '<div class="lv-kpi"><b>'+P.tot.l+'</b><span>New leads · '+P.rg.label+'</span></div>'
+    + '<div class="lv-kpi"><b>'+depNow+'</b><span>Deposit pending · now</span></div>'
+    + '<div class="lv-kpi"><b>'+P.tot.b+'</b><span>Booked · '+P.rg.label+'</span></div>'
+    + '<div class="lv-kpi"><b>'+P.tot.s+'</b><span>Showed · '+P.rg.label+'</span></div></div>';
+  h += '<div class="lv-grid">';
+  /* 💰 deposit chaser */
+  var dep = (d.dep || []).filter(function(x){ return lvAgOk(x.a); });
+  h += '<div class="lv-card"><h3>💰 Deposit chaser <span class="lv-sub">'+dep.length+' waiting, longest first</span></h3>';
+  h += dep.length ? '<ul class="lv-list">' + dep.slice(0, 25).map(function(x){
+      return '<li><span class="lv-nm">'+lvWho(x)+'</span><span class="lv-ag">'+esc(x.a === 'Other' ? 'Unassigned' : x.a)+'</span><span class="lv-h'+(x.h > 24 ? ' w24' : x.h > 4 ? ' w4' : '')+'" title="'+esc(x.st)+'">'+lvHrs(x.h)+'</span></li>'; }).join('') + '</ul>'
+      + (dep.length > 25 ? '<div class="lv-more">+ '+(dep.length - 25)+' more</div>' : '')
+    : '<div class="lv-k">Nobody stuck in Deposit / BF pending. 🎉</div>';
+  h += '</div>';
+  /* 📊 agents + lost reasons */
+  h += '<div class="lv-card"><h3>📊 Agents <span class="lv-sub">leads created '+P.rg.label+'</span></h3><table class="lv-tbl"><tr><th>Agent</th><th>Leads</th><th>Booked</th><th>Showed</th></tr>';
+  names.concat(['Other']).forEach(function(a){
+    var x = P.ag[a]; if(!x || (a === 'Other' && !x.l)) return;
+    if(!lvAgOk(a)) return;
+    h += '<tr><td>'+(a === 'Other' ? 'Unassigned' : esc(a))+'</td><td>'+x.l+'</td><td>'+x.b+(x.l ? ' <span class="lv-sub">'+Math.round(x.b/x.l*100)+'%</span>' : '')+'</td><td>'+x.s+'</td></tr>';
+  });
+  if(LV.agent === 'all') h += '<tr class="tot"><td>Total</td><td>'+P.tot.l+'</td><td>'+P.tot.b+'</td><td>'+P.tot.s+'</td></tr>';
+  h += '</table>';
+  var top = Object.keys(P.lost).sort(function(a, b){ return P.lost[b] - P.lost[a]; }).slice(0, 6), mx = top.length ? P.lost[top[0]] : 1;
+  h += '<h3 style="margin-top:14px">Top lost reasons</h3>';
+  h += top.length ? '<div class="lv-bars">' + top.map(function(k){ return '<div><span class="lb" title="'+esc(k)+'">'+esc(k)+'</span><i style="width:'+Math.round(P.lost[k]/mx*90)+'px"></i><b>'+P.lost[k]+'</b></div>'; }).join('') + '</div>'
+    : '<div class="lv-k">No lost leads recorded '+P.rg.label+'.</div>';
+  h += '<div style="margin-top:12px"><button class="btn ghost sm" id="lv-copy" onclick="lvCopy()">📋 Copy summary</button></div></div>';
+  /* load per agent (live GHL) */
+  (d.pipes || []).forEach(function(p){
+    if(p.missing){ h += '<div class="lv-card"><h3>'+esc(p.name.replace(/\b\w/g, function(c){ return c.toUpperCase(); }))+'</h3><div class="lv-k">Not in GHL yet (it comes with the migration).</div></div>'; return; }
+    h += '<div class="lv-card"><h3>📥 '+esc(p.name)+' <span class="lv-sub">'+p.total+' open now</span></h3><table class="lv-tbl"><tr><th>Agent</th><th title="New / Fresh Lead">New</th><th title="Deposit / BF pending">Deposit</th><th title="Call back">Call back</th><th title="No-show / Canceled">NS/Cx</th></tr>';
+    var t = {new:0, dep:0, cb:0, ns:0};
+    names.concat(['Other']).forEach(function(a){
+      var x = p.rows[a]; if(!x || !lvAgOk(a)) return;
+      if(a === 'Other' && !(x.new + x.dep + x.cb + x.ns)) return;
+      Object.keys(t).forEach(function(k){ t[k] += x[k] || 0; });
+      var old = (d.dep || []).filter(function(y){ return y.a === a && y.h > 24; }).length;
+      h += '<tr><td>'+(a === 'Other' ? 'Unassigned' : esc(a))+'</td><td>'+x.new+'</td><td>'+x.dep+(old ? '<span class="lv-old">'+old+' &gt;24h</span>' : '')+'</td><td>'+x.cb+'</td><td>'+x.ns+'</td></tr>';
+    });
+    if(LV.agent === 'all') h += '<tr class="tot"><td>Total</td><td>'+t.new+'</td><td>'+t.dep+'</td><td>'+t.cb+'</td><td>'+t.ns+'</td></tr>';
+    h += '</table></div>';
+  });
+  /* sync status: owner only (managers never receive it, and it's hidden in .mgr) */
+  if(!MGR && d.tracker){
+    var tr = d.tracker, mi = d.miami || {}, ll = tr.lastLog || {};
+    h += '<div class="lv-card lv-tech"><h3>⚙️ Lead Tracker</h3>'
+      + '<div class="lv-k">Last sync (LAST_RUN)</div><div class="lv-v">'+esc(tr.lastRun || 'never')+'</div>'
+      + '<div class="lv-k">Last log message</div><div class="lv-v'+(/FAIL/i.test(ll.msg || '') ? ' lv-bad' : '')+'">'+(ll.msg ? esc(ll.at)+': '+esc(ll.msg) : '—')+'</div>'
+      + (tr.lastFail && tr.lastFail.msg !== ll.msg ? '<div class="lv-k">Last failure</div><div class="lv-v lv-bad">'+esc(tr.lastFail.at)+': '+esc(tr.lastFail.msg)+'</div>' : '')
+      + '</div><div class="lv-card lv-tech"><h3>⚙️ Miami Report Sync</h3>'
+      + '<div class="lv-k">Mode</div><div class="lv-v">'+(mi.dry === 'false' ? '<b class="lv-bad">LIVE: writes to the report</b>' : 'DRY_RUN: only logs, writes nothing')+'</div>'
+      + '<div class="lv-k">Last run</div><div class="lv-v">'+esc(mi.lastRun || 'never (triggers not installed yet)')+'</div>'
+      + (mi.lastMsg ? '<div class="lv-k">Result</div><div class="lv-v'+(/FAIL/.test(mi.lastMsg) ? ' lv-bad' : '')+'">'+esc(mi.lastMsg)+'</div>' : '')
+      + '</div>';
+  }
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+function lvSummary(){
+  var d = LV.d || {}, P = lvPeriod(), names = d.agents || [];
+  var L = ['🎯 *Solea leads, '+P.rg.label+'*'+(LV.agent !== 'all' ? ' ('+LV.agent+')' : ''), P.rg.from+' to '+P.rg.to, '',
+    'New leads: '+P.tot.l, 'Booked: '+P.tot.b, 'Showed: '+P.tot.s, '', '*By agent* (leads / booked / showed)'];
+  names.forEach(function(a){ if(!lvAgOk(a)) return; var x = P.ag[a]; L.push('• '+a+': '+x.l+' / '+x.b+' / '+x.s); });
+  var top = Object.keys(P.lost).sort(function(a, b){ return P.lost[b] - P.lost[a]; }).slice(0, 5);
+  if(top.length){ L.push('', '*Top lost reasons*'); top.forEach(function(k){ L.push('• '+k+': '+P.lost[k]); }); }
+  return L.join('\n');
+}
+function lvCopy(){ copyText(lvSummary(), 'lv-copy', '📋 Copy summary'); }
+/* ================================================================
+   v2.3.78 — 📋 Copy pending (Day Board) · Settings → System: 🌙 8:15 PM reminder, 📤 Sent Log, 🕵️ Activity Log
+   ================================================================ */
+function copyPending(){ if(MGR) return;
+  var date = bdate(), today = date === todayMiami(), noRep = {};
+  if(today){ try{ nrList().due.forEach(function(e){ if(e.r && e.r.phone) noRep[e.r.phone] = 1; }); }catch(e){} }
+  var list = Object.keys(rows).map(function(k){ return rows[k]; }).filter(function(r){
+    return r && !r.blocked && (r.client||'').trim() && !offBook(r.status) && DONE_STATUSES.indexOf(r.status) === -1;
+  }).sort(function(a, b){ return slotMins(a.slot) - slotMins(b.slot); });
+  if(!list.length){ toast('Nobody pending on '+fmtDate(date)+' 🎉'); return; }
+  var L = ['⏳ *Pending to confirm, '+LOC_NAME[LOC_ID]+', '+fmtDate(date)+'* ('+list.length+')', ''];
+  list.forEach(function(r){
+    var n = r.notes || '', ph = (n.match(/#TEL(\d+)/)||[])[1] || '', bits = [fmtTime(r.slot), r.client.trim()];
+    if(/#DEP/.test(n)) bits.push('$');
+    if(/#ES(?![A-Z])/.test(n)) bits.push('ES');
+    if(r.status === 'Left VM') bits.push('left VM');
+    if(ph && noRep[ph]) bits.push('no reply');
+    L.push('• '+bits.join(' · '));
+  });
+  var txt = L.join('\n');
+  function done(){ toast('📋 Copied '+list.length+' pending client'+(list.length !== 1 ? 's' : '')); }
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function(){ copyText(txt, '', ''); done(); });
+  else { copyText(txt, '', ''); done(); }
+}
+function renderNight(){
+  var el = byId('sys-night'); if(!el) return;
+  if(!SCFG || SCFG.old){ el.innerHTML = '<div class="set-note">Loading…</div>'; return; }
+  var on = SCFG.nightRemind !== false;
+  el.innerHTML = '<div class="set-row" style="align-items:flex-start"><span class="set-pill '+(on?'st-conf':'st-bad')+'" style="min-width:64px;text-align:center">'+(on?'ON':'OFF')+'</span>'
+    + '<div style="flex:1;min-width:0"><div class="set-note">At 8:15 PM Miami, if tomorrow has automatic texts and the Brickell appointments file for tomorrow has not been imported yet, a short reminder goes to your private Telegram chat. If it is already imported, nothing is sent.</div></div>'
+    + '<button class="btn ghost sm" onclick="nightToggle()">'+(on?'Turn OFF':'Turn ON')+'</button></div>';
+}
+function nightToggle(){
+  var on = SCFG && SCFG.nightRemind !== false;
+  cfgSet('NIGHT_REMIND', on ? 'false' : 'true', '8:15 PM import reminder is now '+(on ? 'OFF' : 'ON')).then(loadSrvCfg).then(renderNight);
+}
+var SLOG = {rows:null, f:'all'};
+function sentLogLoad(){
+  var el = byId('sent-list'); if(!el) return;
+  el.innerHTML = '<div class="set-note">Loading…</div>';
+  fetchT(WEBAPP_URL+'?action=sentlog'+kq(), {}, 30000).then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.error === 'key'){ authFail(); return; } SLOG.rows = (d && d.rows) || []; sentLogRender(); })
+    .catch(function(){ el.innerHTML = '<div class="set-note" style="color:#a03636">Could not load the Sent Log.</div>'; });
+}
+function sentLogSet(f){ SLOG.f = f; sentLogRender(); }
+function sentLogRender(){
+  var el = byId('sent-list'), fe = byId('sent-filt'); if(!el || !SLOG.rows) return;
+  var bad = function(r){ return r.st !== 'sent'; };
+  if(fe) fe.innerHTML = [['all','All'],['bad','Errors / DND only']].map(function(x){ return '<button class="lv-pill'+(SLOG.f === x[0] ? ' on' : '')+'" onclick="sentLogSet(\''+x[0]+'\')">'+x[1]+'</button>'; }).join('');
+  var list = SLOG.rows.filter(function(r){ return SLOG.f === 'all' || bad(r); });
+  if(!list.length){ el.innerHTML = '<div class="set-note" style="margin-top:8px">'+(SLOG.f === 'all' ? 'Nothing sent yet.' : 'No errors or DND in the last 50 texts. ✅')+'</div>'; return; }
+  el.innerHTML = '<ul class="lg-list">' + list.map(function(r){
+    var cls = r.st === 'sent' ? '' : (r.st === 'dnd' || r.st === 'no_contact') ? ' warn' : ' bad';
+    return '<li><span class="lg-t">'+esc(r.t)+'</span><span class="lg-m"><b>'+esc(r.name || '—')+'</b> · '+esc(MSG_LABEL[r.msg] || r.msg)+(r.agent ? ' <span class="set-note">('+esc(r.agent)+')</span>' : '')+'</span>'
+      + '<span class="lg-st'+cls+'">'+esc(r.st || '?')+'</span>' + (r.det && r.st !== 'sent' ? '<span class="lg-d">'+esc(r.det)+'</span>' : '') + '</li>';
+  }).join('') + '</ul>';
+}
+function auditLoad(){
+  var el = byId('audit-list'); if(!el) return;
+  el.innerHTML = '<div class="set-note">Loading…</div>';
+  fetchT(WEBAPP_URL+'?action=auditlog'+kq(), {}, 30000).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      var rows = (d && d.rows) || [];
+      el.innerHTML = rows.length ? '<ul class="lg-list">' + rows.map(function(r){
+        return '<li><span class="lg-t">'+esc(String(r.t).slice(5, 16).replace('-', '/'))+'</span><span class="lg-m"><b>'+esc(r.a)+'</b></span><span class="set-note">'+esc(r.who)+'</span>'
+          + (r.d ? '<span class="lg-d">'+esc(r.d)+'</span>' : '') + '</li>';
+      }).join('') + '</ul>' : '<div class="set-note" style="margin-top:8px">No actions recorded yet. They start showing from version 2.3.78.</div>';
+    })
+    .catch(function(){ el.innerHTML = '<div class="set-note" style="color:#a03636">Could not load the Activity Log.</div>'; });
+}
 /* ---------- phone view helpers (only visible ≤760px; on PC these elements are display:none) ---------- */
 var MOB_MQ = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
 function isMobile(){ return !!(MOB_MQ && MOB_MQ.matches); }
@@ -2701,7 +3137,7 @@ function mLine(m, r, slot, i){
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
     + '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
       + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>💲</span></label>'
-    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + mgrNoteBtn(slot, i)
+    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
     + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '');
 }
@@ -4128,7 +4564,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '2.1.63';
+var HUB_EXPECTED_SERVER = '2.1.64';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -4214,7 +4650,7 @@ function setSettingsTab(t, noCheck){
   }
   if(t === 'messages'){ renderSending(); renderTimes(); loadSrvCfg().then(function(){ if(live('messages')) renderSending(); }); }
   if(t === 'reports'){ renderReportsCfg(); loadSrvCfg().then(function(){ if(live('reports')) renderReportsCfg(); }); }
-  if(t === 'system') loadStatus();
+  if(t === 'system'){ loadStatus(); renderNight(); loadSrvCfg().then(function(){ if(live('system')) renderNight(); }); }
   if(t === 'general'){ renderStatusEditor(); renderSunnyRow(); loadSrvCfg(); }
 }
 /* ---------- v2.3.31 — Settings password ----------
@@ -5048,17 +5484,37 @@ function wsrCardHtml(rows, monday){
   if(w.open) h += '<div class="w2-open">'+w.open+' appointment'+(w.open!==1?'s are':' is')+' still Confirmed/Pending with no final result, so not counted yet.</div>';
   return h + '</div>';
 }
-function openWeeklySR(){ if(MGR) return;
-  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday();
-  body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading the last 5 weeks…</div>';
+function openWeeklySR(mon){ if(MGR) return;
+  /* v2.3.78 — week selector (◀ ▶) + 📋 Copy summary for WhatsApp. mon = the Monday AFTER the week shown. */
+  mon = (typeof mon === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(mon)) ? mon : wsrMonday();
+  if(mon > wsrMonday()) mon = wsrMonday();
+  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav');
+  body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading…</div>';
   if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>';
   wsrLoad(mon).then(function(rows){
     WSR.rows = rows; WSR.monday = mon;
-    body.innerHTML = '<div class="pk-bar"><div class="pk-hint">📊 Last full week (Mon–Sun). Mondays at 9:00 AM it goes to your private Telegram chat by itself.</div></div>' + wsrCardHtml(rows, mon);
+    var isLast = mon === wsrMonday(), from = wsrAdd(mon,-7), to = wsrAdd(mon,-1);
+    body.innerHTML = '<div class="pk-bar"><div class="wsr-nav"><button class="btn ghost sm" onclick="openWeeklySR(wsrAdd(WSR.monday,-7))" title="Week before">◀</button>'
+      + '<b>'+esc(wsrRange(from,to))+'</b><button class="btn ghost sm" onclick="openWeeklySR(wsrAdd(WSR.monday,7))" title="Next week"'+(isLast?' disabled':'')+'>▶</button></div>'
+      + '<div class="pk-hint">📊 NR only · Booked = Showed + No-show + Canceled same day (off-grid times included). '
+      + (isLast ? 'Last full week (Mon–Sun). Mondays at 9:00 AM it goes to your private Telegram chat by itself.' : '')+'</div></div>' + wsrCardHtml(rows, mon);
     if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>'
+      + '<button class="btn ghost" id="wsr-copy" onclick="wsrCopy()" title="Text ready to paste in WhatsApp">📋 Copy summary</button>'
       + '<button class="btn gold" id="wsr-tg" onclick="wsrSendMe()">📤 Send to my Telegram</button>';
   }).catch(function(e){ body.innerHTML = '<div style="padding:20px;color:#a03636">Could not load: '+esc(e.message||'error')+'</div>'; });
 }
+/* v2.3.78 — WhatsApp-ready summary of the week on screen (same numbers as the card) */
+function wsrSummary(){
+  var mon = WSR.monday || wsrMonday(), rows = WSR.rows || [], from = wsrAdd(mon,-7), to = wsrAdd(mon,-1);
+  var w = wsrStats(rows, from, to), p = wsrStats(rows, wsrAdd(from,-7), wsrAdd(to,-7));
+  var sr = wsrPct(w.s, w.b), ps = wsrPct(p.s, p.b);
+  var L = ['📊 *Solea '+LOC_NAME[WSR.loc]+', consultation show rate*', 'Week of '+wsrRange(from,to).replace(' to ','–'), '',
+    '*Show rate: '+sr+'%* (goal 80%)', 'Booked: '+w.b+' (NR only)', '✅ Showed: '+w.s, '❌ No-show: '+w.ns, '🚫 Canceled same day: '+w.cxsd];
+  if(p.b) L.push('', 'Week before: '+ps+'% ('+p.s+' of '+p.b+')'+(sr !== ps ? ', '+(sr > ps ? '+' : '−')+Math.abs(sr-ps)+' pts' : ', same'));
+  if(w.open) L.push('', w.open+' appointment'+(w.open !== 1 ? 's' : '')+' still without a final status (not counted).');
+  return L.join('\n');
+}
+function wsrCopy(){ copyText(wsrSummary(), 'wsr-copy', '📋 Copy summary'); }
 function wsrUpload(b64, caption){
   return fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'reportimage', to:'owner', caption:caption, image:b64}))}, 90000)
     .then(function(r){ return r.json(); })
