@@ -1190,14 +1190,16 @@ button.sqp{cursor:pointer}
 /* ===== v2.3.41: dark mode · keyboard · swipe · undo · health pill · search ===== */
 /* dark mode = the content inverted (keeps every status colour readable). Only the content and the windows:
    the header (with the phone bottom bar), the footer, the lock screen and the toasts stay as they are. Pictures are flipped back. */
-html.dark,html.dark body,html.dark .hub-root{background:#11191d}
-html.dark .hub-root > .container,html.dark .hub-root > .modal-bg{filter:invert(.92) hue-rotate(180deg)}
 html.dark #lock .lock-box{filter:invert(.92) hue-rotate(180deg)}
 html.dark #lock .lock-box img{filter:invert(1) hue-rotate(180deg)}
+@media(min-width:761px){   /* 0.1.8.5: the inverted view is only for the PC; phones use real dark colours */
+html.dark,html.dark body,html.dark .hub-root{background:#11191d}
+html.dark .hub-root > .container,html.dark .hub-root > .modal-bg{filter:invert(.92) hue-rotate(180deg)}
 html.dark .hub-root > .container img,html.dark .hub-root > .modal-bg img,
 html.dark .hub-root > .container video,html.dark .hub-root > .modal-bg canvas,html.dark .hub-root > .container canvas{filter:invert(1) hue-rotate(180deg)}
 html.dark .hub-root > .modal-bg{background:rgba(235,240,242,.55)}
 html.dark .hub-root > .container *,html.dark .hub-root > .modal-bg *{box-shadow:none!important}
+}
 @media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
 .kb-hint{font-size:11.5px;color:var(--gray);padding:8px 4px 0;text-align:right}
 .kb-hint b{color:var(--dark)}
@@ -1433,6 +1435,323 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   .lg-t{grid-column:1/3}
   .lg-d{grid-column:1/3}
 }
+/* ================================================================
+   0.1.8.5 — PHONE REDESIGN (≤760px) · Andres F
+   Everything for the phone app look lives here (JS: "PHONE APP" block). The PC layout and the report pictures are not touched:
+   rules are scoped to the tabs / windows, never to the bare report card classes.
+   Dark on phones uses real colours (built by mDark() from this same stylesheet), not the inverted view of the PC.
+   ================================================================ */
+.mlbl,.mi,.mst,.mopen,.mr-sum,.mr-x,#m-days,#m-head,#m-more,#m-ptr,.asw i{display:none}
+.mr-list,.mr-in{display:contents}
+@media(max-width:760px){
+  :root{--m-ease:cubic-bezier(.22,1,.36,1);--m-sh:0 1px 2px rgba(28,43,51,.05),0 2px 10px rgba(28,43,51,.05);--m-bar:calc(58px + env(safe-area-inset-bottom))}
+  html,html body{overscroll-behavior-y:contain}
+  html body,.hub-root{background:#F4F7F8;-webkit-tap-highlight-color:transparent}
+  html body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .hub-root > .container{padding:0 12px}
+  .hub-root button,.hub-root .btn,.hub-root label.mdep,.modal-bg button{transition:transform .15s ease,background-color .18s ease,border-color .18s ease,opacity .18s ease}
+  .hub-root button:active,.hub-root .btn:active,.hub-root label.mdep:active,.modal-bg button:active{transform:scale(.98)}
+  .hub-root :is(button,a,input,select,textarea,label):focus-visible{outline:2px solid #1FC8C4;outline-offset:2px}
+  /* ---- header ---- */
+  .hub-root > header{background:#1C2B33;box-shadow:0 1px 0 rgba(255,255,255,.04),0 2px 10px rgba(28,43,51,.14)}
+  .hrow{padding:6px 0;min-height:52px;gap:6px}
+  .brand img{height:22px}
+  .brand h1{font-size:12px;letter-spacing:-.3px}
+  .hsrch,#m-more{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:#cfe3e2;cursor:pointer;flex:0 0 auto}
+  #m-more{margin-right:-10px}
+  #m-more svg{width:23px;height:23px}
+  body:has(:is(#tab-btn-timeline,#tab-btn-messages).active):not(.set-open) #m-more{color:#1FC8C4}
+  .clock .date{display:none}
+  .hpill{min-height:40px;min-width:28px;padding:4px;margin:0}
+  /* ---- bottom bar ---- */
+  .tabs{background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid rgba(28,43,51,.1);box-shadow:none;padding:0 6px env(safe-area-inset-bottom)}
+  .tabs button,.tabs button:hover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;padding:0;border:0;background:none;color:#5f7077;font-size:10.5px;font-weight:600;letter-spacing:.1px}
+  .tabs #m-settings{display:flex}
+  .tabs button.active,body.set-open .tabs button.active{border:0;background:none}
+  .tabs button.active{color:#0E8583}
+  body.set-open .tabs button.active{color:#5f7077}
+  body.set-open .tabs #m-settings{color:#0E8583;border:0;background:none}
+  .tabs .ti{display:none}
+  .tabs .mi{display:flex;align-items:center;justify-content:center;width:54px;height:28px;border-radius:14px;transition:background-color .18s ease}
+  .tabs .mi svg{width:23px;height:23px}
+  .tabs button.active .mi,body.set-open #m-settings .mi{background:#1FC8C4;color:#0F191F}
+  body.set-open .tabs button.active .mi{background:none;color:inherit}
+  .tabs .mlbl{display:block;line-height:1}
+  .tabs .badge-n{top:4px;margin-left:8px;z-index:1}
+  html:not(.mgr) #tab-btn-timeline,html:not(.mgr) #tab-btn-messages,#tab-btn-mreport.mgr-only,.tabs #m-refresh{display:none!important}
+  /* ---- toasts: above the bar; at the top while a window is open, so they never cover its buttons ---- */
+  .toast{max-width:calc(100vw - 32px);width:max-content;border-radius:16px;padding:12px 18px;line-height:1.35;background:#1C2B33;box-shadow:0 8px 28px rgba(15,25,31,.28)}
+  .undo-bar{border-radius:16px;background:#1C2B33;box-shadow:0 8px 28px rgba(15,25,31,.28)}
+  .undo-bar button{min-height:40px;border-radius:12px}
+  .undo-bar:not(.show){visibility:hidden}
+  .toast.show,.undo-bar.show{bottom:calc(var(--m-bar) + 12px)}
+  .toast.show:has(+ .undo-bar.show){bottom:calc(var(--m-bar) + 76px)}
+  body:has(.modal-bg.open:not(#settings-modal)) :is(.toast,.undo-bar){bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+  body:has(.modal-bg.open:not(#settings-modal)) .toast.show:has(+ .undo-bar.show){top:calc(74px + env(safe-area-inset-top))}
+  html:has(.modal-bg.open){overflow:hidden}
+  /* ---- Day Board: title, day strip, availability ---- */
+  .boardbar,#daycap,.mqb{display:none!important}
+  #m-head{display:flex;align-items:center;gap:8px;margin:12px 2px 0}
+  #m-head .mh-t{flex:1 1 auto;min-width:0}
+  #m-head b{display:block;font:800 21px/1.2 'Montserrat',sans-serif;letter-spacing:-.3px}
+  #m-head span{display:block;font-size:12.5px;color:var(--gray);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #m-head button{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:14px;background:#fff;color:#1c2b33;box-shadow:var(--m-sh);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #m-head svg{width:20px;height:20px}
+  html.mgr #m-head .mh-ed{display:none!important}
+  #m-days{display:flex;gap:6px;align-items:stretch;margin:10px 0 0}
+  .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:16px}
+  .ds-row::-webkit-scrollbar,.avail::-webkit-scrollbar,.bfilt::-webkit-scrollbar,.lv-pills::-webkit-scrollbar,.rbar::-webkit-scrollbar{display:none}
+  .ds{flex:0 0 calc((100% - 24px)/7);scroll-snap-align:start;height:66px;padding:0;border:0;border-radius:14px;background:none;color:#1c2b33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:'Montserrat',sans-serif}
+  .ds small{font-size:11px;font-weight:600;color:var(--gray);line-height:1.2}
+  .ds b{font-size:18px;font-weight:700;line-height:1.2}
+  .ds i{font-style:normal;font-size:10.5px;font-weight:700;line-height:14px;min-height:14px;color:#0E8583}
+  .ds.today b{color:#0E8583}
+  .ds.on{background:#1FC8C4}
+  .ds.on,.ds.on b,.ds.on i,.ds.on small{color:#0F191F}
+  .ds-cal{position:relative;flex:0 0 44px;height:66px;border-radius:14px;background:#fff;box-shadow:var(--m-sh);display:flex;align-items:center;justify-content:center;color:#1c2b33}
+  .ds-cal svg{width:21px;height:21px;pointer-events:none}
+  .ds-cal input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;padding:0;margin:0;border:0}
+  .ds-cal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0}
+  .avail{display:none}                     /* every time block already shows its own booked / open numbers */
+  /* ---- Morning run: one pill ---- */
+  .mrun{display:block;margin:10px 0 0}
+  .mrun .mr-h{display:none}
+  .mr-sum{display:flex;align-items:center;gap:6px;width:max-content;min-height:40px;padding:0 14px;border:0;border-radius:999px;font:700 13px 'Montserrat',sans-serif;cursor:pointer;background:#e9eef0;color:#5f7077}
+  .mr-sum.g{background:#e2f5ea;color:#1d6b43}
+  .mr-sum.y{background:#fff1cf;color:#8a5a00}
+  .mr-sum.r{background:#fde3e0;color:#a12a1e}
+  .mr-sum em{font-style:normal;transition:transform .2s var(--m-ease)}
+  .mopened .mr-sum em{transform:rotate(180deg)}
+  .mr-list{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .2s var(--m-ease),visibility .2s}
+  .mopened .mr-list{grid-template-rows:1fr;visibility:visible}
+  .mr-in{display:flex;flex-wrap:wrap;gap:6px;min-height:0;overflow:hidden}
+  .mopened .mr-in{padding-top:8px}
+  .mrun .mr{min-height:40px;padding:0 12px;font-size:12.5px}
+  .mrun .mr-x{display:inline-flex;overflow:hidden;text-overflow:ellipsis}
+  /* ---- filters: one row, glued under the header ---- */
+  .bfilt{position:sticky;top:var(--mh,52px);z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -12px 0;padding:6px 12px;background:#F4F7F8}
+  .bf-chip,.bf-chip[data-f=pend]{display:inline-flex;flex:0 0 auto;min-height:40px;padding:0 14px;border:0;border-radius:999px;font-size:12.5px;background:#fff;box-shadow:var(--m-sh)}
+  .bf-chip[data-f=noph]{order:1}
+  .bf-chip.on{background:#1c2b33}
+  /* ---- time blocks + client cards ---- */
+  #board .slot,#board .slot.offgrid{background:none;border:0;border-radius:0;overflow:visible;margin:10px 0 0}
+  #board .slot-head,#board .slot.over .slot-head,#board .slot.offgrid .slot-head{background:none;padding:0 4px;min-height:40px}
+  #board .slot-head .time{font-size:17px;color:#1c2b33}
+  #board .slot-head .mstat{font-size:12.5px}
+  .mopen{display:inline-flex;align-items:center;margin-left:auto;min-height:40px;padding:0 4px 0 10px;border:0;background:none;font:600 12.5px 'Montserrat',sans-serif;color:var(--gray);cursor:pointer;white-space:nowrap}
+  .mopen u{text-decoration:none;background:#e6ecee;border-radius:999px;padding:4px 11px}
+  .showopen .mopen u{background:#cff1ef;color:#0b6a68}
+  #board .drow{border:0;border-radius:16px;margin:0 0 10px;padding:12px 12px 12px 17px;gap:8px;background:linear-gradient(90deg,var(--stc,#4a90d9) 5px,#fff 5px);box-shadow:var(--m-sh)}
+  #board .drow.empty,#board .drow.blocked{box-shadow:none;padding:2px 6px 2px 17px;margin-bottom:6px;min-height:44px}
+  #board .drow.empty{display:none;background:#e9eef0}
+  #board .showopen .drow.empty{display:flex}
+  #board .drow.empty .dname{color:var(--gray)}
+  #board .drow.empty .dopen,#board .drow .blockbtn{width:44px;height:40px}
+  #board .drow.blocked{background:#33464f}
+  #board .drow > select{display:none}
+  #board .drow[data-k] .dname{font-size:16px}
+  .mst{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;max-width:46%;min-height:40px;padding:5px 12px;border:0;border-radius:14px;font:700 12.5px/1.2 'Montserrat',sans-serif;cursor:pointer;text-align:center}
+  .mst.none{background:#e3f0fd;color:#245a92}
+  .mst::after{content:'';flex:0 0 auto;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:.7}
+  html.mgr.noname .mst{opacity:.55}
+  .drow .mline{gap:8px;flex-wrap:nowrap}
+  .drow .mline .mph,.drow .mline:has(.m-ghl) .mph{font-size:13px;font-weight:600;color:var(--gray);padding:11px 0}
+  .drow .msrc{font-size:11px;padding:3px 9px;border-radius:999px}
+  .drow .mline .ed{border:0;background:none;font-size:18px}
+  .drow .mline .rtool{min-width:44px;height:40px;border-radius:12px}
+  .drow .mline .mgrnote{display:block;width:44px;height:44px;border-radius:12px}
+  .drow .mdep{width:44px;height:44px;border-radius:12px;border:0;background:#eef3f4}
+  .drow .mdep span{font:800 16px/1 'Montserrat',sans-serif;filter:none;opacity:1;color:#5f7077}
+  .drow .mdep.on{background:#d3efdf}
+  .drow .mdep.on span{color:#1c6b46}
+  .drow .mline .mdep{margin-left:auto}
+  .drow .mnote{font-style:normal;font-size:12.5px;padding:0;color:var(--gray);overflow-wrap:anywhere}
+  .drow .mact{gap:6px;padding:0;flex-wrap:nowrap}
+  .drow .mact > *{min-height:46px;height:46px;border:0;border-radius:12px;background:#eef3f4;font:700 12.5px 'Montserrat',sans-serif;color:#1c2b33}
+  .drow .mact button{flex:1 1 0;padding:0 3px}
+  .drow .mact .ma-ok{flex:1.25 1 0;background:#d3efdf;color:#1c6b46}
+  .drow .mact :is(.ma-i,.mdep){flex:0 0 48px;width:48px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;font-size:10px;font-weight:600;line-height:1}
+  .drow .mact :is(.ma-i,.mdep):last-child{flex-shrink:0}
+  .drow .mact.wide :is(.ma-i,.mdep){flex:1 1 0;width:auto}
+  .drow .mact svg{width:19px;height:19px}
+  .drow .mact .mdep.on{background:#d3efdf;color:#1c6b46}
+  #board .drow .rbal{flex-basis:100%}
+  .bf-empty{border:0;border-radius:16px;box-shadow:var(--m-sh)}
+  .nr-panel{border-width:1px;border-radius:16px}
+  /* ---- skeletons + pull to refresh ---- */
+  .msk{border-radius:16px;background:#fff;box-shadow:var(--m-sh);padding:16px;margin:10px 0}
+  .msk i{display:block;height:13px;border-radius:7px;margin:0 0 11px;background:#e3eaec;animation:msk 1.1s ease-in-out infinite alternate}
+  .msk i:nth-child(1){width:58%;height:17px}
+  .msk i:nth-child(2){width:38%}
+  .msk i:nth-child(3){height:42px;border-radius:12px;margin:0}
+  @keyframes msk{to{opacity:.45}}
+  #m-ptr{display:flex;position:fixed;left:50%;top:calc(var(--mh,52px) - 46px);z-index:40;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:#fff;box-shadow:0 3px 14px rgba(15,25,31,.2);align-items:center;justify-content:center;opacity:0;pointer-events:none}
+  #m-ptr.back{transition:transform .2s var(--m-ease),opacity .2s}
+  #m-ptr i{width:18px;height:18px;border-radius:50%;border:2.5px solid #1FC8C4;border-top-color:transparent}
+  #m-ptr.go i{animation:mspin .7s linear infinite}
+  /* ---- windows = bottom sheets ---- */
+  .modal-bg:not(#settings-modal){padding:0;align-items:flex-end;background:rgba(10,20,26,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .modal-bg.open:not(#settings-modal){animation:mfade .2s ease}
+  .modal-bg:not(#settings-modal) > .modal{max-width:none!important;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;animation:mup .34s var(--m-ease)}
+  .modal-bg:not(#settings-modal) > .modal::before{content:'';display:block;flex:0 0 5px;width:40px;height:5px;margin:0 auto 12px;border-radius:3px;background:#c5d0d4}
+  @keyframes mup{from{transform:translateY(100%)}}
+  @keyframes mfade{from{opacity:0}}
+  .modal-bg:not(#settings-modal) .close-x{top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+  #send-modal .modal > .close-x{display:none!important}
+  #send-modal > .modal,#roster-modal > .modal{height:94vh;height:94dvh;max-height:none!important}
+  #send-modal > .modal{padding:8px 0 0!important}
+  #roster-modal > .modal{padding:8px 10px 0!important}
+  #roster-modal .close-x{top:6px;right:4px}
+  #roster-modal .tp-title{padding-top:4px}
+  .modal-bg:not(#settings-modal,#send-modal,#roster-modal) .btn{min-height:44px}
+  .modal .tp-actions .btn,.rsx-foot .btn{flex:1 1 auto;min-height:48px;border-radius:14px}
+  #gs-nav,#cc-nav,#rep-nav,.rsx-foot,.lvsnap-btns,#shift-pop .sp-btns{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:4;background:#fff;margin:14px -16px calc(-16px - env(safe-area-inset-bottom))!important;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e6eeee}
+  .rsx-row :is(input,select){min-height:48px;font-size:16px;border-radius:12px}
+  #msg-modal > .modal{display:grid;grid-template-columns:1fr 1.5fr;column-gap:8px;align-content:start}
+  #msg-modal > .modal > *,#msg-modal > .modal::before{grid-column:1/-1}
+  #msg-modal .msg-toolbar{display:contents}
+  #msg-modal .mini-tabs{grid-column:1;order:0;margin:6px 0 10px;border-radius:12px;border-color:#cfe3e2}
+  #msg-modal .mini-tabs button{flex:1;min-height:44px}
+  #msg-modal #mm-client{grid-column:2;max-width:none!important;width:100%;min-width:0;min-height:46px;margin:6px 0 10px;border-radius:12px!important;font-size:14px!important}
+  #msg-modal .msg-box{border:0;border-radius:16px;font-size:15px}
+  #msg-modal .copy-big{order:9;position:sticky;bottom:0;margin:12px 0 0;min-height:50px;border-radius:14px;font-size:14px}
+  #msg-modal #mm-copy{grid-column:1}
+  #msg-modal #mm-send{grid-column:2}
+  #msg-modal #mm-send:disabled{opacity:.5}
+  html.mgr #msg-modal #mm-copy{grid-column:1/-1}
+  #rep-body{margin-top:28px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #tpl-modal .set-sel{min-width:0!important;width:100%;min-height:46px;font-size:16px}
+  #tpl-modal .tpl-cols{grid-template-columns:minmax(0,1fr)}
+  #tpl-modal :is(textarea,input){max-width:100%;font-size:16px}
+  /* status sheet + More sheet */
+  #m-sheet .tp-title{font-size:18px;margin:0;padding-right:44px;overflow-wrap:anywhere}
+  .ss-sub{font-size:13px;color:var(--gray);margin:2px 0 14px}
+  .ss-g{display:grid;grid-auto-flow:dense;grid-template-columns:1fr 1fr;gap:8px}
+  .ss-g button{min-height:54px;padding:6px 12px;border:0;border-radius:14px;font:700 14px/1.25 'Montserrat',sans-serif;cursor:pointer;text-align:left}
+  .ss-g .none{background:#e3f0fd;color:#245a92}
+  .ss-g .cur{box-shadow:inset 0 0 0 2px currentColor}
+  .ss-g .w{grid-column:1/-1}
+  .ss-g .rs{background:#1FC8C4;color:#0F191F;text-align:center}
+  .mm-l{border-radius:16px;overflow:hidden;background:#f1f5f6;margin-top:12px}
+  .mm-l button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid #e0e8ea;background:none;font:600 15px 'Montserrat',sans-serif;color:#1c2b33;text-align:left;cursor:pointer}
+  .mm-l button:last-child{border-bottom:0}
+  .mm-l svg{width:21px;height:21px;color:#0E8583;flex:0 0 auto}
+  .mm-l em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--gray)}
+  html.mgr .mm-l .own{display:none!important}
+  /* ---- Week ---- */
+  #weekgrid .wk-card{border:0;border-radius:16px;box-shadow:var(--m-sh);padding:12px 6px;overflow:hidden}
+  #weekgrid .rep-h{border:0}
+  #weekgrid .rep-h h2.wk-mh{font-size:16px}
+  #weekgrid table.wk{border-spacing:3px}
+  #weekgrid table.wk th{height:48px;font-size:11.5px;border-radius:10px}
+  #weekgrid table.wk th.wk-t,#weekgrid table.wk td.wk-t{width:38px;font-size:11px;border-radius:10px}
+  #weekgrid table.wk td{padding:7px 0;border-radius:10px;height:66px;vertical-align:middle}
+  #weekgrid table.wk td b{font-size:15px}
+  #weekgrid table.wk td .wk-l1 span{font-size:10px}
+  #weekgrid table.wk td .wk-l2,#weekgrid table.wk td .wk-l3{font-size:10px;line-height:1.35}
+  #weekgrid table.wk td .wk-lk{font-size:9.5px}
+  #weekgrid table.wk tr.wk-tot td.wk-t{font-size:9px}
+  #weekgrid .wk-legend{font-size:11.5px;gap:6px 12px;margin-top:10px}
+  .mgrid{grid-template-columns:minmax(0,1fr)}
+  /* ---- Replies ---- */
+  .rbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -12px 0;padding:2px 12px 6px}
+  .rbar .btn.sm,.rbar .m-info{flex:0 0 auto;border:0;background:#fff;box-shadow:var(--m-sh)}
+  .rbar .btn.sm{padding:0 14px;font-size:12.5px;font-weight:700}
+  .rbar #rp-status{order:9;flex:0 0 auto!important;white-space:nowrap}
+  .rbar.show-help{flex-wrap:wrap}
+  .rpcard,.rpcard.new{border:0;border-radius:16px;padding:14px;box-shadow:var(--m-sh)}
+  .rpcard.new{box-shadow:inset 0 0 0 2px #1FC8C4,var(--m-sh)}
+  .rp-top b{font-size:16px}
+  .rp-top .st{font:700 11.5px/1.3 'Montserrat',sans-serif;padding:4px 10px;border-radius:999px;text-transform:capitalize}
+  .rp-msg,.rp-msg.new,.rp-msg.out{width:fit-content;max-width:84%;border:0;margin:6px 0;padding:8px 13px;border-radius:18px;font-size:15px;line-height:1.38;overflow-wrap:anywhere;background:#e9eef0;border-bottom-left-radius:5px}
+  .rp-msg.new{background:#dfe8eb;font-weight:500}
+  .rp-msg.out{margin-left:auto;background:#cff1ef;border-radius:18px 18px 5px 18px}
+  .rp-msg .rp-who{font-weight:500;font-size:11px}
+  .rp-msg.rp-call{width:auto}
+  .rp-acts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -14px 0;padding:0 14px 2px}
+  .rp-acts .btn,.qr-row .btn,.balbtn{flex:0 0 auto;display:inline-flex;align-items:center;min-height:42px;border-radius:12px;padding:0 13px;font-size:12.5px;white-space:nowrap}
+  .qr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .qr-row .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .qr-box{display:flex;flex-direction:column;gap:10px;border:0;border-radius:16px;padding:10px;background:#f1f5f6}
+  .qr-input{order:0;font-size:16px;min-height:96px;border-radius:14px;padding:11px 13px;background:#fff}
+  .qr-act{order:1;margin:0;flex-wrap:nowrap}
+  .qr-act .btn{min-height:46px;border-radius:14px;padding:0 20px;flex:0 0 auto}
+  .qr-bar{order:2;margin:0;flex-wrap:nowrap}
+  .qr-bar .qr-sel{flex:1 1 0;min-width:0;max-width:none;min-height:44px;border-radius:12px;font-size:14px}
+  .qr-bar .btn{min-height:44px;padding:0 11px}
+  .qr-bar .seg{display:flex;flex:0 0 auto}
+  .qr-warn{order:3;margin:0}
+  /* ---- Lead View ---- */
+  #lv-body .lv-pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -12px;padding:2px 12px}
+  #lv-body .lv-pill{flex:0 0 auto;min-height:40px;border:0;box-shadow:var(--m-sh);padding:0 16px;font-size:13px}
+  #lv-body .lv-pill.on{background:#1c2b33}
+  #lv-body .lv-kpi,#lv-body .lv-card{border:0;border-radius:16px;box-shadow:var(--m-sh)}
+  #lv-body .lv-kpi{padding:16px}
+  #lv-body .lv-kpi b{font:800 34px/1.05 'Montserrat',sans-serif;letter-spacing:-1px;margin-bottom:4px}
+  #lv-body .lv-kpis{gap:10px}
+  #lv-body .lv-card{padding:14px;margin-bottom:0}
+  #lv-body .lv-card.lv-closed{padding:14px}
+  #lv-body .lv-alert{border-width:1px;border-radius:16px}
+  #lv-body .lv-top .btn{min-height:40px}
+  #lv-body .lv-list li{min-height:44px}
+  #lv-body .lv-tbl,#lv-body .lv-tbl tbody{display:block}
+  #lv-body .lv-tbl tr{display:flex;flex-wrap:wrap;background:#f1f5f6;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  #lv-body .lv-tbl tr:has(th){display:none}
+  #lv-body .lv-tbl td{flex:1 1 18%;width:auto;min-width:0;border:0;padding:0;text-align:left;font-size:16px;font-weight:700}
+  #lv-body .lv-tbl td:first-child{flex:1 0 100%;width:auto;font-size:13.5px;margin-bottom:6px}
+  #lv-body .lv-tbl td[data-l]::after{content:attr(data-l);display:block;font-size:11px;font-weight:400;color:var(--gray)}
+  #lv-body .lv-tbl tr.tot{background:#dff4f3}
+  /* ---- Settings: grouped cards ---- */
+  #settings-modal,#settings-modal .modal,#settings-modal .set-top{background:#F4F7F8}
+  #settings-modal .set-top{border:0;margin-bottom:4px;padding-top:12px}
+  #settings-modal .set-srch input{min-height:46px;border:0;border-radius:14px;background:#e6ecee;padding-left:14px}
+  #settings-modal .set-tabs button{border:0;border-radius:999px;background:#fff;box-shadow:var(--m-sh);padding:0 14px;font-size:12.5px}
+  #settings-modal .set-tabs button.active{background:#1c2b33}
+  #settings-modal .set-sec,#settings-modal .set-cards .set-sec,#settings-modal .set-sec:first-of-type{border:0;border-radius:16px;background:#fff;padding:16px;margin:0 0 12px;box-shadow:var(--m-sh)}
+  #settings-modal .set-sec h3{font-size:15px;color:#1c2b33;margin-bottom:12px}
+  #settings-modal .set-sec :is(.btn,.start-btn,.hbtn,.agent):not(.asw){min-height:44px;border-radius:12px}
+  #settings-modal .set-sec .switch{border-radius:12px;border-color:#cfdadd}
+  #settings-modal .set-sec .switch button{min-height:44px}
+  #settings-modal .set-sec :is(.hbtn,.agent):not(.done){background:#eef3f4;color:#1c2b33;border-color:transparent}
+  #settings-modal .set-chk{min-height:40px}
+  #settings-modal .set-chk input{width:20px;height:20px;accent-color:#12a8a5}
+  #settings-modal .set-row:has(> .asw){flex-wrap:nowrap;padding:10px 0;border-bottom:1px solid #eaf0f1}
+  #settings-modal .set-row:has(> .asw) > .set-pill{display:none}
+  #settings-modal .asw{position:relative;flex:0 0 52px;width:52px;height:32px;min-height:0;padding:0;border:0;border-radius:16px;font-size:0;background:#cbd5d9}
+  #settings-modal .asw i{display:block;position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(15,25,31,.3);transition:transform .18s var(--m-ease)}
+  #settings-modal .asw::after{content:'';position:absolute;inset:-8px}
+  #settings-modal .asw.on{background:#1FC8C4}
+  #settings-modal .asw.on i{transform:translateX(20px)}
+}
+@media(max-width:350px){.dbar .msgday{flex-wrap:wrap}}
+@media(max-width:374px){.drow .mact{gap:4px}.drow .mact:not(.wide) :is(.ma-i,.mdep){flex-basis:41px;width:41px;font-size:9.5px}.drow .mact button:not(.ma-i){font-size:11px!important;padding:0 1px;letter-spacing:-.2px}}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+  .modal-bg,.modal-bg:not(#settings-modal) > .modal,.msk i{animation:none!important}
+  .hub-root button,.mr-list,.mr-sum em{transition:none!important}
+}
+/* dark on phones: base colours; mDark() adds the mapped version of every light rule */
+@media(max-width:760px){
+  html.dark,html.dark body,html.dark .hub-root{background:#0F191F}
+  html.dark :is(.hub-root > .container,.modal-bg,.m-ui){--light:#1b2a32;--dark:#E6EFF1;--gray:#9DB0B7;--primary-dark:#4fd6d2;--primary-soft:#173a40;--green:#1b3d31;--orange:#40331d;--red:#43282a;--blue:#1d364c;--purple:#362b44;color:#E6EFF1;color-scheme:dark}
+  html.dark :where(.hub-root > .container,.modal-bg) :where(input,select,textarea){background-color:#131F26;color:#E6EFF1;border-color:#2f434d}
+  html.dark .hub-root > header{background:#131F26}
+  html.dark .tabs{background:rgba(19,31,38,.82);border-top-color:rgba(255,255,255,.08)}
+  html.dark .tabs button{color:#9DB0B7}
+  html.dark .tabs button.active,html.dark body.set-open #m-settings{color:#1FC8C4}
+  html.dark body.set-open .tabs button.active{color:#9DB0B7}
+  html.dark :is(#settings-modal,#settings-modal .modal,#settings-modal .set-top,.bfilt){background:#0F191F!important}
+  html.dark .modal-bg:not(#settings-modal){background:rgba(4,9,12,.62)}
+  html.dark .modal-bg:not(#settings-modal) > .modal::before{background:#4a606b}
+  html.dark #settings-modal .asw:not(.on){background:#3a4e58!important}
+  html.dark :is(.toast,.undo-bar){background:#2b414c}
+  html.dark :is([style*="color:#a03636"],[style*="color:#a33"]){color:#f09a9a!important}
+  html.dark :is([style*="color:#8a5a00"]){color:#ecc577!important}
+  html.dark :is([style*="color:#2e7d55"],[style*="color:#0d5f5d"]){color:#7fd3ab!important}
+  html.dark [style*="background:#fff3d6"]{background:#3a301c!important;border-color:#6d5a2c!important}
+  html.dark :is([style*="background:#e6f6ee"],[style*="background:#e6f9f8"]){background:#1b3d31!important}
+  /* the report cards on screen stay on white paper, exactly like the picture that is sent */
+  html.dark #rep-body{--light:#f7fcfc;--dark:#1c2b33;--gray:#5f7077;--primary-dark:#12a8a5;--primary-soft:#e6f9f8;--green:#e7f6e7;--orange:#fff3e0;--red:#fdecea;--blue:#e3f0fd;--purple:#f0e6f6;color:#1c2b33;color-scheme:light;background:#fff;border-radius:14px;padding:8px}
+}
 </style>
 </head>
 <body>
@@ -1465,7 +1784,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.4">Confirmation Hub <span class="hver">0.1.8.4</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.8.5">Confirmation Hub <span class="hver">0.1.8.5</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -1474,18 +1793,19 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
         <div class="clock"><div class="time" id="clock">--:--</div><div class="date" id="cdate">Miami</div></div>
         <button class="hbtn mgr-only" id="mgr-name" onclick="changeAgent()" title="Your name — saved with every change you make">✍️ Your name</button>
         <button class="hbtn" id="settings-btn" onclick="openSettings()" title="Settings">⚙️ Settings</button>
+        <button id="m-more" onclick="mMore()" aria-label="More: Timeline, Messages, Reports, Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
     <div class="tabs">
-      <button id="tab-btn-board"    class="active" onclick="showTab('board')" title="Day Board"><i class="ti">📋</i><span class="tlbl"> Day Board</span> <span class="badge-n" id="nr-left" style="display:none;background:#c0392b" title="Clients of today with no reply to the confirmation text"></span></button>
-      <button id="tab-btn-timeline" onclick="showTab('timeline')" title="Timeline"><i class="ti">⏱️</i><span class="tlbl"> Timeline</span> <span class="badge-n" id="tl-left"></span></button>
-      <button id="tab-btn-week" onclick="showTab('week')" title="Week"><i class="ti">📅</i><span class="tlbl"> Week</span></button>
+      <button id="tab-btn-board"    class="active" onclick="showTab('board')" title="Day Board"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg></i><i class="ti">📋</i><span class="mlbl">Day</span><span class="tlbl"> Day Board</span> <span class="badge-n" id="nr-left" style="display:none;background:#c0392b" title="Clients of today with no reply to the confirmation text"></span></button>
+      <button id="tab-btn-timeline" onclick="showTab('timeline')" title="Timeline"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><i class="ti">⏱️</i><span class="mlbl">Timeline</span><span class="tlbl"> Timeline</span> <span class="badge-n" id="tl-left"></span></button>
+      <button id="tab-btn-week" onclick="showTab('week')" title="Week"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><i class="ti">📅</i><span class="mlbl">Week</span><span class="tlbl"> Week</span></button>
       <button id="tab-btn-mreport" class="mgr-only" onclick="openReport()" title="Reports"><i class="ti">📊</i><span class="tlbl"> Reports</span></button>
-      <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="ti">✉️</i><span class="tlbl"> Messages</span></button>
-      <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="ti">💬</i><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
-      <button id="tab-btn-leads" onclick="showTab('leads')" title="Lead View"><i class="ti">🎯</i><span class="tlbl"> Lead View</span></button>
+      <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/></svg></i><i class="ti">✉️</i><span class="mlbl">Messages</span><span class="tlbl"> Messages</span></button>
+      <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 01-11.7 7.1L4 20l1.4-4.5a8 8 0 1115.1-4z"/></svg></i><i class="ti">💬</i><span class="mlbl">Replies</span><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
+      <button id="tab-btn-leads" onclick="showTab('leads')" title="Lead View"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></i><i class="ti">🎯</i><span class="mlbl">Leads</span><span class="tlbl"> Lead View</span></button>
       <!-- phone only: Refresh + Settings move to the bottom bar -->
-      <button class="m-only" id="m-settings" onclick="openSettings()" title="Settings" aria-label="Settings"><i class="ti">⚙️</i></button>
+      <button class="m-only" id="m-settings" onclick="openSettings()" title="Settings" aria-label="Settings"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><i class="ti">⚙️</i><span class="mlbl">Settings</span></button>
       <button class="m-only" id="m-refresh" onclick="refreshNow()" title="Refresh" aria-label="Refresh"><i class="ti">🔄</i></button>
     </div>
   </div>
@@ -1498,6 +1818,8 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   <!-- ============ ROSTER / BOARD ============ -->
   <div class="tabpane active" id="tab-board">
     <div id="setup">⚙ <b>Not connected yet.</b> Paste your Apps Script Web-App URL into <code>WEBAPP_URL</code> at the top of the script. Until then everything runs in <b>local mode</b> — data stays in this browser only.</div>
+    <div id="m-head"></div>
+    <div id="m-days"></div>
     <div class="boardbar">
       <div class="switch" style="border-color:#cfe3e2">
         <button id="trk-same" class="active" onclick="setTrack('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="blbl">-Day</span></button>
@@ -1820,7 +2142,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <label class="rsx-row">🕒 New time <select id="rsx-time" onchange="rsxTime(this.value)"></select>
       <input type="time" id="rsx-custom" step="300" style="display:none" onchange="rsxPreview()" title="Any time, e.g. 1:15 PM"></label>
     <div class="rsx-note" id="rsx-note"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
+    <div class="rsx-foot" style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn ghost" onclick="rsxClose()">Cancel</button>
       <button class="btn gold" id="rsx-go" onclick="rsxGo()">Reschedule</button>
     </div>
@@ -1926,6 +2248,9 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   </div>
 </div>
 
+<!-- ===== Phone: status / More sheet, pull to refresh (0.1.8.5) ===== -->
+<div class="modal-bg" id="m-sheet" onclick="if(event.target===this)mSheetClose()"><div class="modal" role="dialog" aria-modal="true"><button class="close-x" aria-label="Close" onclick="mSheetClose()">×</button><div id="m-sheet-b"></div></div></div>
+<div id="m-ptr" class="m-ui" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undo-bar"></div>
 
@@ -2682,13 +3007,13 @@ function loadBoard(){
   /* 2) sync from the sheet in the background; repaint only if this is still the view being shown */
   var seq = ++loadSeq, date = bdate(), loc = LOC_ID;
   if(pendingEdits > 0) return;            /* don't overwrite what the agent is typing */
-  setSync('saving','syncing…');
+  setSync('saving','syncing…'); mBoardSk();
   syncFromSheet(date, loc).then(function(){
     if(seq !== loadSeq || date !== bdate() || loc !== LOC_ID) return;
     if(pendingEdits > 0){ setSync('ok','synced '+hhmm()); return; }
     loadLocal(); renderBoard(); renderLaneCounts();
     setSync('ok','synced '+hhmm());
-  }).catch(function(){ setSync('err','offline · showing cached'); });
+  }).catch(function(){ setSync('err','offline · showing cached'); if(seq === loadSeq && document.querySelector('#board .msk')) renderBoard(); });
 }
 function loadLocal(){
   var d = readLocal(bdate(), LOC_ID);
@@ -2883,21 +3208,26 @@ function mAct(m, r, slot, i){
   var k = slot+'|'+i, b = function(st, label, cls){ return '<button type="button" class="'+(cls||'')+'" onclick="quickStatus(\''+k+'\',\''+st+'\')">'+label+'</button>'; }, h = '';
   if(r.status === 'Confirmed' || r.status === 'No confirmation required') h = b('Showed','Showed','ma-ok') + b('No-show','No-show');
   else if(DONE_STATUSES.indexOf(r.status) === -1 && !offBook(r.status)) h = b('Confirmed','✓ Confirm','ma-ok') + (r.status === 'Left VM' ? '' : b('Left VM','Left VM'));
-  if(h && m.phone) h += '<button type="button" onclick="openConv(\''+esc(m.phone)+'\')">Open in GHL</button>';
-  return h ? '<div class="mact">'+h+'</div>' : '';
+  var q = !h;                                              /* finished client: only the contact buttons, wider */
+  if(m.phone) h += '<button type="button" class="ma-i" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">'+mSvg('chat')+'GHL</button><a class="ma-i" href="tel:+1'+esc(m.phone)+'" aria-label="Call '+esc(r.client)+'">'+mSvg('call')+'Call</a>';
+  return '<div class="mact'+(q ? ' wide' : '')+'">'+h+mDep(m, slot, i, 1)+'</div>';
+}
+function mDep(m, slot, i, lbl){
+  return '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
+    + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>$</span>'+(lbl ? (m.dep ? 'Paid' : 'No dep') : '')+'</label>';
 }
 function cinfoBtn(phone, name){
   if(MGR || !phone) return '';
   return '<button type="button" class="cinfo-btn" title="Client history & recent messages" onclick="event.stopPropagation();openClientCard(\''+esc(phone)+'\',\''+esc(String(name||'').replace(/'/g,"\\'"))+'\')">i</button>';
 }
 function renderBoard(){
-  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); mrPaint(); dpillSet('bdate', bdate());
+  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); mrPaint(); dpillSet('bdate', bdate()); mBoardTop();
   var html='', filtering = (!MGR && BOARD_FILTER !== 'all'), shownRows = 0;
   SLOTS[LOC_ID].forEach(function(slot){
     var s = slotStats(slot), count = s.target;
     Object.keys(rows).forEach(function(k){ var p=k.split('|'); if(p[0]===slot) count=Math.max(count,+p[1]+1); });
     var over = Math.max(0, s.booked - Math.max(0, s.target - s.blocked));   /* live clients beyond the rooms */
-    var slotRowsHtml = '';
+    var slotRowsHtml = '', nOpen = 0;
     for(var i=0;i<count;i++){
       var r = rows[slot+'|'+i] || {client:'',source:'',notes:'',status:'',blocked:false};
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
@@ -2912,6 +3242,7 @@ function renderBoard(){
       }
       /* empty room — just a placeholder + block button */
       if(!booked){
+        nOpen++;
         if(!filtering) slotRowsHtml += '<div class="drow empty' + (i>=s.target?' extra':'') + '">'
           + '<span class="dname">— open —</span>'
           + '<span class="dopen" onclick="openRoster(bdate())" title="Add client" aria-label="Add client">＋<span class="blbl"> add client</span></span>'
@@ -2934,11 +3265,11 @@ function renderBoard(){
         + '</div>';
     }
     if(filtering && !slotRowsHtml) return;
-    html += '<div class="slot'+(over?' over':'')+'"><div class="slot-head">'
+    html += '<div class="slot'+(over?' over':'')+(M_OPEN[mOpenKey(slot)]?' showopen':'')+'"><div class="slot-head">'
       + '<span class="time">'+slot+'</span>'
       + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
       + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
-      + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>'
+      + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>' + (filtering ? '' : mOpenBtn(slot, nOpen))
       + '</div>' + slotRowsHtml + '</div>';
   });
   /* ---- off-grid consults: odd times that aren't on this location's slot grid ---- */
@@ -2982,7 +3313,7 @@ function sel(opts, val, cls, slot, i, field, blank){
   if(val && opts.indexOf(val) === -1) opts = opts.concat([val]);
   return '<select class="'+cls+'" onchange="edit(\''+slot+'\','+i+',\''+field+'\', this.value)">'
     + opts.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o||blank)+'</option>'; }).join('')
-    + '</select>';
+    + '</select>' + (field === 'status' ? '<button type="button" class="mst '+(cls||'none')+'" title="Change status" onclick="stSheet(\''+slot+'\','+i+')">'+esc(val === CSR ? 'Resched. same day' : val === CXSD ? 'Canceled same day' : val === 'No confirmation required' ? 'No conf. needed' : (val || 'Pending'))+'</button>' : '');
 }
 /* ================================================================
    v2.3.78 — ⭐ Review (hidden until SETTINGS → REVIEW_BTN = true) · ↻ Reschedule 1-click · 🎯 Lead View
@@ -3131,7 +3462,7 @@ function rsxMsg(nd, ns, loc, idx){
 var LV = {busy:false, d:null, agent:'all', per:'week'};
 function lvLoad(fresh){
   var box = document.getElementById('lv-body'); if(!box) return;
-  if(!LV.d) box.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading leads…</div>';
+  if(!LV.d) box.innerHTML = isMobile() ? mSk(4) : '<div style="padding:20px;color:var(--gray)">Loading leads…</div>';
   else lvRender();
   if(LV.busy) return; LV.busy = true;
   fetchT(WEBAPP_URL+'?action=leadview'+(fresh ? '&fresh=1' : '')+kq(), {}, 120000)
@@ -3245,7 +3576,7 @@ function lvRender(){
   }
   h += '</div></div>';
   box.innerHTML = h;
-  lvFoldApply(box);   /* Tanda 19 — collapsible analytics */
+  mTbl(box); lvFoldApply(box);   /* Tanda 19 — collapsible analytics */
 }
 /* ---------- v2.3.79 — Lead View analytics: 🔁 No-show recovery · ⏱️ speed-to-lead · 💵 sources · 🎯 Winback ---------- */
 function lvDur(h){ if(!(h >= 0)) return '—'; var m = h*60; return m < 60 ? Math.round(m)+' min' : h < 48 ? (Math.round(h*10)/10)+' h' : Math.round(h/24)+' d'; }
@@ -3545,9 +3876,7 @@ function mLine(m, r, slot, i){
   var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">no phone</span>';
   return '<div class="mline">' + ph
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
-    + '<label class="mdep'+(m.dep?' on':'')+'" title="Deposit paid" aria-label="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
-      + ' onchange="edit(\''+slot+'\','+i+',\'dep\', this.checked)"><span>💲</span></label>'
-    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
+    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + (MGR ? mDep(m, slot, i) : '') + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
     + (acts || MGR || !m.phone ? '' : '<button type="button" class="m-ghl" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">GHL</button>')      /* finished clients: no action row, just the chat */
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
     + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '') + acts;
@@ -3557,7 +3886,7 @@ function mobileFit(){
   if(!isMobile()) return;
   var h = document.querySelector('header'); if(!h) return;
   for(var el = h.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement){
-    el.style.paddingTop = '0'; el.style.marginTop = '0'; el.style.background = 'transparent';
+    el.style.paddingTop = '0'; el.style.marginTop = '0'; el.style.paddingLeft = '0'; el.style.paddingRight = '0'; el.style.background = 'transparent';
     try{ var cs = getComputedStyle(el); if(cs.overflowX !== 'visible' || cs.overflowY !== 'visible') el.style.overflow = 'visible'; }catch(e){}   /* sticky header needs it */
   }
   document.body.style.marginTop = '0';
@@ -3567,6 +3896,199 @@ if(MOB_MQ){
   if(MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', onMq); else if(MOB_MQ.addListener) MOB_MQ.addListener(onMq);
 }
 mobileFit();
+/* ================================================================
+   0.1.8.5 — PHONE APP (≤760px) · Andres F
+   Day strip, Morning run pill, "+ N open", status sheet, More sheet, skeletons, pull to refresh, real dark colours.
+   Nothing here runs on the PC layout (every entry point checks isMobile()); CSS: "PHONE REDESIGN" block.
+   ================================================================ */
+var M_IC = {
+  day:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  edit:'<path d="M4 20l1-4.5L16.2 4.3a1.8 1.8 0 012.6 0l.9.9a1.8 1.8 0 010 2.6L8.5 19z"/>',
+  report:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+  chat:'<path d="M20.5 11.5a8 8 0 01-11.7 7.1L4 20l1.4-4.5a8 8 0 1115.1-4z"/>',
+  call:'<path d="M6 3.5h3l1.6 4.2-2 1.6a12 12 0 006.1 6.1l1.6-2 4.2 1.6v3a2 2 0 01-2.2 2A17 17 0 014 5.7a2 2 0 012-2.2z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  mail:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/>',
+  copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2"/>',
+  refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 3.5v4.3h-4.3"/>'
+};
+function mSvg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+M_IC[k]+'</svg>'; }
+function mHdr(){ var h = document.querySelector('header'); if(h && isMobile()) document.documentElement.style.setProperty('--mh', h.offsetHeight+'px'); }
+/* ---- title + day strip ---- */
+function mDayCount(d){
+  var n = 0, add = function(r){ if((r.client||'').trim() && !r.blocked && !offBook(r.status)) n++; };
+  if(d === bdate()){ Object.keys(rows).forEach(function(k){ add(rows[k]); }); return n; }
+  if(localStorage.getItem(lsKeyFor(d, LOC_ID)) != null){ var o = readLocal(d, LOC_ID).rows; Object.keys(o).forEach(function(k){ add(o[k]); }); return n; }
+  if(typeof WEEK !== 'undefined' && WEEK && WEEK.data && WEEK.data[d]){ WEEK.data[d].forEach(function(r){ if(r.loc === LOC_ID) add(r); }); return n; }
+  return -1;                                              /* not read yet on this phone: no number, instead of a false 0 */
+}
+function mBoardTop(){
+  if(!isMobile()) return;
+  mHdr();
+  var h = byId('m-head'), s = byId('m-days'), d = bdate(), t = todayMiami(); if(!h || !s || !d) return;
+  var cap = 0, bk = 0, fr = 0, bl = 0;
+  SLOTS[LOC_ID].forEach(function(x){ var c = slotStats(x); cap += c.cap; bk += c.booked; fr += c.free; bl += c.blocked; });
+  var og = offGridRows().filter(function(r){ return !offBook(r.status); }).length, near = d === t ? 'Today' : d === tomorrowMiami() ? 'Tomorrow' : '';
+  h.innerHTML = '<div class="mh-t"><b>'+(near || esc(fmtDate(d)))+'</b><span>'+(near ? esc(fmtDate(d))+' · ' : '')+(bk+og)+'/'+cap+' booked · '+fr+' open'+(og ? ' · '+og+' off-grid' : '')+(bl ? ' · '+bl+' blocked' : '')+(LOCS().length > 1 ? ' · '+esc(LOC_NAME[LOC_ID]) : '')+'</span></div>'
+    + (MGR ? '' : '<button type="button" class="mh-ed" aria-label="Edit roster" onclick="openRoster(bdate())">'+mSvg('edit')+'</button>')
+    + '<button type="button" aria-label="Report" onclick="openReport()">'+mSvg('report')+'</button>';
+  var a = d < wsrAdd(t, -7) || d > wsrAdd(t, 14) ? wsrAdd(d, -7) : wsrAdd(t, -7), c = '';
+  for(var i=0;i<22;i++){
+    var x = wsrAdd(a, i), n = mDayCount(x);
+    c += '<button type="button" class="ds'+(x === d ? ' on' : '')+(x === t ? ' today' : '')+'" data-d="'+x+'"'+(x === d ? ' aria-current="date"' : '')+' aria-label="'+esc(fmtDate(x))+(n >= 0 ? ', '+n+' booked' : '')+'" onclick="mGoDay(\''+x+'\')"><small>'+wkShortDay(x)+'</small><b>'+(+x.slice(8))+'</b><i>'+(n > 0 ? n : n === 0 ? '·' : '')+'</i></button>';
+  }
+  var row = s.querySelector('.ds-row');
+  if(!row){
+    s.innerHTML = '<div class="ds-row"></div><label class="ds-cal" aria-label="Pick another date">'+mSvg('day')+'<input type="date" id="m-date" aria-label="Pick another date" onclick="mPick(this,event)" onchange="if(this.value)mGoDay(this.value)"></label>';
+    row = s.querySelector('.ds-row');
+  }
+  if(row.innerHTML.length !== c.length || row._c !== c){ var sl = row.scrollLeft; row.innerHTML = c; row._c = c; row.scrollLeft = sl; }
+  byId('m-date').value = d;
+  if(row._d !== d && row.clientWidth){ var on = row.querySelector('.on'); if(on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth)/2; row._d = d; }
+}
+function mPick(inp, e){ if(inp.showPicker){ try{ inp.showPicker(); e.preventDefault(); }catch(x){} } }
+function mGoDay(d){                                       /* today / tomorrow / in 2 days keep the hub's own track */
+  var tr = ['same','next','two'].filter(function(x){ return trackDate(x) === d; })[0];
+  if(tr) setTrack(tr); else goDay(d);
+}
+function mSk(n){ var h = ''; for(var i=0;i<n;i++) h += '<div class="msk" aria-hidden="true"><i></i><i></i><i></i></div>'; return h; }
+/* first time a day is opened on this phone: skeleton cards until the sheet answers */
+function mBoardSk(){ if(isMobile() && localStorage.getItem(lsKeyFor(bdate(), LOC_ID)) == null) byId('board').innerHTML = mSk(4); }
+/* ---- "+ N open" ---- */
+var M_OPEN = {};
+function mOpenKey(slot){ return bdate()+'|'+LOC_ID+'|'+slot; }
+function mOpenTgl(b, slot){ var k = mOpenKey(slot); M_OPEN[k] = !M_OPEN[k]; b.closest('.slot').classList.toggle('showopen', M_OPEN[k]); b.setAttribute('aria-expanded', !!M_OPEN[k]); }
+function mOpenBtn(slot, n){ return n ? '<button type="button" class="mopen" aria-expanded="'+!!M_OPEN[mOpenKey(slot)]+'" onclick="mOpenTgl(this,\''+slot+'\')"><u>+ '+n+' open</u></button>' : ''; }
+/* ---- Morning run pill ---- */
+var M_RUN = false;
+function mRunTgl(){ M_RUN = !M_RUN; var e = byId('mrun'); e.classList.toggle('mopened', M_RUN); e.querySelector('.mr-sum').setAttribute('aria-expanded', M_RUN); }
+function mRunSum(pills, known){
+  var bad = (typeof HEALTH !== 'undefined' && HEALTH && HEALTH.bad) || [], y = 0, r = bad.length;
+  pills.forEach(function(p){ if(/class="mr r"/.test(p)) r++; else if(/class="mr y"/.test(p)) y++; });
+  var n = y + r;
+  return {cls: r ? 'r' : y ? 'y' : known ? 'g' : '', txt: n ? '⚠️ '+n+' alert'+(n === 1 ? '' : 's') : known ? '✅ System OK' : '⏳ Checking system',
+    extra: bad.map(function(b){ return '<button type="button" class="mr r mr-x" onclick="healthOpen()">⚠ '+esc(b)+'</button>'; }).join('')};
+}
+/* ---- sheets ---- */
+function mSheet(title, sub, html){
+  byId('m-sheet-b').innerHTML = '<div class="tp-title">'+esc(title)+'</div>'+(sub ? '<div class="ss-sub">'+esc(sub)+'</div>' : '')+html;
+  byId('m-sheet').classList.add('open'); byId('m-sheet').firstElementChild.scrollTop = 0;
+}
+function mSheetClose(){ byId('m-sheet').classList.remove('open'); }
+var M_ST = null;
+function stSheet(slot, i){
+  if(mgrNeedName()) return;
+  var r = rows[slot+'|'+i]; if(!r || !(r.client||'').trim()) return;
+  M_ST = {slot:slot, i:i, client:r.client, date:bdate(), loc:LOC_ID};
+  var opts = STATUSES.filter(function(o){ return !MGR || MGR_ST.indexOf(o) !== -1; }), cur = r.status || '';
+  if(cur && opts.indexOf(cur) === -1) opts = opts.concat([cur]);
+  M_ST.opts = opts;
+  mSheet(r.client, fmtDate(bdate())+' · '+fmtTime(slot), '<div class="ss-g">'
+    + (MGR || RSX_FINAL[cur] || cur === CSR ? '' : '<button type="button" class="w rs" onclick="mSheetClose();rsxOpen(\''+slot+'\','+i+')">↻ Reschedule: pick the new day and time</button>')
+    + opts.map(function(o, n){ return '<button type="button" class="'+(ST_CLS[o] || 'none')+(o === cur ? ' cur' : '')+(o.length > 24 ? ' w' : '')+'" aria-pressed="'+(o === cur)+'" onclick="stPick('+n+')">'+(o === cur ? '✓ ' : '')+esc(o || 'Pending')+'</button>'; }).join('') + '</div>');
+}
+function stPick(n){
+  var s = M_ST; mSheetClose(); if(!s) return;
+  var same = function(){ var r = rows[s.slot+'|'+s.i]; return bdate() === s.date && LOC_ID === s.loc && r && r.client === s.client ? r : null; }, r = same(), st = s.opts[n];
+  if(!r){ toast('The board changed. Open the client again.'); return; }          /* another device moved the row meanwhile */
+  var old = r.status || ''; if(old === st) return;
+  edit(s.slot, s.i, 'status', st);
+  undoShow(s.client+' → '+(st || 'Pending'), function(){ if(same()) edit(s.slot, s.i, 'status', old); else toast('Go back to that day to undo it'); });
+}
+function mMore(){
+  var b = function(k, t, fn, cls, em){ return '<button type="button" class="'+(cls||'')+'" onclick="mSheetClose();if(settingsOpen())closeSettings();'+fn+'">'+mSvg(k)+t+(em ? '<em>'+esc(em)+'</em>' : '')+'</button>'; }, tl = (byId('tl-left')||{}).textContent;
+  mSheet('More', '', '<div class="mm-l">'
+    + b('clock','Timeline',"showTab('timeline')",'', tl && tl !== '0' ? tl+' tasks left' : '') + b('mail','Messages',"showTab('messages')") + b('report','Reports','openReport()')
+    + b('edit','Edit roster',"openRoster(bdate())",'own') + b('copy','Copy pending clients','copyPending()','own') + b('refresh','Refresh','refreshNow()') + '</div>');
+}
+/* tables of the Lead View → cards: every number carries its column name */
+function mTbl(box){
+  box.querySelectorAll('.lv-tbl').forEach(function(t){
+    var th = [].map.call(t.querySelectorAll('th'), function(x){ return x.textContent.trim(); });
+    t.querySelectorAll('tr').forEach(function(tr){ [].forEach.call(tr.children, function(td, i){ if(i && td.tagName === 'TD' && th[i]) td.setAttribute('data-l', th[i]); }); });
+  });
+}
+/* Week (phone): tapping a day opens it in the Day Board, managers too */
+byId('weekgrid').addEventListener('click', function(e){ var th = isMobile() && e.target.closest('th[data-d]'); if(th){ mGoDay(th.getAttribute('data-d')); if(TAB !== 'board') showTab('board'); window.scrollTo(0, 0); } });
+/* ---- pull to refresh (Day Board) · drag a sheet down to close it ---- */
+(function(){
+  var p = null, sh = null, el = byId('m-ptr');
+  function back(){ el.classList.add('back'); el.classList.remove('go'); el.style.transform = ''; el.style.opacity = ''; }
+  document.addEventListener('touchstart', function(e){
+    p = sh = null; if(!isMobile() || e.touches.length !== 1 || !e.target.closest) return;
+    var y = e.touches[0].clientY, x = e.touches[0].clientX, m = e.target.closest('.modal-bg.open > .modal');
+    if(m){ if(!/^(settings|roster|send)-modal$/.test(m.parentNode.id) && m.scrollTop <= 0 && y - m.getBoundingClientRect().top < 48 && !e.target.closest('button,input,select,a')) sh = {m:m, y:y, dy:0}; return; }
+    if(TAB === 'board' && window.scrollY <= 0 && !document.querySelector('.modal-bg.open') && e.target.closest('#tab-board')) p = {x:x, y:y, d:0};
+  }, {passive:true});
+  document.addEventListener('touchmove', function(e){
+    var t = e.touches[0];
+    if(sh){ sh.dy = Math.max(0, t.clientY - sh.y); sh.m.style.transform = 'translateY('+sh.dy+'px)'; return; }
+    if(!p) return;
+    var dy = t.clientY - p.y;
+    if(!p.on){ if(Math.abs(t.clientX - p.x) > 12 || dy < -4 || window.scrollY > 0){ p = null; return; } if(dy < 14) return; p.on = true; el.classList.remove('back'); }
+    p.d = Math.min(96, dy * .5); el.style.opacity = Math.min(1, p.d/50); el.style.transform = 'translateY('+p.d+'px) rotate('+p.d*4+'deg)';
+  }, {passive:true});
+  function end(ok){
+    if(sh){ var s = sh, x; sh = null; s.m.style.transform = ''; if(ok && s.dy > 90 && (x = s.m.querySelector('.close-x'))) x.click(); return; }
+    if(!p) return; var d = p.d, on = p.on; p = null; if(!on) return;
+    if(!ok || d < 58){ back(); return; }
+    el.classList.add('back','go'); el.style.transform = 'translateY(62px)'; el.style.opacity = 1; refreshNow();
+    var t0 = Date.now(); (function wait(){ var dt = Date.now() - t0; if(dt < 700 || (dt < 9000 && byId('sync-dot').classList.contains('saving'))) setTimeout(wait, 150); else back(); })();
+  }
+  document.addEventListener('touchend', function(){ end(true); });
+  document.addEventListener('touchcancel', function(){ end(false); });
+  window.addEventListener('resize', mHdr);
+})();
+/* ---- dark on phones: reads the hub's own stylesheet once and writes the dark twin of every light colour ---- */
+function mDark(){
+  if(!isMobile() || !document.documentElement.classList.contains('dark') || byId('m-dark')) return;
+  var src = [].filter.call(document.styleSheets, function(s){ try{ return s.ownerNode && /--primary-soft/.test(s.ownerNode.textContent) && s.cssRules.length > 100; }catch(e){ return false; } })[0];
+  if(!src) return;
+  var V = {}, root = [].filter.call(src.cssRules, function(r){ return r.selectorText === ':root'; })[0].style;
+  for(var i=0;i<root.length;i++) V[root[i]] = root.getPropertyValue(root[i]).trim();
+  function rgb(s){
+    var m = /^#([0-9a-f]{3,8})$/i.exec(s);
+    if(m){ var h = m[1].length < 5 ? m[1].replace(/./g, '$&$&') : m[1]; return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16), 1]; }
+    m = s.match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2], m[3] == null ? 1 : +m[3]] : null;
+  }
+  function hue(r){ var mx = Math.max(r[0],r[1],r[2]), d = mx - Math.min(r[0],r[1],r[2]); if(!d) return 0; return 60 * (mx === r[0] ? ((r[1]-r[2])/d + 6) % 6 : mx === r[1] ? (r[2]-r[0])/d + 2 : (r[0]-r[1])/d + 4); }
+  function map(kind, s){
+    var c = rgb(s); if(!c || (c[3] < 1 && c[0]+c[1]+c[2] < 200)) return s;                       /* black shadows / veils stay */
+    var mx = Math.max(c[0],c[1],c[2])/255, mn = Math.min(c[0],c[1],c[2])/255, L = (mx+mn)/2, ch = mx - mn, h = Math.round(hue(c));
+    if(kind === 'color') return L > .62 ? s : ch < .13 ? (L < .25 ? '#E6EFF1' : '#9DB0B7') : 'hsl('+h+',58%,72%)';
+    if(kind === 'bg'){ if(L > .8) return L > .985 ? '#18262E' : ch < .045 ? '#22333c' : 'hsl('+h+','+(h > 165 && h < 200 ? 42 : 34)+'%,18%)'; return L < .22 ? '#33505d' : s; }
+    return L > .78 ? (ch < .13 ? '#2a3b45' : 'hsl('+h+',30%,30%)') : L < .22 ? '#33505d' : s;      /* borders */
+  }
+  var COL = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi, SKIP = /html\.dark\b|:root|^html$|^body$|^html body$|^\.hub-root$|header|\.tabs\b|\.hbtn(?!\))|\.hrow|\.brand|\.clock|\.hpill|\.hsrch|#m-more|#lock|\.lock-box|#paused|\.toast|\.undo-bar|footer|#m-settings|\.asw(\.on)? i$/;
+  function sel(t){
+    return t.split(/,(?![^(]*\))/).map(function(s){
+      s = s.trim(); if(SKIP.test(s) && !/^#settings-modal .*\.hbtn/.test(s)) return '';
+      if(/^html/.test(s)) return s.replace(/^html/, 'html.dark');
+      if(/^(body|\.hub-root|\.modal-bg|#([\w]+-modal|m-sheet|shift-pop|m-ptr))/.test(s)) return 'html.dark '+s+(/::/.test(s) ? '' : ':not(#rep-body *)');
+      var p = /(::[\w-]+(\([^)]*\))?|:before|:after)$/.exec(s), b = p ? s.slice(0, p.index) : s; p = p ? p[0] : '';
+      return 'html.dark :is(.hub-root > .container,.modal-bg,.m-ui) '+b+':not(#rep-body *)'+p;
+    }).filter(Boolean).join(',');
+  }
+  function walk(rules){
+    var out = '';
+    [].forEach.call(rules, function(r){
+      if(r.type === 4){ if(/min-width/.test(r.conditionText || r.media.mediaText)) return; var q = walk(r.cssRules); if(q) out += '@media '+(r.conditionText || r.media.mediaText)+'{'+q+'}'; return; }
+      if(r.type !== 1) return;
+      var d = '';
+      r.style.cssText.split(';').forEach(function(x){
+        var m = /^\s*(background(?:-color)?|color|border(?:-(?:top|right|bottom|left))?(?:-(?:color|width|style))?)\s*:\s*(.+)$/.exec(x); if(!m || /url\(/.test(m[2])) return;
+        var k = m[1] === 'color' ? 'color' : m[1].charAt(1) === 'a' ? 'bg' : 'bd';
+        var v = m[2].replace(/var\((--[\w-]+)(?:,[^()]*)?\)/g, function(a, n){ return n !== '--stc' && V[n] && /^#/.test(V[n]) ? V[n] : a; }).replace(COL, function(c){ return map(k, c); });
+        d += m[1]+':'+v+';';                   /* unchanged values too: the order between light rules must stay the same in dark */
+      });
+      if(!d) return; var s = sel(r.selectorText); if(s) out += s+'{'+d+'}';
+    });
+    return out;
+  }
+  var st = document.createElement('style'); st.id = 'm-dark'; st.textContent = '@media(max-width:760px){'+walk(src.cssRules)+'}';
+  document.head.appendChild(st);
+}
+if(MOB_MQ && MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', function(){ mDark(); mHdr(); });
 /* footer at the bottom: the hub's own root is a flex column at least as tall as the visible screen
    (minus what the page puts above it and the space reserved for the phone tab bar) */
 function hubRootFit(){
@@ -3646,7 +4168,7 @@ function dIcons(m){
 }
 /* phone: swipe left / right on the content to go to the next / previous tab */
 (function(){
-  var ORDER = ['board','timeline','week','messages','replies'], st = null;
+  var ORDER = MGR ? ['board','timeline','week','messages','leads'] : ['board','week','replies','leads'], st = null;   /* same order as the bottom bar */
   function hScroll(el){
     for(; el && el !== document.body; el = el.parentElement){
       if(el.scrollWidth > el.clientWidth + 2){ var ox = getComputedStyle(el).overflowX; if(ox === 'auto' || ox === 'scroll') return true; }
@@ -3659,6 +4181,7 @@ function dIcons(m){
     var t = e.target;
     if(!t.closest || !t.closest('.tabpane')) return;
     if(t.closest('input,select,textarea,[contenteditable="true"]') || hScroll(t)) return;
+    if(!MGR && t.closest('#board .drow[data-k]')) return;            /* swiping a client changes the status, not the tab */
     if(settingsOpen() || document.querySelector('.modal-bg.open')) return;
     st = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
   }, {passive:true});
@@ -5040,7 +5563,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.4';
+var HUB_EXPECTED_SERVER = '0.1.8.5';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -5437,7 +5960,7 @@ function saveWatchDays(){
 function autoRow(key, on, title, desc){
   return '<div class="set-row" style="margin-bottom:6px;align-items:flex-start"><span class="set-pill '+(on?'st-conf':'st-bad')+'" style="min-width:64px;text-align:center">'+(on?'ON':'OFF')+'</span>'
     + '<div style="flex:1"><b>'+title+'</b><div class="set-note">'+desc+'</div></div>'
-    + '<button class="btn ghost sm" onclick="toggleAuto(\''+key+'\')">'+(on?'Turn OFF':'Turn ON')+'</button></div>';
+    + '<button class="btn ghost sm asw'+(on?' on':'')+'" aria-label="'+(on?'Turn OFF ':'Turn ON ')+esc(title.replace(/<[^>]*>/g,''))+'" onclick="toggleAuto(\''+key+'\')">'+(on?'Turn OFF':'Turn ON')+'<i></i></button></div>';
 }
 var SW_INFO = {
   AUTO_EOD:    {f:'autoEod',    name:'The automatic EOD Reminder'},
@@ -7552,7 +8075,7 @@ function renderReplies(){
           if(m.call) return rpCallHtml(m, g.phone);
           return '<div class="rp-msg'+(m.d==='out'?' out':'')+(m.isNew?' new':'')+'">'
             + (th.thread ? '<span class="rp-who">'+(m.d==='out' ? (m.by==='auto' ? 'Solea · automatic' : 'Solea team') : 'Client')+' · '+rpClock(m.t)+'</span>' : '')
-            + '“'+esc(m.text)+'”</div>';
+            + (isMobile() ? esc(m.text) : '“'+esc(m.text)+'”')+'</div>';
         }).join('')
       + '<div class="rp-acts">'
       + (canThanks ? '<button class="btn sm primary" title="Shows the message first — nothing is sent until you approve it" onclick="tyOpen('+i+')">✓ Confirm + send thank-you</button>' : '')
@@ -8139,6 +8662,7 @@ function loadWeek(){
 /* v2.3.24 — Week opens instantly: the last sheet read is kept (memory + this device) and refreshed in the
    background every 2 min, so opening the tab paints real numbers at once and only refreshes behind */
 function wkCacheSave(){
+  setTimeout(function(){ if(TAB === 'board') mBoardTop(); }, 0);      /* phone: the numbers of the day strip */
   try{ if(WEEK.remote) localStorage.setItem('solea_week_cache', JSON.stringify({days:WEEK.days, at:WEEK.syncedAt, remote:WEEK.remote})); }catch(e){}
 }
 function wkCacheRestore(){
@@ -8211,7 +8735,7 @@ function weekCardHtml(loc, clickable){
   html += '<table class="wk"><tr><th class="wk-t">Time</th>';
   WEEK.days.forEach(function(d,i){
     var isToday = (d === todayMiami());
-    html += '<th'+(isToday?' class="today"':'')+(clickable?' title="Click to fill this day\'s roster" onclick="openRoster(\''+d+'\')"':'')+'>'
+    html += '<th'+(isToday?' class="today"':'')+(clickable?' title="Click to fill this day\'s roster" onclick="isMobile()||openRoster(\''+d+'\')"':'')+' data-d="'+d+'">'
       + '<span class="wkd">' + (isToday?'TODAY<br>':'') + fmtDate(d).replace(', ','<br>') + '</span>'
       + '<span class="wkm">' + (isToday ? 'Today' : wkShortDay(d)) + '<br>' + (+d.split('-')[2]) + '</span></th>';
   });
@@ -8788,7 +9312,7 @@ function openClientCard(phone, name){ if(MGR) return;
   if(!ph){ toast('No phone on this row'); return; }
   document.getElementById('cc-title').textContent = (name || 'Client') + ' · ' + fmtPhone(ph);
   var body = document.getElementById('cc-body'), nav = document.getElementById('cc-nav');
-  body.innerHTML = '<div style="padding:14px 2px;color:var(--gray)">Loading history &amp; recent messages…</div>';
+  body.innerHTML = isMobile() ? mSk(3) : '<div style="padding:14px 2px;color:var(--gray)">Loading history &amp; recent messages…</div>';
   nav.innerHTML = '<button class="btn ghost" onclick="closeClientCard()">Close</button>'
     + '<button class="btn dark" onclick="openConv(\''+esc(ph)+'\')">💬 Open in GHL</button>';
   document.getElementById('client-modal').classList.add('open');
@@ -8974,6 +9498,7 @@ function themeApply(){
   var t = themeGet(), dark = t === 'dark' || (t === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   ['light','dark','auto'].forEach(function(x){ var b = byId('thm-'+x); if(b) b.classList.toggle('active', x === t); });
+  mDark();
 }
 function setTheme(t){ localStorage.setItem('solea_theme', t); themeApply(); }
 themeApply();
@@ -9165,7 +9690,9 @@ function mrPaint(){
   else pill('n', '📤 Auto texts '+g.join(' · '), tip, 'sys');
   /* 6) live: WA Bridge, Telegram, Report pictures (0.1.8.1) — server cache only; an older server sends no d.bridge → no pills */
   if(d.bridge) mrBridge(d.bridge, pill);
-  el.innerHTML = '<span class="mr-h">✅ Morning run</span>' + pills.join('');
+  var ms = mRunSum(pills, known);                          /* phone: one pill that opens the list (.mr-sum / .mr-x are hidden on PC) */
+  el.innerHTML = '<button type="button" class="mr-sum '+ms.cls+'" aria-expanded="'+M_RUN+'" onclick="mRunTgl()">'+ms.txt+' <em>▾</em></button><div class="mr-list"><div class="mr-in"><span class="mr-h">✅ Morning run</span>' + ms.extra + pills.join('') + '</div></div>';
+  el.classList.toggle('mopened', M_RUN);
   el.style.display = '';
 }
 function mrBridge(b, pill){
