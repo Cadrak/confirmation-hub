@@ -1390,6 +1390,7 @@ html.mgr .lvsnap-tg{display:none!important}
 .mrun .mr.g{background:#e9f7ef;border-color:#b9e2c9;color:#1d6b43}
 .mrun .mr.y{background:#fff6e0;border-color:#f0d590;color:#8a5a00}
 .mrun .mr.n{background:#f3f5f5;color:#7a8a8a}
+.mrun .mr.r{background:#fdecea;border-color:#f0b9b3;color:#a12a1e}
 #board .drow.mr-flash{box-shadow:0 0 0 2px #f0c24b;border-radius:10px}
 .mrun .mr-h{font-size:11.5px;color:var(--gray);align-self:center;margin-right:2px}
 html.mgr .mrun{display:none!important}
@@ -1464,7 +1465,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.0">Confirmation Hub <span class="hver">0.1.8.0</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.8.1">Confirmation Hub <span class="hver">0.1.8.1</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -5014,7 +5015,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.0';
+var HUB_EXPECTED_SERVER = '0.1.8.1';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -9020,7 +9021,7 @@ function healthCalc(d){
 function healthPaint(d){
   var b = byId('health-dot'); if(!b || MGR) return;
   var bad = healthCalc(d); HEALTH.bad = bad; HEALTH.at = Date.now();
-  if(d && !d.offline) { HEALTH.d = d; try { mrPaint(); } catch(eM){} }   /* Tanda 18: Morning Run bar */
+  if(d && !d.offline) { HEALTH.d = d; HEALTH.dAt = Date.now(); try { mrPaint(); } catch(eM){} }   /* Tanda 18: Morning Run bar */
   b.style.display = '';
   b.className = 'hpill ' + (bad.length ? 'bad' : 'ok');
   b.innerHTML = bad.length ? '⚠<span class="hp-t"> '+bad.length+' issue'+(bad.length===1?'':'s')+'</span>' : '●<span class="hp-t"> System OK</span>';
@@ -9085,14 +9086,34 @@ function mrPaint(){
   else if(nm < 9*60) pill('n', '📤 Auto texts 9:00', 'First automatic texts at 9:00 AM Miami.', 'sys');
   else if(nm >= 10*60+15) pill('y', '📤 Auto texts 0 sent', 'No automatic texts recorded today. '+tip, 'sys');
   else pill('n', '📤 Auto texts '+g.join(' · '), tip, 'sys');
+  /* 6) live: WA Bridge, Telegram, Report pictures (0.1.8.1) — server cache only; an older server sends no d.bridge → no pills */
+  if(d.bridge) mrBridge(d.bridge, pill);
   el.innerHTML = '<span class="mr-h">✅ Morning run</span>' + pills.join('');
   el.style.display = '';
+}
+function mrBridge(b, pill){
+  var late = Math.round((Date.now() - (HEALTH.dAt || Date.now()))/1000);
+  if(late > 720){                                          /* no fresh answer for 12+ min: do not show old states as live */
+    [['📱 WA …','wab'], ['🤖 Telegram …','sys'], ['📸 Pictures …','wab']].forEach(function(x){ pill('n', x[0], 'No recent answer from the server. It checks again every 5 minutes.', x[1]); });
+    return;
+  }
+  var ago = function(s){ if(!(s >= 0)) return 'more than 6 hours ago'; s += late; return s < 120 ? s+' s ago' : s < 7200 ? Math.round(s/60)+' min ago' : Math.round(s/3600)+' h ago'; };
+  var beat = 'Last heartbeat: '+ago(b.ago)+'.';
+  if(b.wa === 'on') pill('g', '📱 WA Bridge ✓', 'WhatsApp connected. '+beat, 'wab');
+  else if(b.wa === 'qr') pill('y', '📱 WA QR', (WAB_WA[b.st] || 'WhatsApp is not connected')+'. '+beat, 'wab');
+  else if(b.wa === 'off') pill('n', '📱 WA OFF', 'WhatsApp Bridge is switched OFF in Settings. '+beat, 'wab');
+  else pill('r', '📱 WA offline', 'The bridge on the PC is not answering. '+beat+' It rests from 10:00 PM to 6:30 AM.', 'wab');
+  if(b.tg === 'on') pill('g', '🤖 Telegram ✓', 'The bot works. Last check: '+ago(b.tgAgo)+'.', 'sys');
+  else pill('r', '🤖 Telegram err', (b.tgErr ? 'Error: '+b.tgErr+'. ' : 'The bot has not checked Telegram in the last 5 minutes. ')+'Last good check: '+ago(b.tgAgo)+'.', 'sys');
+  if(b.pics === 'on') pill('g', '📸 Pictures ✓', 'The picture station is open: reports go out as pictures. Last heartbeat: '+ago(b.picsAgo)+'.', 'wab');
+  else pill('n', '📸 Pictures OFF', 'No picture station open: reports go out as text. Last heartbeat: '+ago(b.picsAgo)+'.', 'wab');
 }
 function mrScrollTo(k){
   var r = document.querySelector('#board .drow[data-k="'+k+'"]'); if(!r) return false;
   r.scrollIntoView({behavior:'smooth', block:'center'}); r.classList.add('mr-flash'); setTimeout(function(){ r.classList.remove('mr-flash'); }, 1600); return true;
 }
 function mrGo(what){
+  if(what === 'wab'){ SET_TAB = 'reports'; openSettings(); return; }
   if(what === 'imp'){
     var p = byId('imp-panel');
     if(p && p.style.display !== 'none'){ if(!IMPS.open) impToggle(); p.scrollIntoView({behavior:'smooth', block:'start'}); }
