@@ -682,7 +682,9 @@ html.mgr .rbal{display:none!important}
 #lock .lock-box{background:#fff;border-radius:18px;padding:28px;max-width:360px;width:100%;text-align:center}
 #lock h2{font-size:19px;margin-bottom:6px}
 #lock p{font-size:13px;color:var(--gray);margin-bottom:14px}
-#lock input{width:100%;border:1px solid #dfeaea;border-radius:12px;padding:11px 14px;font-size:15px;text-align:center}
+#lock input{width:100%;border:1px solid #dfeaea;border-radius:12px;padding:11px 14px;font-size:16px;text-align:center}
+#lock input+input{margin-top:10px}
+#lock.nameonly #lock-key{display:none}
 #lock-msg{font-size:12.5px;color:#a03636;margin-top:10px;min-height:18px}
 select.agent{appearance:none;-webkit-appearance:none}
 select.agent option{color:#1c2b33;background:#fff}
@@ -1190,6 +1192,8 @@ button.sqp{cursor:pointer}
    the header (with the phone bottom bar), the footer, the lock screen and the toasts stay as they are. Pictures are flipped back. */
 html.dark,html.dark body,html.dark .hub-root{background:#11191d}
 html.dark .hub-root > .container,html.dark .hub-root > .modal-bg{filter:invert(.92) hue-rotate(180deg)}
+html.dark #lock .lock-box{filter:invert(.92) hue-rotate(180deg)}
+html.dark #lock .lock-box img{filter:invert(1) hue-rotate(180deg)}
 html.dark .hub-root > .container img,html.dark .hub-root > .modal-bg img,
 html.dark .hub-root > .container video,html.dark .hub-root > .modal-bg canvas,html.dark .hub-root > .container canvas{filter:invert(1) hue-rotate(180deg)}
 html.dark .hub-root > .modal-bg{background:rgba(235,240,242,.55)}
@@ -1447,10 +1451,11 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   <div class="lock-box">
     <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea" style="height:38px;margin-bottom:14px">
     <h2>Confirmation Hub</h2>
-    <p>Enter the hub key to continue. It is saved on this device.</p>
-    <input id="lock-key" type="password" autocomplete="current-password" placeholder="Hub key" onkeydown="if(event.key==='Enter')lockSubmit()">
-    <button class="btn primary" onclick="lockSubmit()" style="width:100%;margin-top:10px">Unlock</button>
-    <div id="lock-msg"></div>
+    <p id="lock-sub">Enter your name and the hub key to continue. They are saved on this device.</p>
+    <input id="lock-name" type="text" autocomplete="name" autocapitalize="words" maxlength="40" placeholder="Your name" aria-label="Your name" aria-describedby="lock-msg" onkeydown="if(event.key==='Enter')lockSubmit()">
+    <input id="lock-key" type="password" autocomplete="current-password" placeholder="Hub key" aria-label="Hub key" aria-describedby="lock-msg" onkeydown="if(event.key==='Enter')lockSubmit()">
+    <button class="btn primary" id="lock-btn" onclick="lockSubmit()" style="width:100%;margin-top:10px">Unlock</button>
+    <div id="lock-msg" role="alert"></div>
   </div>
 </div>
 
@@ -1459,7 +1464,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.7.8">Confirmation Hub <span class="hver">0.1.7.8</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.7.9">Confirmation Hub <span class="hver">0.1.7.9</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -5009,7 +5014,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.7.8';
+var HUB_EXPECTED_SERVER = '0.1.7.9';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6325,19 +6330,45 @@ function stationWeekly(){
 var AUTH = {ok:false, booted:false};
 function withKey(o){ o.hubKey = gsKey(); var a = adminTok(); if(a) o.admin = a; return o; }
 function kq(){ return '&key='+encodeURIComponent(gsKey()); }
+/* 0.1.7.9 — the name is asked at the door: it signs every change and tells the owner who came in */
+function cleanName(v){ return String(v||'').replace(/\s+/g,' ').trim().slice(0, 40); }
+function nameOk(v){ return cleanName(v).replace(/[^\p{L}]/gu,'').length >= 2; }
+function saveAgent(n){ AGENT = cleanName(n); localStorage.setItem('solea_hub_agent', AGENT); if(AGENT) localStorage.setItem('solea_agent', AGENT); }   /* solea_agent = same name in the Knowledge Base */
+function devKind(){ return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'Móvil' : 'PC'; }
+function openSeen(set){ try{ if(set) sessionStorage.setItem('solea_open_sent', '1'); return sessionStorage.getItem('solea_open_sent') === '1'; }catch(e){ return true; } }
+/* once per tab, never from the Report pictures computer; the server also waits 15 min per name */
+function openPing(){
+  if(!online() || !gsKey() || STATION.on || openSeen()) return;
+  openSeen(true);
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify({action:'open', hubKey:gsKey(), agent:AGENT, dev:devKind()})}).catch(function(){});
+}
+/* saved session: goes in, or first asks for the name if this device has none (the Report pictures computer is never stopped) */
+function enterSaved(){
+  if(STATION.on || nameOk(AGENT)){ unlockOk(); openPing(); return; }
+  showLock('');
+  lockMode(true);
+}
+function lockMode(nameOnly){
+  document.getElementById('lock').classList.toggle('nameonly', nameOnly);
+  document.getElementById('lock-sub').textContent = nameOnly ? 'Enter your name to continue. It is saved with every change you make.' : 'Enter your name and the hub key to continue. They are saved on this device.';
+  document.getElementById('lock-btn').textContent = nameOnly ? 'Continue' : 'Unlock';
+}
 function showLock(msg){
-  AUTH.ok = false;
+  AUTH.ok = false; AUTH.busy = false;
+  lockMode(false);
+  var nm = document.getElementById('lock-name');
+  if(!nm.value) nm.value = AGENT || localStorage.getItem('solea_agent') || '';
   document.getElementById('lock').classList.remove('hide');
   document.getElementById('lock-msg').textContent = msg || '';
   var i = document.getElementById('lock-key'); i.value = '';
-  setTimeout(function(){ i.focus(); }, 50);
+  setTimeout(function(){ (nameOk(nm.value) && i.offsetParent ? i : nm).focus(); }, 50);
 }
 /* Settings → System → Sign out, and the footer version (hidden, works in the manager view too): only this device (the server sessions of the others are untouched) */
 function signOut(){
   if(!confirm('Sign out of this device? The hub will ask for the key again.')) return;
   ['solea_hub_key','solea_admin_tok','solea_hub_role'].forEach(function(k){ localStorage.removeItem(k); });
   closeSettings();
-  showLock('Signed out. Enter the hub key to continue.');
+  showLock('Signed out.');
 }
 function setRole(role){
   var m = role === 'mgr';
@@ -6358,9 +6389,9 @@ function authFail(msg){
 }
 /* v2.3.31 — the server answers with a session token; this device keeps the token, never the key itself.
    Apps Script can close every session (cerrarSesionesHub) and the hub asks for the key again. */
-function authCheck(key){                       /* resolves 'ok' | 'key' | 'offline' */
-  return fetch(WEBAPP_URL+'?action=auth&open=1&key='+encodeURIComponent(key)).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'mgr_off' ? 'mgr_off' : (d && d.error === 'key' ? 'key' : 'offline'))); })
+function authCheck(key, name){                 /* resolves 'ok' | 'key' | 'offline' · name: only from the login screen */
+  return fetch(WEBAPP_URL+'?action=auth&key='+encodeURIComponent(key)+(name ? '&agent='+encodeURIComponent(name)+'&dev='+encodeURIComponent(devKind()) : '')).then(function(r){ return r.json(); })
+    .then(function(d){ if(d && d.ok && key){ localStorage.setItem('solea_hub_key', d.token || key); if(name){ saveAgent(name); openSeen(true); } setRole(d.role); } return d && d.ok ? 'ok' : (d && d.error === 'off' ? 'off' : (d && d.error === 'mgr_off' ? 'mgr_off' : (d && d.error === 'key' ? 'key' : 'offline'))); })
     .catch(function(){ return 'offline'; });
 }
 /* KILL SWITCH — the owner can pause the whole hub from the server (Apps Script). The server blocks every
@@ -6377,7 +6408,7 @@ function pausedWatch(){
       var was = PAUSED;
       pausedShow(d && d.error === 'off');
       if(d && d.error === 'mgr_off'){ mgrOffShow(); return; }
-      if(was && !PAUSED){ if(d && d.ok){ unlockOk(); } else authFail('Enter the hub key to continue.'); }
+      if(was && !PAUSED){ if(d && d.ok){ enterSaved(); } else authFail('Enter the hub key to continue.'); }
     }).catch(function(){});
 }
 setInterval(pausedWatch, 60000);
@@ -6388,12 +6419,17 @@ function unlockOk(){
   else { loadBoard(); loadReplies(); outboxFlush(); }
 }
 function lockSubmit(){
-  var v = document.getElementById('lock-key').value.trim(); if(!v) return;
-  document.getElementById('lock-msg').textContent = 'Checking…';
-  authCheck(v).then(function(res){
+  if(AUTH.busy) return;
+  var nm = document.getElementById('lock-name'), i = document.getElementById('lock-key'), m = document.getElementById('lock-msg'), n = cleanName(nm.value), v = i.value.trim();
+  if(!nameOk(n)){ m.textContent = 'Write your name (at least 2 letters).'; nm.focus(); return; }
+  if(document.getElementById('lock').classList.contains('nameonly')){ saveAgent(n); unlockOk(); setAgentLabel(); openPing(); return; }
+  if(!v){ m.textContent = 'Enter the hub key.'; i.focus(); return; }
+  AUTH.busy = true; m.textContent = 'Checking…';
+  authCheck(v, n).then(function(res){
+    AUTH.busy = false;
     if(res === 'off'){ pausedShow(true); return; }
     if(res === 'mgr_off'){ mgrOffShow(); return; }
-    if(res === 'ok'){ unlockOk(); }
+    if(res === 'ok'){ unlockOk(); setAgentLabel(); }
     else if(res === 'key') showLock('Wrong key. Try again.');
     else showLock('Could not reach the server. Check the connection and try again.');
   });
@@ -6405,7 +6441,8 @@ function authStart(){
   authCheck(k).then(function(res){
     if(res === 'off'){ pausedShow(true); return; }
     if(res === 'mgr_off'){ mgrOffShow(); return; }
-    if(res === 'ok' || res === 'offline') unlockOk();   /* offline: the cached data is already on this device */
+    if(res === 'ok') enterSaved();
+    else if(res === 'offline') unlockOk();   /* offline: the cached data is already on this device */
     else authFail('The key was changed. Enter the new one.');
   });
 }
@@ -8417,7 +8454,7 @@ function changeAgent(){
   if(n === null) return;
   n = n.replace(/\s+/g,' ').trim().slice(0, 40);
   if(MGR && n.length < 2){ toast('✍️ Write your name to make changes'); n = ''; }
-  AGENT = n; localStorage.setItem('solea_hub_agent', AGENT); setAgentLabel();
+  saveAgent(n); setAgentLabel();
   if(MGR && AGENT){ toast('Thanks '+AGENT.split(' ')[0]+' — your changes will be saved with your name'); renderBoard(); }
 }
 
