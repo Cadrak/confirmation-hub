@@ -2000,6 +2000,57 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
 @media(min-width:1200px){
   #board .drow:not(.empty):not(.blocked){grid-template-columns:minmax(230px,1.05fr) 92px 84px 34px minmax(190px,1fr) 164px 32px 32px}
 }
+/* ================================================================
+   0.1.9.1 — shorter cards, fewer buttons · Andres F
+   ================================================================ */
+.m-next,.m-dots,.m-paid,#msg-days{display:none}
+.rp-line{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.rp-line .rp-qr{flex:0 1 auto;min-width:0}
+.rp-line .rp-qr:has(textarea){flex:1 1 100%}
+.rp-line:has(textarea){flex-wrap:wrap}
+.rp-line .qr-row{margin:0}
+.rp-dots{min-width:40px;font-size:16px;line-height:1}
+.rp-more[hidden]{display:none!important}
+.tl-past{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 14px;border:1px solid #dde7e9;border-radius:12px;background:#f4f8f9;color:var(--dark);font:700 13px 'Montserrat',sans-serif;cursor:pointer;text-align:left}
+.tl-past em{margin-left:auto;font-style:normal;font-weight:600;font-size:12px;color:#8a5a00}
+.tl-past em.ok{color:#1d6b43}
+.mcard .mprev{margin:4px 0 8px;font-size:13px;line-height:1.45;color:var(--dark);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mcard .when{font-style:normal;font-size:11.5px;line-height:1.4}
+@media(max-width:760px){
+  html:not(.mgr) #board .drow[data-k]{padding-top:10px;padding-bottom:10px;gap:4px;cursor:pointer}
+  html:not(.mgr) #board .drow[data-k]:not(.mopn) :is(.mact,.med,.m-ghl,.cinfo-btn,.mph:not(.none)){display:none}
+  html:not(.mgr) #board .drow[data-k]:not(.mopn) .mnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.mgr) .drow .mline{min-height:42px}
+  .m-paid{display:inline-block;font-size:12px;font-weight:600;color:#1d6b43;white-space:nowrap}
+  .m-next,.m-dots{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:12px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .m-next{margin-left:auto;padding:0 14px;background:#d3efdf;color:#1c6b46}
+  .m-dots{width:40px;background:#eef3f4;color:#5f7077;font-size:17px}
+  .mline:not(:has(.m-next)) .m-dots{margin-left:auto}
+  .mopn :is(.m-next,.m-paid){display:none}
+  .drow.mopn .mline .ed{margin-left:auto}
+  .drow.mopn .mline .m-dots{margin-left:0;order:9}
+  .drow:not(.mopn) .mline:has(.rtool) .msrc{display:none}
+  .mbar .msgday{display:contents}
+  .mbar .msgday > :is(.switch,.dpill){display:none!important}
+  .mbar #msearch{flex:1 1 0}
+  .mbar .m-info{order:1}
+  #msg-days{order:2;flex:1 1 100%;min-width:0;display:flex;gap:6px;align-items:stretch}
+  .mbar .m-help{order:3}
+  #msg-days .ds-row .ds{flex-basis:calc((100% - 20px)/6)}
+  .ds-auto{flex:0 0 48px;background:#fff;box-shadow:var(--m-sh);gap:5px}
+  .ds-auto svg{width:20px;height:20px}
+  .ds-auto.on{background:#1FC8C4;box-shadow:none}
+  .rp-line{margin-top:10px}
+  .rp-line .rp-qr{flex:1 1 auto}
+  .rp-line :is(.rp-seen,.rp-dots){min-height:44px;border-radius:12px;padding:6px 14px}
+  .rp-line .rp-dots{min-width:48px}
+}
+@media(max-width:374px){
+  html:not(.mgr) .drow:not(.mopn) .mline{gap:4px}
+  html:not(.mgr) .drow:not(.mopn) .mline .msrc{display:none}
+  .m-next{padding:0 10px}
+  #msg-days .ds-row .ds{flex-basis:calc((100% - 16px)/5)}
+}
 /* ---- clean print of the Day Board: its own sheet (a page is narrower than 760px, so the phone layout would be printed) ---- */
 @media print{
   html.hub-print,html.hub-print body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;color:#111!important}
@@ -2047,7 +2098,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.9.0">Confirmation Hub <span class="hver">0.1.9.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.9.1">Confirmation Hub <span class="hver">0.1.9.1</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2165,6 +2216,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
           <button id="mtrk-two" onclick="setMsgDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
           <button type="button" class="m-auto" id="mtrk-mauto" onclick="setMsgDay('auto')" title="Auto: each message uses its own day">🔁<span class="m-day">&nbsp;Auto</span></button>
         </div>
+        <div id="msg-days"></div>
         <span class="dpill"><span class="dpill-t" id="mdate-pill"></span><input type="date" id="mdate" onchange="setMsgDay('date', this.value)"></span>
         <span id="mauto-tag" class="rep-tag">Auto</span>
         <button class="btn ghost sm" id="mauto-btn" onclick="setMsgDay('auto')" style="display:none">↺ Auto</button>
@@ -3529,7 +3581,7 @@ function renderBoard(){
       if(!boardMatchesFilter(r, m)) continue;
       shownRows++;
       /* booked client — read-only, except status + deposit which stay one-click */
-      slotRowsHtml += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+'" data-k="'+slot+'|'+i+'">'
+      slotRowsHtml += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+(M_CARD[mCardKey(slot+'|'+i)] ? ' mopn' : '')+'" data-k="'+slot+'|'+i+'">'
         + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
@@ -3564,7 +3616,7 @@ function renderBoard(){
       shownRows++;
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
-      html += '<div class="drow'+mStCls(r)+'" data-k="'+r.slot+'|'+r.idx+'">'
+      html += '<div class="drow'+mStCls(r)+(M_CARD[mCardKey(r.slot+'|'+r.idx)] ? ' mopn' : '')+'" data-k="'+r.slot+'|'+r.idx+'">'
         + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
@@ -4154,12 +4206,31 @@ function mStCls(r){                      /* + todo = Pending of today / tomorrow
   return ' rz-'+(ST_CLS[r.status] || 'st-none') + (!r.status && (d === todayMiami() || d === tomorrowMiami()) ? ' todo' : '')
     + (!offBook(r.status) && !ST_AFTER[r.status] ? ' live' : '');
 }        /* left colour stripe on phones (--stc) */
+/* 0.1.9.1 — phone: a closed card shows the client, the status and the one next step; ⋯ (or a tap on the card) opens the rest */
+var M_CARD = {};
+function mCardKey(k){ return bdate()+'|'+LOC_ID+'|'+k; }
+function mCardTgl(k){
+  var id = mCardKey(k), on = !M_CARD[id]; if(on) M_CARD[id] = 1; else delete M_CARD[id];
+  var e = document.querySelector('#board .drow[data-k="'+k+'"]'); if(!e) return;
+  e.classList.toggle('mopn', on); var b = e.querySelector('.m-dots'); if(b) b.setAttribute('aria-expanded', on);
+}
+document.addEventListener('click', function(e){
+  if(MGR || !isMobile() || TAB !== 'board' || !e.target.closest) return;
+  var row = e.target.closest('#board .drow[data-k]'); if(!row || e.target.closest('button,a,select,input,label,[onclick*="New("]')) return;
+  e.stopPropagation(); e.preventDefault(); mCardTgl(row.getAttribute('data-k'));
+}, true);
+function mNext(r, slot, i){                 /* the one next step of this client */
+  if(MGR) return '';
+  var st = r.status === 'Confirmed' || r.status === 'No confirmation required' ? (apptDue(slot) ? 'Showed' : '') : DONE_STATUSES.indexOf(r.status) === -1 && !offBook(r.status) ? 'Confirmed' : '';
+  return (st ? '<button type="button" class="m-next" onclick="quickStatus(\''+slot+'|'+i+'\',\''+st+'\')">'+(st === 'Confirmed' ? '✓ Confirm' : st)+'</button>' : '')
+    + '<button type="button" class="m-dots" aria-label="More for this client" aria-expanded="'+!!M_CARD[mCardKey(slot+'|'+i)]+'" onclick="mCardTgl(\''+slot+'|'+i+'\')">⋯</button>';
+}
 function mLine(m, r, slot, i){
   var acts = mAct(m, r, slot, i);
   var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">No phone</span>';
   return '<div class="mline">' + ph
     + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+m.type+' · '+m.lang+'</span>'+lsugBadge(m, slot, i)
-    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + (MGR ? mDep(m, slot, i) : '') + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
+    + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + (m.dep && !MGR ? '<span class="m-paid">$25 paid</span>' : '') + (MGR ? mDep(m, slot, i) : '') + mgrNoteBtn(slot, i) + rowTools(r, slot, i) + mNext(r, slot, i)
     + (acts || MGR || !m.phone ? '' : '<button type="button" class="m-ghl" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">GHL</button>')      /* finished clients: no action row, just the chat */
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
     + '</div>' + (m.plain ? '<div class="mnote">'+esc(m.plain)+'</div>' : '') + acts;
@@ -4548,7 +4619,7 @@ sbApply(); leadsApply();
   for(k in P) M_IC[k] = P[k];
   var MAP = {'☀':'sun','🌙':'moon','📅':'day','📆':'day','🗓':'day','✏':'edit','✎':'edit','📊':'report','📈':'trend','📋':'copy','🔍':'search','🔎':'search','✅':'ok','📥':'down','⬇':'down','📤':'send','🌐':'globe','🏷':'tag','🛫':'list','📱':'device','🤖':'bot','📸':'cam','📷':'cam',
     '☎':'call','📞':'call','⏰':'clock','⏱':'clock','🕒':'clock','⏳':'clock','⌨':'keys','🔒':'lock','🔓':'lock','🆕':'spark','✨':'spark','🔄':'refresh','🔁':'refresh','📌':'pin','📍':'loc','🎯':'target','⚡':'bolt','💰':'money','💵':'money','💲':'money','💳':'card','🧠':'bulb','💡':'bulb','⚙':'gear',
-    '🙈':'eyeoff','🕵':'eye','👀':'eye','👻':'userx','📂':'folder','📁':'folder','✉':'mail','👤':'user','🏢':'building','🖥':'screen','🔔':'bell','🚪':'exit','🌓':'half','⬛':'block','💬':'chat','📝':'note','🗑':'trash','⭐':'star','⚠':'warn','🧖':'face','💪':'body','🔑':'key'};
+    '🙈':'eyeoff','👁':'eye','🕵':'eye','👀':'eye','👻':'userx','📂':'folder','📁':'folder','✉':'mail','👤':'user','🏢':'building','🖥':'screen','🔔':'bell','🚪':'exit','🌓':'half','⬛':'block','💬':'chat','📝':'note','🗑':'trash','⭐':'star','⚠':'warn','🧖':'face','💪':'body','🔑':'key'};
   var RE = new RegExp('(' + Object.keys(MAP).join('|') + ')\\uFE0F?(\\s*)', 'gu'), ONE = new RegExp(Object.keys(MAP).join('|'), 'u');
   var YES = 'button,.btn,.act,summary,h1,h2,h3,h4,.tp-title,.set-sec,.set-note,.set-pill,.m-em,.lv-top,.lv-alert,.lv-card h3,.m-schedh,.mcard .when,.kb-hint,.rz-hint,.sb-thm,.dname,.dnote,.slot-head,.now-tag,.tl-dn,.dpill,.msgbar,.dphone,.agent,.mcard .cat,.section-title,.hb,.lsug,.start-btn,.lg-sum,.nr-head,.imp-note,.llk-w,.rp-who,.srch-ph';
   var NO = '.noico,#tab-week,#print-sheet,textarea,script,style,option,.nm,.rp-tx,.msg-box,.msg-text,.lv-snap,.rep-card';
@@ -4662,7 +4733,7 @@ function setIcons(){
     inp.addEventListener('click', function(e){ if(inp.showPicker){ try{ inp.showPicker(); e.preventDefault(); }catch(err){} } });
   });
   var ms = document.getElementById('msearch');
-  function ph(){ if(ms) ms.placeholder = '🔍 Search messages…'; }
+  function ph(){ if(ms) ms.placeholder = 'Search messages…'; }
   ph();
   if(MOB_MQ){ var f = function(){ ph(); if(settingsOpen()) mSetSync(true); }; if(MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', f); else if(MOB_MQ.addListener) MOB_MQ.addListener(f); }
   window.addEventListener('resize', function(){ if(settingsOpen()) mSetSync(true); });
@@ -4798,6 +4869,7 @@ function tlFilter(tr){
   try{ localStorage.setItem('solea_tl_filter', TLF); }catch(e){}
   renderLanes();
 }
+var TL_PAST = false;                        /* 0.1.9.1: the agenda opens at the current task */
 function renderLanes(){
   var now = miamiNow(), nowM = now.getHours()*60+now.getMinutes();
   var checks = getChecks(), left = 0, hid = tlHiddenGet(), nHid = 0, html = '', order = {same:0, next:1, two:2};
@@ -4810,7 +4882,10 @@ function renderLanes(){
   var tasks = all.filter(function(tk){ return TLF === 'all' || tk.tr === TLF; });
   var curT = -1;
   tasks.forEach(function(tk){ var m = mins(tk.t); if(nowM >= m) curT = m; });
+  var nPast = 0, nOpenPast = 0;
+  tasks.forEach(function(tk){ if(mins(tk.t) < curT && !hid[tk.id]){ nPast++; if(!checks[tk.id]) nOpenPast++; } });
   tasks.forEach(function(tk){
+    if(mins(tk.t) < curT && !TL_PAST) return;
     var m = mins(tk.t), cls = 'ttask d-'+tk.tr, isCur = (m === curT);
     if(tk.cls) cls += ' '+tk.cls;
     if(m < curT) cls += ' past';
@@ -4826,6 +4901,7 @@ function renderLanes(){
       + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'👁 Unhide':'🙈 Hide')+'</button></div></div></div>'
       + '</div>';
   });
+  if(nPast) html = '<button type="button" class="tl-past" aria-expanded="'+TL_PAST+'" onclick="TL_PAST=!TL_PAST;renderLanes()"><span>'+(TL_PAST ? 'Hide earlier tasks' : nPast+' earlier task'+(nPast === 1 ? '' : 's'))+'</span>'+(nOpenPast ? '<em>'+nOpenPast+' not checked</em>' : '<em class="ok">all checked</em>')+'</button>' + html;
   if(!tasks.length) html = '<div class="tl-closed">No tasks.</div>';
   if(nHid) html += '<button class="tl-hidbtn" onclick="tlShowHidden(\'all\')">'+(TLSHOW.all ? 'Hide them again' : 'Show hidden ('+nHid+')')+'</button>';
   if(TLF === 'all' || TLF === 'two'){
@@ -6073,7 +6149,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.9.0';
+var HUB_EXPECTED_SERVER = '0.1.9.1';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8589,14 +8665,18 @@ function renderReplies(){
         }).join('')
       + '<div class="rp-acts">'
       + (canThanks ? '<button class="btn sm primary" title="Shows the message first — nothing is sent until you approve it" onclick="tyOpen('+i+')">✓ Confirm + send thank-you</button>' : '')
-      + (e.watch ? '' : '<button class="btn sm '+(intent==='yes' && !canThanks?'primary':'ghost')+'" title="Only changes the status — no message is sent" onclick="rpSet('+i+',\'Confirmed\')">✓ Confirmed'+(canThanks?' (no message)':(intent==='yes'?' · suggested':''))+'</button>')
-      + '<button class="btn sm ghost" onclick="rpSeen('+i+')">Seen</button>'
-      + (g.convId ? '<a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://app.gohighlevel.com/v2/location/'+GHL_LOC+'/conversations/conversations/'+esc(g.convId)+'">Open chat ↗</a>' : '')
-      + '<button class="btn sm ghost" id="rpph-'+i+'" onclick="copyText(\''+fmtPhone(g.phone)+'\',\'rpph-'+i+'\',\'☎ '+fmtPhone(g.phone)+'\')">☎ '+fmtPhone(g.phone)+'</button>'
+      + (e.watch || !(intent==='yes' && !canThanks) ? '' : '<button class="btn sm '+(intent==='yes' && !canThanks?'primary':'ghost')+'" title="Only changes the status — no message is sent" onclick="rpSet('+i+',\'Confirmed\')">✓ Confirmed'+(canThanks?' (no message)':(intent==='yes'?' · suggested':''))+'</button>')
       + '</div>'
       + (!e.watch && (intent==='resched'||intent==='cancel') ? '<div class="rp-hint">Looks like a '+(intent==='resched'?'reschedule':'cancellation')+' request — reply below, then update the status in the Day Board.</div>' : '')
       + balHtml(g)
-      + '<div id="qr-'+i+'">'+rpQrHtml(i)+'</div>'
+      + '<div class="rp-line"><div class="rp-qr" id="qr-'+i+'">'+rpQrHtml(i)+'</div>'
+      + '<button class="btn sm ghost rp-seen" onclick="rpSeen('+i+')">Seen</button>'
+      + '<button type="button" class="btn sm ghost rp-dots" aria-label="More actions" aria-expanded="'+!!RP_MORE[g.phone]+'" onclick="rpMore(this,\''+esc(g.phone)+'\')">⋯</button></div>'
+      + '<div class="rp-acts rp-more"'+(RP_MORE[g.phone] ? '' : ' hidden')+'>'
+      + (e.watch || (intent==='yes' && !canThanks) ? '' : '<button class="btn sm '+(intent==='yes' && !canThanks?'primary':'ghost')+'" title="Only changes the status — no message is sent" onclick="rpSet('+i+',\'Confirmed\')">✓ Confirmed'+(canThanks?' (no message)':(intent==='yes'?' · suggested':''))+'</button>')
+      + (g.convId ? '<a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://app.gohighlevel.com/v2/location/'+GHL_LOC+'/conversations/conversations/'+esc(g.convId)+'">Open chat ↗</a>' : '')
+      + '<button class="btn sm ghost" id="rpph-'+i+'" onclick="copyText(\''+fmtPhone(g.phone)+'\',\'rpph-'+i+'\',\'☎ '+fmtPhone(g.phone)+'\')">☎ '+fmtPhone(g.phone)+'</button>'
+      + '</div>'
       + '</div>';
   });
   if(!shown) html += '<div class="sq-empty"><div class="big">'+(RPL.showAll?'📭':'🎉')+'</div><div>'+(RPL.showAll?'No replies from roster clients or tracked numbers in the last 3 days.':'No new replies from your roster clients or tracked numbers.')+'</div></div>';
@@ -8629,6 +8709,9 @@ function seenFlush(){
     })
     .catch(function(){ SEEN_BUSY = false; });
 }
+/* 0.1.9.1 — one main action, Quick reply and Seen; the rest is under ⋯ */
+var RP_MORE = {};
+function rpMore(b, ph){ var on = !RP_MORE[ph]; if(on) RP_MORE[ph] = 1; else delete RP_MORE[ph]; b.setAttribute('aria-expanded', on); b.closest('.rp-line').nextElementSibling.hidden = !on; }
 function refreshReplies(){ if(MGR) return;
   if(!online() || document.hidden) return;
   seenFlush();
@@ -9338,7 +9421,24 @@ function setMsgDay(mode, val){
   renderMsgDay();
   if(msgCur && document.getElementById('msg-modal').classList.contains('open')) openMsg(msgCur);   /* refresca la lista abierta */
 }
+/* 0.1.9.1 — phone: same day strip as the Day Board. Auto (each message uses its own day) stays first. */
+function mMsgDays(){
+  var s = byId('msg-days'); if(!s || !isMobile()) return;
+  var t = todayMiami(), o = msgOverrideDate(), d = o || t, c = '';
+  var a = d < wsrAdd(t, -7) || d > wsrAdd(t, 14) ? wsrAdd(d, -7) : wsrAdd(t, -7);
+  for(var i=0;i<22;i++){
+    var x = wsrAdd(a, i), n = mDayCount(x);
+    c += '<button type="button" class="ds'+(x === o ? ' on' : '')+(x === t ? ' today' : '')+'" data-d="'+x+'" aria-pressed="'+(x === o)+'" aria-label="'+esc(fmtDate(x))+(n >= 0 ? ', '+n+' booked' : '')+'" onclick="setMsgDay(\'date\',\''+x+'\')"><small>'+wkShortDay(x)+'</small><b>'+(+x.slice(8))+'</b><i>'+(n > 0 ? n : n === 0 ? '·' : '')+'</i></button>';
+  }
+  if(!s.firstChild) s.innerHTML = '<button type="button" class="ds ds-auto" title="Each message uses its own day" onclick="setMsgDay(\'auto\')">'+mSvg('refresh')+'<small>Auto</small></button><div class="ds-row"></div><label class="ds-cal" aria-label="Pick another date">'+mSvg('day')+'<input type="date" aria-label="Pick another date" onclick="mPick(this,event)" onchange="if(this.value)setMsgDay(\'date\',this.value)"></label>';
+  var au = s.querySelector('.ds-auto'), row = s.querySelector('.ds-row');
+  au.classList.toggle('on', !o); au.setAttribute('aria-pressed', !o);
+  if(row._c !== c){ var sl = row.scrollLeft; row.innerHTML = c; row._c = c; row.scrollLeft = sl; }
+  s.querySelector('input').value = d;
+  if(row._d !== d && row.clientWidth){ var on = row.querySelector('[data-d="'+d+'"]'); if(on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth)/2; row._d = d; }
+}
 function renderMsgDay(){
+  mMsgDays();
   var m = MSGDAY.mode, o = msgOverrideDate();
   document.getElementById('mtrk-same').classList.toggle('active', m === 'same');
   document.getElementById('mtrk-next').classList.toggle('active', m === 'next');
@@ -9517,6 +9617,7 @@ function msgSend(){
 function closeMsgModal(){ document.getElementById('msg-modal').classList.remove('open'); }
 function copyCurrentMsg(){ copyText(currentMsgText(), 'mm-copy', '📋 Copy'); }
 function renderMessages(){
+  mMsgDays();
   var q = (document.getElementById('msearch').value||'').toLowerCase();
   var html='';
   MSG_SECTIONS.forEach(function(sec){
@@ -9533,8 +9634,8 @@ function renderMessages(){
       var hl = HL_TPL.indexOf(m.id)!==-1;
       html += '<div class="mcard'+(hl?' hl':'')+'" onclick="openMsg(\''+m.id+'\')">'
         + '<span class="badge '+m.badge+'">'+lbl+'</span>'
-        + '<button class="hlstar'+(hl?' on':'')+'" title="'+(hl?'Quitar resaltado':'Resaltar este mensaje')+'" onclick="toggleHl(event,\''+m.id+'\')">'+(hl?'\u2605':'\u2606')+'</button>'
-        + '<h3>'+esc(m.title)+'</h3><div class="when">'+esc(m.when)+'</div></div>';
+        + '<button class="hlstar'+(hl?' on':'')+'" title="'+(hl?'Remove highlight':'Highlight this message')+'" onclick="toggleHl(event,\''+m.id+'\')">'+(hl?'\u2605':'\u2606')+'</button>'
+        + '<h3>'+esc(m.title)+'</h3><p class="mprev noico">'+esc(String(m.en||'').replace(/\s+/g,' ').trim())+'</p><div class="when">'+esc(m.when)+'</div></div>';
     });
     html += '</div>';
   });
