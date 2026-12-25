@@ -26,7 +26,6 @@ h1,h2,h3{font-family:'Montserrat',Arial,sans-serif}
 
 /* HEADER */
 header{background:var(--dark);color:#fff;position:fixed;top:0;left:0;right:0;z-index:60;box-shadow:0 2px 14px rgba(0,0,0,.25)}
-body{padding-top:112px}   /* room for the fixed header (row + tabs) */
 @media(max-width:760px){body{padding-top:0}header{position:sticky;top:0}}   /* on phones the header wraps to several lines — let it flow */
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 0}
 .brand{display:flex;align-items:center;gap:12px}
@@ -1188,18 +1187,9 @@ button.sqp{cursor:pointer}
   .ttask.current{animation:none}
 }
 /* ===== v2.3.41: dark mode · keyboard · swipe · undo · health pill · search ===== */
-/* dark mode = the content inverted (keeps every status colour readable). Only the content and the windows:
-   the header (with the phone bottom bar), the footer, the lock screen and the toasts stay as they are. Pictures are flipped back. */
+/* dark mode = real colours on the phone and, since 0.1.8.8, on the PC too (see mDark) */
 html.dark #lock .lock-box{filter:invert(.92) hue-rotate(180deg)}
 html.dark #lock .lock-box img{filter:invert(1) hue-rotate(180deg)}
-@media(min-width:761px){   /* 0.1.8.5: the inverted view is only for the PC; phones use real dark colours */
-html.dark,html.dark body,html.dark .hub-root{background:#11191d}
-html.dark .hub-root > .container,html.dark .hub-root > .modal-bg{filter:invert(.92) hue-rotate(180deg)}
-html.dark .hub-root > .container img,html.dark .hub-root > .modal-bg img,
-html.dark .hub-root > .container video,html.dark .hub-root > .modal-bg canvas,html.dark .hub-root > .container canvas{filter:invert(1) hue-rotate(180deg)}
-html.dark .hub-root > .modal-bg{background:rgba(235,240,242,.55)}
-html.dark .hub-root > .container *,html.dark .hub-root > .modal-bg *{box-shadow:none!important}
-}
 @media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
 .kb-hint{font-size:11.5px;color:var(--gray);padding:8px 4px 0;text-align:right}
 .kb-hint b{color:var(--dark)}
@@ -1739,15 +1729,17 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   .hub-root button,.mr-list,.mr-sum em{transition:none!important}
 }
 /* dark on phones: base colours; mDark() adds the mapped version of every light rule */
-@media(max-width:760px){
+@media(min-width:1px){
   html.dark,html.dark body,html.dark .hub-root{background:#0F191F}
   html.dark :is(.hub-root > .container,.modal-bg,.m-ui){--light:#1b2a32;--dark:#E6EFF1;--gray:#9DB0B7;--primary-dark:#4fd6d2;--primary-soft:#173a40;--green:#1b3d31;--orange:#40331d;--red:#43282a;--blue:#1d364c;--purple:#362b44;color:#E6EFF1;color-scheme:dark}
   html.dark :where(.hub-root > .container,.modal-bg) :where(input,select,textarea){background-color:#131F26;color:#E6EFF1;border-color:#2f434d}
-  html.dark .hub-root > header{background:#131F26}
+  @media(max-width:760px){html.dark .hub-root > header{background:#131F26}}
+  @media(max-width:760px){
   html.dark .tabs{background:rgba(19,31,38,.82);border-top-color:rgba(255,255,255,.08)}
   html.dark .tabs button{color:#9DB0B7}
   html.dark .tabs button.active,html.dark body.set-open #m-settings{color:#1FC8C4}
   html.dark body.set-open .tabs button.active{color:#9DB0B7}
+  }
   html.dark :is(#settings-modal,#settings-modal .modal,#settings-modal .set-top,.bfilt){background:#0F191F!important}
   html.dark .modal-bg:not(#settings-modal){background:rgba(4,9,12,.62)}
   html.dark .modal-bg:not(#settings-modal) > .modal::before{background:#4a606b}
@@ -1760,6 +1752,200 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   html.dark :is([style*="background:#e6f6ee"],[style*="background:#e6f9f8"]){background:#1b3d31!important}
   /* the report cards on screen stay on white paper, exactly like the picture that is sent */
   html.dark #rep-body{--light:#f7fcfc;--dark:#1c2b33;--gray:#5f7077;--primary-dark:#12a8a5;--primary-soft:#e6f9f8;--green:#e7f6e7;--orange:#fff3e0;--red:#fdecea;--blue:#e3f0fd;--purple:#f0e6f6;color:#1c2b33;color-scheme:light;background:#fff;border-radius:14px;padding:8px}
+}
+/* ================================================================
+   0.1.8.8 — PC REDESIGN (>760px) · Andres F
+   Left sidebar (the same header + tabs, placed in a column) · client drawer · 4 KPIs · "now" line · real dark colours.
+   Never touch the bare report card classes here: scope to #tab-*, #weekgrid, header or .modal-bg.
+   ================================================================ */
+.sb-only,#kpis,.now-line,#print-sheet{display:none}
+html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
+@media(min-width:761px){
+  html{--sbw:210px}
+  html.sb-min{--sbw:64px}
+  .sb-only{display:flex}
+  body{padding-left:var(--sbw);background:#F4F7F8}
+  .hub-root{background:#F4F7F8}
+  .hub-root > .container{width:100%;padding:0 24px 24px}
+  /* ---- sidebar ---- */
+  header{right:auto;bottom:0;width:var(--sbw);background:#1C2B33;box-shadow:none;border-right:1px solid rgba(255,255,255,.06)}
+  header > .container{height:100%;max-width:none;display:flex;flex-direction:column;gap:14px;padding:18px 10px 12px;overflow:hidden auto;scrollbar-width:none}
+  header > .container::-webkit-scrollbar{display:none}
+  .hrow{display:contents}
+  .brand{order:0;flex-direction:column;align-items:flex-start;gap:3px;padding:0 8px}
+  .brand img{height:36px;width:132px;object-fit:contain;object-position:0 50%}
+  .brand h1{font-size:0;line-height:1}
+  .brand h1 .hver{display:none}
+  .brand small.sync{font-size:10.5px;margin-top:3px;white-space:nowrap}
+  .sb-sub{display:block;font:600 12px/1.2 'Montserrat',sans-serif;color:#9fb6bd;letter-spacing:.2px}
+  html.mgr :is(.sb-sub .sb-own,#sb-name){display:none}
+  .tabs{order:1;flex:1 0 auto;flex-direction:column;gap:2px;border-top:0}
+  .tabs button,.tabs .m-only#m-settings{order:1;flex:0 0 auto;display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:0 12px;border:0;border-radius:10px;font-size:13px;font-weight:600;color:#a9bcc3;text-align:left;white-space:nowrap;transition:background .15s,color .15s}
+  .tabs button:hover{background:rgba(255,255,255,.06);color:#fff}
+  .tabs button.active{background:rgba(31,200,196,.15);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 #1FC8C4}
+  .tabs button.active .mi{color:#1FC8C4}
+  .tabs .ti{display:none}
+  .tabs .mi{display:flex;flex:0 0 20px;color:#8fa6ae}
+  .tabs .mi svg{width:20px;height:20px}
+  .tabs #m-settings .mlbl{display:inline}
+  #tab-btn-timeline,#tab-btn-messages,#tab-btn-mreport{order:3!important}
+  #tab-btn-timeline{margin-top:13px;position:relative;overflow:visible}
+  #tab-btn-timeline::before{content:'';position:absolute;left:12px;right:12px;top:-7px;height:1px;background:rgba(255,255,255,.09)}
+  .tabs #m-settings{order:4!important}
+  .tabs .badge-n{margin-left:auto;background:#1FC8C4;color:#10262b;font-weight:800;min-width:20px;text-align:center}
+  .tabs #tl-left{background:rgba(255,255,255,.1);color:#cfe3e2;font-weight:600}
+  .hctl{order:2;flex:0 0 auto;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:4px;border-top:1px solid rgba(255,255,255,.09);padding-top:12px}
+  #settings-btn{display:none}
+  .hctl :is(.hbtn,.hpill){display:flex;align-items:center;gap:11px;width:100%;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:none;color:#a9bcc3;font-size:12.5px;font-weight:600;text-align:left;overflow:hidden}
+  .hctl :is(.hbtn,.hpill):hover{background:rgba(255,255,255,.06);color:#fff}
+  .hctl .hbtn.done{color:#5fd39a}
+  .hctl .hbtn svg{flex:0 0 18px;width:18px;height:18px}
+  .hctl .hbtn span{overflow:hidden;text-overflow:ellipsis}
+  .hctl .hpill.ok{color:#5fd39a}
+  .hctl .hpill.bad{background:#c0392b;color:#fff}
+  html.mgr .hctl #mgr-name{background:#fff3cd;color:#7a5b00}
+  html.mgr.noname .hctl #mgr-name{background:#c0392b;color:#fff}
+  .hctl .clock{order:5;display:flex;align-items:baseline;gap:8px;text-align:left;padding:6px 12px 0;min-width:0}
+  .clock .time{font-size:15px;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .clock .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-foot{order:4;align-items:center;gap:6px;padding:4px 4px 0}
+  .sb-thm{display:flex;flex:1;background:rgba(0,0,0,.22);border-radius:10px;padding:3px}
+  .sb-foot button{height:30px;border:0;border-radius:8px;background:none;cursor:pointer;color:#a9bcc3;font-size:14px;line-height:1}
+  .sb-thm button{flex:1}
+  .sb-thm button.active{background:rgba(255,255,255,.14)}
+  #sb-fold{width:34px;height:36px;font-size:18px}
+  .sb-foot button:hover{color:#fff;background:rgba(255,255,255,.1)}
+  header :is(button):focus-visible{outline:2px solid #1FC8C4;outline-offset:-2px}
+  /* collapsed: icons only */
+  html.sb-min header > .container{padding-left:8px;padding-right:8px}
+  html.sb-min .brand{padding:0;align-items:center}
+  html.sb-min .brand img{width:30px;height:34px;object-fit:cover;object-position:25% 50%}
+  html.sb-min :is(.sb-sub,.brand small.sync span:last-child,.tabs .tlbl,.tabs #m-settings .mlbl,.hctl .hbtn span,.hctl .hp-t,.clock .date,.sb-thm button.active){display:none}
+  html.sb-min .tabs button{justify-content:center;padding:0;position:relative}
+  html.sb-min .tabs .badge-n{position:absolute;top:2px;right:2px;margin:0;padding:0 4px;min-width:16px;font-size:10px;line-height:16px}
+  html.sb-min .tabs #tl-left{display:none!important}
+  html.sb-min .hctl :is(.hbtn,.hpill){justify-content:center;padding:0}
+  html.sb-min .hctl #mgr-name{font-size:0}
+  html.sb-min .hctl #mgr-name::before{content:'👤';font-size:16px}
+  html.sb-min .hctl .clock{justify-content:center;padding:6px 0 0}
+  html.sb-min .clock .time{font-size:12.5px}
+  html.sb-min .sb-foot{flex-direction:column;padding:0}
+  html.sb-min .sb-thm{flex:0 0 auto;width:100%}
+  html.sb-min #sb-fold{width:100%}
+  .hub-root > footer{width:auto;left:0;margin-left:0;margin-right:0;background:none;color:var(--gray);padding:18px 24px}
+  .hub-root > footer .ft-by{color:inherit}
+  /* ---- KPIs ---- */
+  #daycap{display:none}
+  #kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+  .kpi{display:block;width:100%;min-width:0;text-align:left;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:12px 16px;box-shadow:0 1px 2px rgba(15,25,31,.04);color:var(--dark);font-family:'Roboto',Arial,sans-serif}
+  .kpi span{display:block;font-size:12.5px;color:var(--gray)}
+  .kpi b{display:inline-block;font:800 24px/1.25 'Montserrat',sans-serif;font-variant-numeric:tabular-nums}
+  .kpi b small{font-size:15px;font-weight:700;color:var(--gray)}
+  .kpi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:1.35;align-self:stretch}
+  .kpi > span,.kpi > b{line-height:1.35}
+  #kpis button.kpi{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}
+  .kpi em{font-style:normal;font-size:12.5px;line-height:1;color:var(--gray);margin-left:7px}
+  button.kpi{cursor:pointer;transition:border-color .15s,background .15s}
+  button.kpi:hover{border-color:#1FC8C4}
+  button.kpi.on{border-color:#1FC8C4;background:var(--primary-soft)}
+  /* ---- Day Board ---- */
+  #tab-board{font-variant-numeric:tabular-nums}
+  #tab-board .boardbar{margin-top:20px}
+  #tab-board .boardbar .btn.sm{min-height:36px;border-radius:10px;font-weight:700}
+  #tab-board .boardbar .btn:is(.ghost,.gold){background:#fff;color:var(--dark);border:1px solid #dde7e9}
+  #tab-board .boardbar .btn:is(.ghost,.gold):hover{border-color:#1FC8C4}
+  #tab-board .avail{gap:8px;margin:12px 0 10px}
+  #tab-board .av{display:flex;align-items:center;justify-content:center;gap:7px;border-width:1px;border-radius:10px;padding:7px 8px;white-space:nowrap}
+  #tab-board .av .t{font-size:13px}
+  #tab-board .av .free{font-size:11.5px;font-weight:700;margin:0}
+  #tab-board .av .n{display:none}
+  #board .slot{border:1px solid #e4ecee;border-radius:14px;margin:12px 0;box-shadow:0 1px 3px rgba(15,25,31,.05)}
+  #board .slot.over{border-color:#e6a23c}
+  #board .slot.offgrid{border:1px dashed var(--gold)}
+  #board .slot-head{background:#fff;padding:10px 16px 8px}
+  #board .slot.over .slot-head{background:#fff3d6}
+  #board .slot.offgrid .slot-head{background:#fff8dc}
+  #board .slot-head .time{color:var(--dark)}
+  #board .drow{transition:background .15s,opacity .2s}
+  #board .drow[data-k]:hover{background:#f4f9fa}
+  #board .drow.kbsel,#board .drow.kbsel:hover{background:var(--primary-soft);outline:2px solid #1FC8C4}
+  #board .drow select{border-radius:10px;padding:7px 8px}
+  #board .drow.empty{padding-top:2px;padding-bottom:2px;min-height:34px}
+  #board .drow.empty .dname{font-size:12.5px;color:#7f9299}
+  #board .drow.empty :is(.dopen,.blockbtn){opacity:0;transition:opacity .15s}
+  #board .drow.empty:is(:hover,:focus-within) :is(.dopen,.blockbtn){opacity:1}
+  #board .drow.empty .blockbtn{height:26px;border-color:#dde7e9}
+  #board .drow.blocked{background:#eaeff1;padding-top:4px;padding-bottom:4px}
+  #board .drow.blocked .dname{color:#5f7077;font-size:12.5px}
+  #board .drow.blocked .blockbtn{background:none;border-color:#cfd8db;height:26px}
+  #board .slot.now{border-color:#1FC8C4;box-shadow:0 0 0 1px #1FC8C4,0 4px 16px rgba(31,200,196,.13)}
+  #board .drow.past-done:not(:hover):not(.kbsel):not(:focus-within){opacity:.72}
+  .now-line{display:flex;align-items:center;gap:10px;margin:14px 2px -4px;font:700 12.5px/1.3 'Montserrat',sans-serif;color:var(--primary-dark);white-space:nowrap}
+  .now-line::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#1FC8C4,rgba(31,200,196,.15))}
+  /* dark text on turquoise: easier to read than white */
+  #weekgrid th.today{color:#10262b!important}
+  :is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.switch button.active,.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  /* ---- other tabs: same surfaces ---- */
+  .rp-top .st{font:700 11.5px/1.3 'Montserrat',sans-serif;padding:4px 10px;border-radius:999px;text-transform:capitalize}
+  #weekgrid .wk-card{border:1px solid #e4ecee;box-shadow:0 1px 3px rgba(15,25,31,.05);margin-top:20px}
+  #tab-replies .rpcard,#tab-messages .mcard,#tab-leads .lv-card,#tab-leads .lv-kpi{border-radius:14px;box-shadow:0 1px 3px rgba(15,25,31,.05)}
+  #tab-leads .lv-wrap{padding-top:20px}
+  #settings-modal .set-row:has(> .asw) > .set-pill{display:none}
+  #settings-modal .asw{position:relative;flex:0 0 46px;width:46px;height:28px;padding:0;border:0;border-radius:14px;font-size:0;background:#cbd5d9;transition:background .18s}
+  #settings-modal .asw i{display:block;position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(15,25,31,.3);transition:transform .18s}
+  #settings-modal .asw.on{background:#1FC8C4}
+  #settings-modal .asw.on i{transform:translateX(18px)}
+  #settings-modal .asw:focus-visible{outline:2px solid #1FC8C4;outline-offset:2px}
+  /* ---- client drawer: the board stays usable on the left ---- */
+  .modal-bg.drawer{justify-content:flex-end;align-items:stretch;padding:0;background:rgba(15,25,31,.14);pointer-events:none}
+  .modal-bg.drawer > .modal{pointer-events:auto;width:440px;max-width:calc(100vw - var(--sbw));max-height:none;height:100%;border-radius:16px 0 0 16px;padding:22px 22px 0;box-shadow:-12px 0 40px rgba(15,25,31,.2);animation:drwin .24s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+  .modal-bg.drawer > .modal > *{flex:0 0 auto}
+  .modal-bg.drawer #cc-body{flex:1 0 auto}
+  .modal-bg.drawer :is(#cc-nav,.rsx-foot){position:sticky;bottom:0;background:#fff;margin:auto -22px 0;padding:12px 22px 16px;border-top:1px solid #e4ecee;z-index:3}
+}
+@keyframes drwin{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:901px){
+  #board .drow:not(.empty):not(.blocked){grid-template-columns:minmax(120px,1.5fr) minmax(88px,110px) 76px 34px minmax(70px,1.1fr) minmax(132px,190px) 32px 32px}
+  #board .drow > .blockbtn.ed{grid-column:8;grid-row:1}
+  #board .drow > .rtool{grid-column:7;grid-row:1}
+  #board .drow > .mgrnote{grid-column:7/9;grid-row:1;justify-self:end}
+}
+@media(min-width:1200px){          /* the board moves over: nothing of the list stays under the drawer */
+  body:has(.modal-bg.drawer.open){padding-right:440px}
+  body:has(.modal-bg.drawer.open) #board .drow:not(.empty):not(.blocked){grid-template-columns:minmax(150px,1.6fr) 72px 34px minmax(116px,1fr) 130px 32px 32px}
+  body:has(.modal-bg.drawer.open) #board .drow > .dtag.src{display:none}
+  body:has(.modal-bg.drawer.open) #board .drow > .blockbtn.ed{grid-column:7}
+  body:has(.modal-bg.drawer.open) #board .drow > .rtool{grid-column:6}
+  body:has(.modal-bg.drawer.open) #board .drow > .mgrnote{grid-column:6/8}
+  body:has(.modal-bg.drawer.open) :is(#tab-board .avail,#kpis .kpi:first-child em){display:none}
+}
+@media(min-width:761px) and (prefers-reduced-motion:reduce){ .modal-bg.drawer > .modal{animation:none} header *,#board .drow{transition:none!important} }
+/* real dark on the PC (same colours as the phone; mDark() writes the rest) */
+@media(min-width:761px){
+  html.dark header{background:#0B1318}
+  html.dark .modal-bg.drawer{background:rgba(4,9,12,.3)!important}
+  html.dark .modal-bg:not(#settings-modal) > .modal,html.dark #settings-modal > .modal{border:1px solid #2a3b45}
+  html.dark #settings-modal.modal-bg{background:rgba(4,9,12,.62)!important}
+  html.dark #board .drow[data-k]:hover:not(.kbsel){background:#1d2e37}
+  html.dark #board .drow.blocked{background:#131F26}
+  html.dark:not(#x) :not(#x):is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.switch button.active,.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  html.dark:not(#x):not(#y) #weekgrid th.today{color:#10262b!important}
+  html.dark #board .drow select{background-color:#131F26}
+}
+/* ---- clean print of the Day Board: its own sheet (a page is narrower than 760px, so the phone layout would be printed) ---- */
+@media print{
+  html.hub-print,html.hub-print body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;color:#111!important}
+  html.hub-print body > *:not(#print-sheet){display:none!important}
+  html.hub-print #print-sheet{display:block;color:#111;font:12px/1.4 'Roboto',Arial,sans-serif}
+  #print-sheet h1{font:800 19px/1.2 'Montserrat',Arial,sans-serif;margin:0 0 2px}
+  #print-sheet p{margin:0 0 12px;color:#444}
+  #print-sheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  #print-sheet th{text-align:left;font-size:10.5px;color:#444;border-bottom:1.5px solid #111;padding:4px 6px}
+  #print-sheet td{border-bottom:1px solid #cfd8db;padding:6px;vertical-align:top}
+  #print-sheet td:first-child{white-space:nowrap;font-weight:700}
+  #print-sheet tr{break-inside:avoid}
+  #print-sheet thead{display:table-header-group}
+  #print-sheet tr.op td{color:#777;font-weight:400}
 }
 </style>
 </head>
@@ -1793,15 +1979,17 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.7">Confirmation Hub <span class="hver">0.1.8.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.8.8">Confirmation Hub <span class="hver">0.1.8.8</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
         <button class="hpill" id="health-dot" onclick="healthOpen()" title="System status" style="display:none"></button>
-        <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh">🔄 Refresh</button>
+        <button class="hbtn" id="refresh-btn" onclick="refreshNow()" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 11-2.4-5.7M20 3.5v4.3h-4.3"/></svg><span>Refresh</span></button>
+        <button class="hbtn sb-only" id="sb-name" onclick="changeAgent()" title="Your name — saved with every update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.500 2 7.500 6"/></svg><span>Set name</span></button>
         <div class="clock"><div class="time" id="clock">--:--</div><div class="date" id="cdate">Miami</div></div>
         <button class="hbtn mgr-only" id="mgr-name" onclick="changeAgent()" title="Your name — saved with every change you make">✍️ Your name</button>
         <button class="hbtn" id="settings-btn" onclick="openSettings()" title="Settings">⚙️ Settings</button>
+        <div class="sb-only sb-foot"><div class="sb-thm"><button type="button" id="sb-light" onclick="setTheme('light')" title="Light" aria-label="Light theme">☀️</button><button type="button" id="sb-dark" onclick="setTheme('dark')" title="Dark" aria-label="Dark theme">🌙</button></div><button type="button" id="sb-fold" onclick="sbToggle()">«</button></div>
         <button id="m-more" onclick="mMore()" aria-label="More: Timeline, Messages, Reports, Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
@@ -1809,7 +1997,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
       <button id="tab-btn-board"    class="active" onclick="showTab('board')" title="Day Board"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9.5h8M8 13h8M8 16.5h5"/></svg></i><i class="ti">📋</i><span class="mlbl">Day</span><span class="tlbl"> Day Board</span> <span class="badge-n" id="nr-left" style="display:none;background:#c0392b" title="Clients of today with no reply to the confirmation text"></span></button>
       <button id="tab-btn-timeline" onclick="showTab('timeline')" title="Timeline"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><i class="ti">⏱️</i><span class="mlbl">Timeline</span><span class="tlbl"> Timeline</span> <span class="badge-n" id="tl-left"></span></button>
       <button id="tab-btn-week" onclick="showTab('week')" title="Week"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><i class="ti">📅</i><span class="mlbl">Week</span><span class="tlbl"> Week</span></button>
-      <button id="tab-btn-mreport" class="mgr-only" onclick="openReport()" title="Reports"><i class="ti">📊</i><span class="tlbl"> Reports</span></button>
+      <button id="tab-btn-mreport" class="mgr-only" onclick="openReport()" title="Reports"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></i><i class="ti">📊</i><span class="tlbl"> Reports</span></button>
       <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/></svg></i><i class="ti">✉️</i><span class="mlbl">Messages</span><span class="tlbl"> Messages</span></button>
       <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 01-11.7 7.1L4 20l1.4-4.5a8 8 0 1115.1-4z"/></svg></i><i class="ti">💬</i><span class="mlbl">Replies</span><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
       <button id="tab-btn-leads" onclick="showTab('leads')" title="Lead View"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></i><i class="ti">🎯</i><span class="mlbl">Leads</span><span class="tlbl"> Lead View</span></button>
@@ -1842,6 +2030,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
       <button class="btn ghost sm srch-btn" onclick="openSearch()" title="Find a client (all dates) · shortcut /" aria-label="Find a client">🔍<span class="blbl"> Search</span></button>
       <div class="sync"><div class="dot" id="sync-dot"></div><span id="sync-txt">local mode</span></div>
     </div>
+    <div id="kpis"></div>
     <div class="daycap" id="daycap"></div>
     <div class="imp-note" id="hol-note" role="status" style="display:none"></div>
     <div class="avail" id="avail"></div>
@@ -1994,6 +2183,10 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
           </div>
           <span class="set-note">Only on this device. Auto follows the phone or computer setting.</span>
         </div>
+      </div>
+      <div class="set-sec" data-kw="lead view leads tab show hide mostrar ocultar pestaña menu">
+        <h3>Lead View</h3>
+        <div id="set-leads"></div>
       </div>
       <div class="set-sec" data-kw="notifications sound sonido notificaciones alerta pop-up popup alarma chime">
         <h3>Notifications</h3>
@@ -2572,6 +2765,8 @@ function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
 function showTab(t){
   if(MGR && t === 'replies') t = 'board';
+  if(t === 'leads' && leadsOff()) t = 'board';
+  if(t !== 'board') drwClose();
   TAB = t; localStorage.setItem('solea_hub_tab', t);
   ['board','timeline','week','messages','replies','leads'].forEach(function(x){
     document.getElementById('tab-'+x).classList.toggle('active', x===t);
@@ -2991,7 +3186,7 @@ function setSync(cls, txt){
 }
 function refreshNow(){
   var b = document.getElementById('refresh-btn'), mb = document.getElementById('m-refresh');
-  b.textContent = '🔄 Refreshing…';
+  b.innerHTML = refLbl('Refreshing…');
   if(mb){ mb.classList.add('spin'); setTimeout(function(){ mb.classList.remove('spin'); }, 1200); }
   loadBoard();                                   /* Day Board + contadores */
   loadNoReply(true);                             /* detector "sin respuesta" */
@@ -3001,9 +3196,9 @@ function refreshNow(){
   if(TAB === 'timeline') renderLanes();          /* Timeline: recalcula tareas y cutoffs */
   if(TAB === 'replies') loadReplies();
   setTimeout(function(){
-    b.textContent = online() ? '✓ Up to date' : '✓ Reloaded (local)';
+    b.innerHTML = refLbl(online() ? 'Up to date' : 'Reloaded (local)');
     b.classList.add('done');
-    setTimeout(function(){ b.textContent='🔄 Refresh'; b.classList.remove('done'); },1500);
+    setTimeout(function(){ b.innerHTML = refLbl('Refresh'); b.classList.remove('done'); },1500);
   }, online()?700:250);
 }
 var loadSeq = 0;
@@ -3233,7 +3428,7 @@ function cinfoBtn(phone, name){
   return '<button type="button" class="cinfo-btn" title="Client history & recent messages" onclick="event.stopPropagation();openClientCard(\''+esc(phone)+'\',\''+esc(String(name||'').replace(/'/g,"\\'"))+'\')">i</button>';
 }
 function renderBoard(){
-  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); mrPaint(); dpillSet('bdate', bdate()); mBoardTop();
+  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); kpiPaint(); mrPaint(); dpillSet('bdate', bdate()); mBoardTop();
   var html='', filtering = (!MGR && BOARD_FILTER !== 'all'), shownRows = 0;
   SLOTS[LOC_ID].forEach(function(slot){
     var s = slotStats(slot), count = s.target;
@@ -3277,7 +3472,7 @@ function renderBoard(){
         + '</div>';
     }
     if(filtering && !slotRowsHtml) return;
-    html += '<div class="slot'+(over?' over':'')+(M_OPEN[mOpenKey(slot)]?' showopen':'')+'"><div class="slot-head">'
+    html += '<div class="slot'+(over?' over':'')+(M_OPEN[mOpenKey(slot)]?' showopen':'')+'" data-slot="'+slot+'"><div class="slot-head">'
       + '<span class="time">'+slot+'</span>'
       + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
       + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
@@ -3317,7 +3512,7 @@ function renderBoard(){
   }
   html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>S</b> Showed · <b>N</b> No-show · <b>/</b> search · Esc</div>';
   document.getElementById('board').innerHTML = html;
-  kbApply(); swipeTip();
+  kbApply(); swipeTip(); nowLine();
 }
 function sel(opts, val, cls, slot, i, field, blank){
   /* a value that was removed from the list later still shows on its row */
@@ -3406,7 +3601,7 @@ function rsxOpen(slot, i){ if(MGR) return;
   var c = document.getElementById('rsx-custom'); c.style.display = 'none'; c.value = '';
   var b = document.getElementById('rsx-go'); b.textContent = 'Reschedule';
   rsxPreview();
-  document.getElementById('rsx-modal').classList.add('open');
+  drwOpen('rsx-modal'); document.getElementById('rsx-modal').classList.add('open');
 }
 function rsxClose(){ document.getElementById('rsx-modal').classList.remove('open'); }
 function rsxTime(v){
@@ -3904,7 +4099,7 @@ function mobileFit(){
   document.body.style.marginTop = '0';
 }
 if(MOB_MQ){
-  var onMq = function(){ mobileFit(); try{ if(TAB === 'board') renderBoard(); renderLanes(); }catch(e){} };
+  var onMq = function(){ if(PRINTING) return; if(typeof sbApply === 'function') sbApply(); drwClose(); mobileFit(); try{ if(TAB === 'board') renderBoard(); renderLanes(); }catch(e){} };
   if(MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', onMq); else if(MOB_MQ.addListener) MOB_MQ.addListener(onMq);
 }
 mobileFit();
@@ -4052,9 +4247,9 @@ byId('weekgrid').addEventListener('click', function(e){ var th = isMobile() && e
   document.addEventListener('touchcancel', function(){ end(false); });
   window.addEventListener('resize', mHdr);
 })();
-/* ---- dark on phones: reads the hub's own stylesheet once and writes the dark twin of every light colour ---- */
+/* ---- dark (phone and PC): reads the hub's own stylesheet once and writes the dark twin of every light colour ---- */
 function mDark(){
-  if(!isMobile() || !document.documentElement.classList.contains('dark') || byId('m-dark')) return;
+  if(!document.documentElement.classList.contains('dark') || byId('m-dark')) return;
   var src = [].filter.call(document.styleSheets, function(s){ try{ return s.ownerNode && /--primary-soft/.test(s.ownerNode.textContent) && s.cssRules.length > 100; }catch(e){ return false; } })[0];
   if(!src) return;
   var V = {}, root = [].filter.call(src.cssRules, function(r){ return r.selectorText === ':root'; })[0].style;
@@ -4085,7 +4280,7 @@ function mDark(){
   function walk(rules){
     var out = '';
     [].forEach.call(rules, function(r){
-      if(r.type === 4){ if(/min-width/.test(r.conditionText || r.media.mediaText)) return; var q = walk(r.cssRules); if(q) out += '@media '+(r.conditionText || r.media.mediaText)+'{'+q+'}'; return; }
+      if(r.type === 4){ if(/print/.test(r.conditionText || r.media.mediaText)) return; var q = walk(r.cssRules); if(q) out += '@media '+(r.conditionText || r.media.mediaText)+'{'+q+'}'; return; }
       if(r.type !== 1) return;
       var d = '';
       r.style.cssText.split(';').forEach(function(x){
@@ -4098,10 +4293,125 @@ function mDark(){
     });
     return out;
   }
-  var st = document.createElement('style'); st.id = 'm-dark'; st.textContent = '@media(max-width:760px){'+walk(src.cssRules)+'}';
+  var st = document.createElement('style'); st.id = 'm-dark'; st.textContent = walk(src.cssRules);
   document.head.appendChild(st);
 }
 if(MOB_MQ && MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', function(){ mDark(); mHdr(); });
+/* ================================================================
+   0.1.8.8 — PC APP (>760px) · Andres F
+   Sidebar · KPIs · "now" line · client drawer · Lead View switch (this device) · clean print.
+   ================================================================ */
+function sbApply(){                       /* stored choice, or collapsed by itself on narrow windows */
+  var v = localStorage.getItem('solea_sb_min'), min = v === null ? window.innerWidth < 1100 : v === '1';
+  document.documentElement.classList.toggle('sb-min', min);
+  var b = byId('sb-fold'); if(b){ b.textContent = min ? '»' : '«'; b.title = min ? 'Expand the menu' : 'Collapse the menu'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!min)); }
+}
+function sbToggle(){ localStorage.setItem('solea_sb_min', document.documentElement.classList.contains('sb-min') ? '0' : '1'); sbApply(); }
+function refLbl(t){ return mSvg('refresh')+'<span>'+t+'</span>'; }
+window.addEventListener('resize', sbApply);
+/* ---- 4 KPIs (managers too; only the hub's owner view can filter) ---- */
+function kpiPaint(){
+  var el = byId('kpis'); if(!el) return;
+  var k = {b:0, c:0, p:0, d:0, cap:0, free:0, blk:0};
+  SLOTS[LOC_ID].forEach(function(s){ var x = slotStats(s); k.cap += x.cap; k.free += x.free; k.blk += x.blocked; });
+  Object.keys(rows).forEach(function(i){
+    var r = rows[i]; if(!r || r.blocked || !(r.client||'').trim() || offBook(r.status)) return;
+    k.b++; if(CONFIRMED_STATUSES.indexOf(r.status) !== -1) k.c++;
+    if(DONE_STATUSES.indexOf(r.status) === -1) k.p++;
+    if(/#DEP/.test(r.notes||'')) k.d++;
+  });
+  var on = !MGR && BOARD_FILTER === 'pend', box = function(t, v, em){ return '<span>'+t+'</span> <b>'+v+'</b> '+(em ? '<em>'+em+'</em>' : ''); };
+  el.innerHTML = '<div class="kpi">'+box('Booked', k.b+'<small>/'+k.cap+'</small>', k.free+' open'+(k.blk ? ' · '+k.blk+' blocked' : ''))+'</div>'
+    + '<div class="kpi">'+box('Confirmed', k.c, (k.b ? Math.round(k.c*100/k.b) : 0)+'%')+'</div>'
+    + (MGR ? '<div class="kpi">'+box('Pending', k.p)+'</div>'
+           : '<button type="button" class="kpi'+(on?' on':'')+'" aria-pressed="'+on+'" title="'+(on?'Show everybody':'Show only the pending clients')+'" onclick="setBoardFilter(\''+(on?'all':'pend')+'\')">'+box('Pending', k.p, on ? 'showing only these ✕' : '')+'</button>')
+    + '<div class="kpi">'+box('$25 Paid', k.d)+'</div>';
+}
+/* ---- now line: only when the board shows today (Miami) ---- */
+function nowLine(){
+  var bd = byId('board'); if(!bd) return;
+  [].forEach.call(bd.querySelectorAll('.now-line'), function(x){ x.remove(); });
+  [].forEach.call(bd.querySelectorAll('.slot.now,.drow.past-done'), function(x){ x.classList.remove('now','past-done'); });
+  if(isMobile() || bdate() !== todayMiami()) return;
+  var n = miamiNow(), m = n.getHours()*60 + n.getMinutes(), at = null, cur = false;
+  var slots = [].slice.call(bd.querySelectorAll('.slot[data-slot]'));
+  slots.some(function(s){ var a = slotMins(s.getAttribute('data-slot')); if(m < a + 60){ at = s; cur = m >= a; return true; } return false; });
+  if(slots.length){
+    var l = document.createElement('div'); l.className = 'now-line'; l.setAttribute('role','note');
+    l.textContent = '● Ahora · ' + (n.getHours()%12||12)+':'+('0'+n.getMinutes()).slice(-2)+(n.getHours() < 12 ? ' AM' : ' PM');
+    if(at) bd.insertBefore(l, at); else bd.insertBefore(l, slots[slots.length-1].nextSibling);
+    if(cur) at.classList.add('now');
+  }
+  kbRows().forEach(function(el){
+    var k = el.getAttribute('data-k'), r = rows[k]; if(!r) return;
+    if((r.status === 'Showed' || r.status === 'No-show') && m >= slotMins(k.split('|')[0]) + 60) el.classList.add('past-done');
+  });
+}
+setInterval(function(){ if(TAB === 'board' && !document.hidden) nowLine(); }, 30000);
+/* ---- drawer: history / message / reschedule of a client, opened from the Day Board ---- */
+function drwOpen(id){ var m = byId(id), on = !isMobile() && (id === 'client-modal' || TAB === 'board'); m.classList.toggle('drawer', on); if(on) drwClose(id); }
+function drwClose(but){ ['client-modal','msg-modal','rsx-modal'].forEach(function(x){ var m = byId(x); if(x !== but && m.classList.contains('drawer')) m.classList.remove('open'); }); }
+function drwPick(ph){                      /* the row of the open client is the picked one (keyboard + highlight) */
+  if(isMobile() || TAB !== 'board') return;
+  var cur = rows[KB.k]; if(cur && (cur.notes||'').indexOf('#TEL'+ph) !== -1) return;
+  var k = kbRows().map(function(e){ return e.getAttribute('data-k'); }).filter(function(x){ return rows[x] && (rows[x].notes||'').indexOf('#TEL'+ph) !== -1; })[0];
+  if(k){ KB.k = k; kbApply(); }
+}
+function drwOn(){ return isMobile() ? null : document.querySelector('.modal-bg.drawer.open'); }
+function drwRow(k){                       /* the card of another client, without closing the drawer */
+  var r = rows[k]; if(!r) return false;
+  KB.k = k; kbApply();
+  var ph = ((r.notes||'').match(/#TEL(\d+)/)||[])[1]; if(!ph) return false;
+  openClientCard(ph, r.client); return true;
+}
+document.addEventListener('click', function(e){
+  var d = drwOn(); if(!d || d.id !== 'client-modal' || TAB !== 'board' || !e.target.closest) return;
+  var row = e.target.closest('#board .drow[data-k]'); if(!row || e.target.closest('button,select,input,label,a')) return;
+  if(drwRow(row.getAttribute('data-k'))){ e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('keydown', function(e){
+  var d = drwOn(); if(!d || e.ctrlKey || e.metaKey || e.altKey) return;
+  if([].some.call(document.querySelectorAll('.modal-bg.open'), function(x){ return x !== d; })) return;
+  if(e.key === 'Escape'){ d.classList.remove('open'); e.preventDefault(); return; }
+  if(d.id !== 'client-modal' || TAB !== 'board' || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+  var a = document.activeElement; if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  e.preventDefault(); kbMove(e.key === 'ArrowDown' ? 1 : -1); if(KB.k) drwRow(KB.k);
+});
+/* ---- Settings → My Device: Show Lead View tab (this device only; never changes the Manager View) ---- */
+function leadsOff(){ return !MGR && localStorage.getItem('solea_leads_off') === '1'; }
+function leadsApply(){
+  var off = localStorage.getItem('solea_leads_off') === '1', el = byId('set-leads');
+  document.documentElement.classList.toggle('noleads', off);
+  if(el) el.innerHTML = '<div class="set-row" style="align-items:flex-start"><div style="flex:1"><b>Show Lead View tab</b><div class="set-note">Only on this device. OFF hides 🎯 Lead View from the menu.</div></div>'
+    + '<button type="button" class="btn ghost sm asw'+(off?'':' on')+'" role="switch" aria-checked="'+(!off)+'" aria-label="Show Lead View tab" onclick="leadsToggle()">'+(off?'OFF':'ON')+'<i></i></button></div>';
+  if(leadsOff() && TAB === 'leads') showTab('board');
+}
+function leadsToggle(){ localStorage.setItem('solea_leads_off', localStorage.getItem('solea_leads_off') === '1' ? '0' : '1'); leadsApply(); }
+/* ---- Ctrl+P on the Day Board ---- */
+var PRINTING = false;
+function printFill(){
+  if(isMobile() || TAB !== 'board') return false;
+  var el = byId('print-sheet'); if(!el){ el = document.createElement('div'); el.id = 'print-sheet'; }
+  if(el.parentNode !== document.body) document.body.appendChild(el);      /* inside GHL the hub is nested: the sheet hangs from the page itself */
+  var n = 0, list = [];
+  Object.keys(rows).forEach(function(k){ var r = rows[k]; if(r && !r.blocked && (r.client||'').trim()){ list.push(r); if(!offBook(r.status)) n++; } });
+  SLOTS[LOC_ID].forEach(function(s){ var x = slotStats(s); if(x.free) list.push({slot:s, idx:99, open:x.free}); });
+  list.sort(function(a, b){ return slotMins(a.slot) - slotMins(b.slot) || a.idx - b.idx; });
+  el.innerHTML = '<h1>'+esc(LOC_NAME[LOC_ID])+' · '+esc(fmtDate(bdate()))+', '+bdate().slice(0,4)+'</h1><p>Solea · Day Board · '+n+' booked · printed '+hhmm()+' (Miami)</p>'
+    + '<table><thead><tr><th>Time</th><th>Client</th><th>Type</th><th>Lang</th><th>Deposit</th><th>Status</th><th>Notes</th></tr></thead><tbody>'
+    + list.map(function(r){
+        if(r.open) return '<tr class="op"><td>'+fmtTime(r.slot)+'</td><td colspan="6">'+r.open+' open</td></tr>';
+        var t = r.notes||'';
+        return '<tr><td>'+fmtTime(r.slot)+'</td><td><b>'+esc(r.client)+'</b></td><td>'+(/#BODY/.test(t)?'Body':'Face')+'</td><td>'+(/#ES/.test(t)?'ES':'EN')+'</td><td>'+(/#DEP/.test(t)?'$25 paid':'—')+'</td><td>'+esc(r.status||'Pending')+'</td><td>'+esc(t.replace(TAG_RE,'').trim())+'</td></tr>';
+      }).join('') + '</tbody></table>';
+  return true;
+}
+window.addEventListener('beforeprint', function(){ PRINTING = true; document.documentElement.classList.toggle('hub-print', printFill()); });
+window.addEventListener('afterprint', function(){ document.documentElement.classList.remove('hub-print'); setTimeout(function(){ PRINTING = false; }, 300); });
+/* inside GHL: the wrappers of the page let the hub's background show (their sizes are not touched) */
+(function(){ if(isMobile()) return; var h = document.querySelector('header'); for(var el = h && h.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) if(!el.classList.contains('hub-root')) el.style.background = 'transparent'; })();
+sbApply(); leadsApply();
+
 /* footer at the bottom: the hub's own root is a flex column at least as tall as the visible screen
    (minus what the page puts above it and the space reserved for the phone tab bar) */
 function hubRootFit(){
@@ -4148,7 +4458,7 @@ function mSetSync(on){
   } else { bg.style.top = ''; bg.style.bottom = ''; }
 }
 var SET_IC = {'Session':'🚪','Locations':'🗺️','Location':'📍','Your name':'👤','Notifications':'🔔','Lead sources':'🏷️','Client statuses':'🚦','Normal rooms per time slot':'🚪','Rooms per day':'📆',
-              'Sending':'📤','Default send times':'⏰','Message texts & spa info':'✏️','Telegram reports':'📨','Report pictures':'🖼️','System status':'🖥️','Appearance':'🌓'};
+              'Sending':'📤','Default send times':'⏰','Message texts & spa info':'✏️','Telegram reports':'📨','Report pictures':'🖼️','System status':'🖥️','Appearance':'🌓','Lead View':'🎯'};
 function setIcons(){
   document.querySelectorAll('#settings-modal .set-sec h3').forEach(function(h){
     if(h.getAttribute('data-ic')) return;
@@ -4188,8 +4498,9 @@ function dIcons(m){
     }
     return false;
   }
+  var ORDER_ALL = ORDER;
   document.addEventListener('touchstart', function(e){
-    st = null;
+    st = null; ORDER = leadsOff() ? ORDER_ALL.filter(function(x){ return x !== 'leads'; }) : ORDER_ALL;
     if(!isMobile() || e.touches.length !== 1) return;
     var t = e.target;
     if(!t.closest || !t.closest('.tabpane')) return;
@@ -5576,7 +5887,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.7';
+var HUB_EXPECTED_SERVER = '0.1.8.8';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8890,7 +9201,7 @@ function openMsg(id){
     if(seq !== msgSeq || date !== msgDate) return;
     fillClientSelect(list);
   });
-  document.getElementById('msg-modal').classList.add('open');
+  drwOpen('msg-modal'); document.getElementById('msg-modal').classList.add('open');
 }
 /* v2.3.49 — [NewDate] / [NewTime] / other [brackets]: filled right in the message window (date picker + time list), so Send works */
 var MSGFILL = {};
@@ -9060,6 +9371,7 @@ function copyText(text, btnId, restore){
 function setAgentLabel(){
   var e = document.getElementById('agent-label');
   if(e) e.textContent = AGENT ? '👤 '+AGENT : '👤 set name';
+  var sn = document.querySelector('#sb-name span'); if(sn) sn.textContent = AGENT || 'Set name';
   var g = document.getElementById('mgr-name');
   if(g) g.textContent = AGENT ? '👤 '+AGENT : '✍️ Write your name';
   applyMgr();
@@ -9079,7 +9391,7 @@ function fitHeader(){
   var h = document.querySelector('header');
   if(!h) return;
   var fixed = window.getComputedStyle(h).position === 'fixed';
-  document.body.style.paddingTop = fixed ? (h.offsetHeight + 'px') : '0';
+  document.body.style.paddingTop = fixed && isMobile() ? (h.offsetHeight + 'px') : '0';      /* 0.1.8.8: on the PC the header is the left sidebar */
 }
 window.addEventListener('resize', fitHeader);
 window.addEventListener('load', fitHeader);
@@ -9328,7 +9640,7 @@ function openClientCard(phone, name){ if(MGR) return;
   body.innerHTML = isMobile() ? mSk(3) : '<div style="padding:14px 2px;color:var(--gray)">Loading history &amp; recent messages…</div>';
   nav.innerHTML = '<button class="btn ghost" onclick="closeClientCard()">Close</button>'
     + '<button class="btn dark" onclick="openConv(\''+esc(ph)+'\')">💬 Open in GHL</button>';
-  document.getElementById('client-modal').classList.add('open');
+  drwOpen('client-modal'); drwPick(ph); document.getElementById('client-modal').classList.add('open');
   if(!online() || !gsKey()){ body.innerHTML = '<div class="srch-err">Online connection required.</div>'; return; }
   fetchT(WEBAPP_URL+'?action=clientcard&phone='+encodeURIComponent(ph)+kq(), {}, 30000)
     .then(function(r){ return r.json(); })
@@ -9511,6 +9823,7 @@ function themeApply(){
   var t = themeGet(), dark = t === 'dark' || (t === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   ['light','dark','auto'].forEach(function(x){ var b = byId('thm-'+x); if(b) b.classList.toggle('active', x === t); });
+  byId('sb-light').classList.toggle('active', !dark); byId('sb-dark').classList.toggle('active', dark);
   mDark();
 }
 function setTheme(t){ localStorage.setItem('solea_theme', t); themeApply(); }
