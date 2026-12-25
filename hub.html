@@ -463,13 +463,7 @@ tr.imp-moved td{background:#fff3d6}
 
 /* REPORT PACK stepper */
 .pk-bar{margin-bottom:12px}
-.pk-steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.pk-step{font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:700;border-radius:14px;padding:5px 12px;border:1.5px solid #dfeaea;color:var(--gray);cursor:pointer;background:#fff}
-.pk-step.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.pk-step.done{background:var(--green);border-color:var(--green-b);color:#2e7d4f}
 .pk-hint{font-size:12.5px;color:var(--gray);background:var(--primary-soft);border-radius:10px;padding:7px 12px}
-.rep-date{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.rep-date input[type=date]{font-family:'Montserrat',sans-serif;font-size:12.5px;font-weight:700;border:1.5px solid #dfeaea;border-radius:10px;padding:5px 10px;color:var(--dark);background:#fff}
 .rep-tag{font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;border-radius:12px;padding:4px 10px;background:var(--green);color:#2e7d4f}
 .rep-tag.hist{background:#fff3d6;color:#8a5a00}
 
@@ -1075,7 +1069,6 @@ button.sqp{cursor:pointer}
   #roster-modal .rz-ctl{flex:0 0 auto;flex-wrap:nowrap!important;gap:5px!important;margin-bottom:6px!important}
   #roster-modal .rz-locsw{flex:0 0 auto}
   #roster-modal .rz-locsw button{padding:7px 6px;font-size:10.5px}
-  #roster-modal #rz-date{flex:1 1 auto;min-width:88px;width:0;padding:6px 4px;font-size:11.5px}
   #roster-modal .rz-ctl .btn.sm{flex:0 0 auto;padding:7px 5px;font-size:10.5px}
   #roster-modal #rz-sub{flex:0 0 auto;font-size:12px;margin-bottom:4px}
   #roster-modal .rz-subd{display:none}
@@ -1617,7 +1610,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   #msg-modal #mm-send{grid-column:2}
   #msg-modal #mm-send:disabled{opacity:.5}
   html.mgr #msg-modal #mm-copy{grid-column:1/-1}
-  #rep-body{margin-top:28px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #rep-body{margin-top:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #tpl-modal .set-sel{min-width:0!important;width:100%;min-height:46px;font-size:16px}
   #tpl-modal .tpl-cols{grid-template-columns:minmax(0,1fr)}
   #tpl-modal :is(textarea,input){max-width:100%;font-size:16px}
@@ -1884,7 +1877,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   .now-line::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#1FC8C4,rgba(31,200,196,.15))}
   /* dark text on turquoise: easier to read than white */
   #weekgrid th.today{color:#10262b!important}
-  :is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.switch button.active,.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  :is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
   /* ---- other tabs: same surfaces ---- */
   .rp-top .st{font:700 11.5px/1.3 'Montserrat',sans-serif;padding:4px 10px;border-radius:999px;text-transform:capitalize}
   #weekgrid .wk-card{border:1px solid #e4ecee;box-shadow:0 1px 3px rgba(15,25,31,.05);margin-top:20px}
@@ -1932,7 +1925,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   html.dark #settings-modal.modal-bg{background:rgba(4,9,12,.62)!important}
   html.dark #board .drow[data-k]:hover:not(.kbsel){background:#1d2e37}
   html.dark #board .drow.blocked{background:#131F26}
-  html.dark:not(#x) :not(#x):is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.switch button.active,.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  html.dark:not(#x) :not(#x):is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
   html.dark:not(#x):not(#y) #weekgrid th.today{color:#10262b!important}
   html.dark #board .drow select{background-color:#131F26}
 }
@@ -1989,8 +1982,6 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
   .mr-in{display:flex;flex-wrap:wrap;gap:6px}
   .mrun .mr-h{display:none}
   .mrun .mr-x{display:inline-flex}
-  :is(#tab-board,#tab-timeline,#tab-messages) :is(.switch,.dpill){background:#fff;border-color:#dde7e9!important}
-  :is(#tab-board,#tab-timeline,#tab-messages) .switch button:not(.active){background:#fff}
   #tab-replies .msgbar .btn.ghost{background:#fff;color:var(--dark);border:1px solid #dde7e9}
   .lv-wrap{max-width:none}
   header .clock .time{font-size:14px}
@@ -2031,7 +2022,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
   .drow.mopn .mline .m-dots{margin-left:0;order:9}
   .drow:not(.mopn) .mline:has(.rtool) .msrc{display:none}
   .mbar .msgday{display:contents}
-  .mbar .msgday > :is(.switch,.dpill){display:none!important}
+  .mbar .msgday > :is(.switch,.dnav){display:none!important}
   .mbar #msearch{flex:1 1 0}
   .mbar .m-info{order:1}
   #msg-days{order:2;flex:1 1 100%;min-width:0;display:flex;gap:6px;align-items:stretch}
@@ -2051,6 +2042,56 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
   .m-next{padding:0 10px}
   #msg-days .ds-row .ds{flex-basis:calc((100% - 16px)/5)}
 }
+/* ================================================================
+   0.1.9.2 — underline tabs, flat date control, one bar in the reports, screen name on the phone · Andres F
+   ================================================================ */
+.h-scr,.dn-a,.dp-w,.rb-today{display:none}
+.dnav{display:contents}
+.dnav.on{display:inline-flex;align-items:center;flex:0 0 auto}
+.dnav.on .dn-a{display:inline-flex}
+.dn-a{align-items:center;justify-content:center;width:32px;height:36px;padding:0 0 3px;border:0;border-radius:8px;background:none;color:#5f7077;font:500 22px/1 'Roboto',sans-serif;cursor:pointer;flex:0 0 auto}
+.dn-a:hover{background:#eaf1f2;color:#1c2b33}
+.dnav.on .dpill{justify-content:center;min-width:60px;height:36px;padding:0 6px;border:0;border-radius:8px;background:none;font-size:13.5px}
+.dnav .dpill:focus-within,.dn-a:focus-visible,.utabs button:focus-visible,.rb-today:focus-visible{outline:2px solid #1FC8C4;outline-offset:1px}
+.utabs{display:flex;align-items:stretch;gap:22px;min-width:0}
+.utabs button{height:44px;padding:2px 2px 0;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:#5f7077;font:600 14px 'Montserrat',sans-serif;white-space:nowrap;cursor:pointer}
+.utabs button:hover{color:#1c2b33}
+.utabs button.active{border-bottom:2px solid #1FC8C4;color:#1c2b33;font-weight:700}
+.rep-bar{display:flex;align-items:center;margin:0 0 14px;padding-right:40px;border-bottom:1px solid #dde7e9}
+.rep-bar .dnav{margin-left:4px}
+.rep-bar .utabs{margin-right:auto}
+.rep-bar.far .rb-today{display:inline-flex;align-items:center;height:36px;padding:0 8px;border:0;border-radius:8px;background:none;color:#0b6a68;font:600 12.5px 'Montserrat',sans-serif;cursor:pointer}
+.rb-today:hover{background:#eaf1f2}
+.rep-bar.busy .dpill-t{opacity:.5}
+.rep-bar.other .dnav{display:none}
+@media(min-width:761px){
+  .dp-m{display:none}
+  .dp-w{display:inline}
+  #report-modal .close-x{top:30px}
+  html.dark:not(#x):not(#y) :is(#tab-board,#tab-timeline,#tab-messages) .switch{border-color:#2f424c!important}
+  :is(#tab-board,#tab-timeline,#tab-messages) .dnav{display:inline-flex;align-items:center;flex:0 0 auto}
+  :is(#tab-board,#tab-timeline,#tab-messages) .dn-a{display:inline-flex}
+  :is(#tab-board,#tab-timeline,#tab-messages) .dpill{justify-content:center;min-width:104px;padding:0 6px;border:0;border-radius:8px;background:none;font-size:13.5px}
+  .dnav .dpill:hover{background:#eaf1f2}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch{gap:22px;height:40px;margin-right:10px;border:0;border-bottom:1px solid #dde7e9;border-radius:0;background:none;overflow:visible}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch button{height:40px;margin-bottom:-1px;padding:2px 2px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#5f7077!important;font-size:14px;font-weight:600}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch button:hover{color:#1c2b33!important}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch button.active{border-bottom:2px solid #1FC8C4;background:none;color:#1c2b33!important;font-weight:700}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch .m-em{display:none}
+}
+@media(max-width:760px){
+  .h-app{display:none}
+  .h-scr{display:inline;font-size:15px;letter-spacing:-.2px}
+  .rep-bar{margin-top:-4px;padding-right:38px}
+  #report-modal .close-x{top:21px!important}
+  .rep-bar .utabs{gap:14px}
+  .rep-bar .utabs button{font-size:13px}
+  .rep-bar.far .rb-w{display:none}
+  .dnav.on .dn-a{height:44px}
+  .dnav.on .dpill{height:44px;min-width:52px;padding:0 2px;font-size:13px}
+  .rep-bar.far .rb-today{height:44px}
+}
+@media(max-width:374px){ .rb-w{display:none} .rep-bar .dn-a{width:26px} .rep-bar .utabs{gap:12px} .rep-bar.far .rb-today{padding:0 4px} }
 /* ---- clean print of the Day Board: its own sheet (a page is narrower than 760px, so the phone layout would be printed) ---- */
 @media print{
   html.hub-print,html.hub-print body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;color:#111!important}
@@ -2098,7 +2139,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.9.1">Confirmation Hub <span class="hver">0.1.9.1</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.9.2"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.1.9.2</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2142,7 +2183,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
         <button id="trk-next" onclick="setTrack('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="blbl">-Day</span></button>
         <button id="trk-two" onclick="setTrack('two')" style="color:var(--gray)" title="The book of 2 days ahead (gets the 2-days-before texts)"><span class="m-em">📅 </span>In 2<span class="blbl">&nbsp;Days</span></button>
       </div>
-      <span class="dpill"><span class="dpill-t" id="bdate-pill"></span><input type="date" id="bdate" onchange="loadBoard()"></span>
+      <span class="dnav"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('bdate',-1)">‹</button><span class="dpill"><span class="dpill-t" id="bdate-pill"></span><input type="date" id="bdate" aria-label="Pick a date" onchange="if(this.value)mGoDay(this.value);else loadBoard()"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('bdate',1)">›</button></span>
       <button class="btn primary sm" onclick="openRoster()" title="Edit roster" aria-label="Edit roster">✏️<span class="blbl"> Edit roster</span></button>
       <button class="btn gold sm" onclick="openReport()" title="Report" aria-label="Report">📊<span class="blbl"> Report</span></button>
       <button class="btn ghost sm cp-pend" onclick="copyPending()" title="Copy the clients still pending of this day (for WhatsApp)" aria-label="Copy pending">📋<span class="blbl"> Copy pending</span></button>
@@ -2169,9 +2210,9 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
           <button id="tlt-same" onclick="setTlDay('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="m-day">-Day</span></button>
           <button id="tlt-next" onclick="setTlDay('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="m-day">-Day</span></button>
           <button id="tlt-two" onclick="setTlDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
-          <button type="button" class="m-auto" id="tlt-mauto" onclick="setTlDay('auto')" title="Auto: each task uses its own day">🔁<span class="m-day">&nbsp;Auto</span></button>
+          <button type="button" class="m-auto" id="tlt-mauto" onclick="setTlDay('auto')" title="Auto: each task uses its own day"><span class="m-em">🔁</span><span class="m-day">&nbsp;Auto</span></button>
         </div>
-        <span class="dpill"><span class="dpill-t" id="tldate-pill"></span><input type="date" id="tldate" onchange="setTlDay('date', this.value)"></span>
+        <span class="dnav"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('tldate',-1)">‹</button><span class="dpill"><span class="dpill-t" id="tldate-pill"></span><input type="date" id="tldate" aria-label="Pick a date" onchange="setTlDay('date', this.value)"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('tldate',1)">›</button></span>
         <span id="tlauto-tag" class="rep-tag">Auto</span>
         <button class="btn ghost sm" id="tlauto-btn" onclick="setTlDay('auto')" style="display:none">↺ Auto</button>
       </div>
@@ -2214,10 +2255,10 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
           <button id="mtrk-same" onclick="setMsgDay('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="m-day">-Day</span></button>
           <button id="mtrk-next" onclick="setMsgDay('next')" style="color:var(--gray)"><span class="m-em">🌙 </span>Next<span class="m-day">-Day</span></button>
           <button id="mtrk-two" onclick="setMsgDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
-          <button type="button" class="m-auto" id="mtrk-mauto" onclick="setMsgDay('auto')" title="Auto: each message uses its own day">🔁<span class="m-day">&nbsp;Auto</span></button>
+          <button type="button" class="m-auto" id="mtrk-mauto" onclick="setMsgDay('auto')" title="Auto: each message uses its own day"><span class="m-em">🔁</span><span class="m-day">&nbsp;Auto</span></button>
         </div>
         <div id="msg-days"></div>
-        <span class="dpill"><span class="dpill-t" id="mdate-pill"></span><input type="date" id="mdate" onchange="setMsgDay('date', this.value)"></span>
+        <span class="dnav"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('mdate',-1)">‹</button><span class="dpill"><span class="dpill-t" id="mdate-pill"></span><input type="date" id="mdate" aria-label="Pick a date" onchange="setMsgDay('date', this.value)"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('mdate',1)">›</button></span>
         <span id="mauto-tag" class="rep-tag">Auto</span>
         <button class="btn ghost sm" id="mauto-btn" onclick="setMsgDay('auto')" style="display:none">↺ Auto</button>
         <button type="button" class="m-info" onclick="mHelp(this)" aria-label="Help" title="Help">ⓘ</button>
@@ -2501,7 +2542,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
         <button id="rz-loc-b" onclick="rzGoLoc('brickell')">Brickell</button>
         <button id="rz-loc-s" onclick="rzGoLoc('sunny')">Sunny Isles</button>
       </div>
-      <input type="date" id="rz-date" onchange="rzGoDate(this.value)">
+      <span class="dnav on"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('rz-date',-1)">‹</button><span class="dpill"><span class="dpill-t" id="rz-date-pill"></span><input type="date" id="rz-date" aria-label="Pick a date" onchange="rzGoDate(this.value)"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('rz-date',1)">›</button></span>
       <button class="btn ghost sm" onclick="rzGoDate(todayMiami())">Today</button>
       <button class="btn ghost sm" onclick="rzGoDate(tomorrowMiami())">Tomorrow</button>
     </div>
@@ -2545,6 +2586,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
 <div class="modal-bg" id="report-modal">
   <div class="modal wide">
     <button class="close-x" onclick="closeReport()">×</button>
+    <div class="rep-bar" id="rep-bar"><div class="utabs" id="rep-tabs"></div><button type="button" class="rb-today" id="rep-today" onclick="repSetDate(todayMiami())">Today</button><span class="dnav on"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('rep-date',-1)">‹</button><span class="dpill"><span class="dpill-t" id="rep-date-pill"></span><input type="date" id="rep-date" aria-label="Pick a date" onchange="repSetDate(this.value)"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('rep-date',1)">›</button></span></div>
     <div id="rep-body"></div>
     <div class="tp-actions" style="margin-top:14px" id="rep-nav"></div>
     <div style="font-size:12px;color:var(--gray);margin-top:8px;text-align:right">Windows: <b>Win + Shift + S</b>, drag over the card · Mac: <b>⌘ + Shift + 4</b></div>
@@ -2885,11 +2927,14 @@ function t12(t){ var p = String(t).split(':'), h = +p[0]; return isNaN(h) || p.l
 function hhmmss(){ var n=miamiNow(); return hhmm()+':'+('0'+n.getSeconds()).slice(-2); }
 function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
+/* 0.1.9.2 — phone header: the name of the screen instead of the app's */
+var H_SCR = {board:'Day Board', timeline:'Timeline', week:'Week', messages:'Messages', replies:'Replies', leads:'Lead View'};
+function hdrScreen(set){ var e = byId('h-scr'); if(e) e.textContent = set ? 'Settings' : H_SCR[TAB] || ''; }
 function showTab(t){
   if(MGR && t === 'replies') t = 'board';
   if(t === 'leads' && leadsOff()) t = 'board';
   if(t !== 'board') drwClose();
-  TAB = t; localStorage.setItem('solea_hub_tab', t);
+  TAB = t; localStorage.setItem('solea_hub_tab', t); hdrScreen(false);
   ['board','timeline','week','messages','replies','leads'].forEach(function(x){
     document.getElementById('tab-'+x).classList.toggle('active', x===t);
     document.getElementById('tab-btn-'+x).classList.toggle('active', x===t);
@@ -3549,8 +3594,10 @@ function cinfoBtn(phone, name){
   if(MGR || !phone) return '';
   return '<button type="button" class="cinfo-btn" title="Client history & recent messages" onclick="event.stopPropagation();openClientCard(\''+esc(phone)+'\',\''+esc(String(name||'').replace(/'/g,"\\'"))+'\')">i</button>';
 }
+/* the tab underlined is the day on screen: none on any other date */
+function trkPaint(){ var d = bdate(); ['same','next','two'].forEach(function(x){ byId('trk-'+x).classList.toggle('active', trackDate(x) === d); }); }
 function renderBoard(){
-  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); kpiPaint(); mrPaint(); dpillSet('bdate', bdate()); mBoardTop();
+  holPaint(); renderAvail(); renderNoReply(); renderImports(); renderBoardFilters(); kpiPaint(); mrPaint(); dpillSet('bdate', bdate()); trkPaint(); mBoardTop();
   var html='', filtering = (!MGR && BOARD_FILTER !== 'all'), shownRows = 0;
   SLOTS[LOC_ID].forEach(function(slot){
     var s = slotStats(slot), count = s.target;
@@ -4683,8 +4730,15 @@ window.addEventListener('resize', hubRootFit);
 /* ---------- phone v2.2.3: day pills, ⓘ help, scheduled line, Settings as a tab ---------- */
 function dpillSet(id, d){
   var el = document.getElementById(id+'-pill'); if(!el || !d) return;
-  el.textContent = '📅 ' + wkShortDay(d) + ' ' + (+d.split('-')[2]);
+  if(id === 'rz-date' || id === 'rep-date'){ el.textContent = dMD(d); return; }
+  el.innerHTML = '<span class="dp-m">📅 ' + wkShortDay(d) + ' ' + (+d.split('-')[2]) + '</span><span class="dp-w">' + wkShortDay(d) + ', ' + dMD(d) + '</span>';
 }
+/* 0.1.9.2 — "Dec 24" (with the year only when it is not this one) and the ‹ › arrows of every date control */
+function dMD(d){
+  var p = d.split('-'), o = {month:'short', day:'numeric'}; if(p[0] !== todayMiami().slice(0,4)) o.year = 'numeric';
+  return new Date(+p[0], +p[1]-1, +p[2]).toLocaleDateString('en-US', o);
+}
+function dnShift(id, n){ var el = byId(id); el.value = wsrAdd(el.value || todayMiami(), n); el.onchange(); }
 function mHelp(btn){ var bar = btn.closest('.msgbar'); if(bar) bar.classList.toggle('show-help'); }
 function schedFold(){ var p = document.getElementById('sched-panel'); if(p) p.classList.toggle('mopen'); }
 function schedMob(n){
@@ -4702,7 +4756,7 @@ function mSecTitle(t){
 }
 /* Settings: on phones it is shown as a tab between the header and the bottom bar (CSS); here only its edges + the active ⚙️ */
 function mSetSync(on){
-  document.body.classList.toggle('set-open', !!on);
+  document.body.classList.toggle('set-open', !!on); hdrScreen(on);
   var bg = document.getElementById('settings-modal'); if(!bg) return;
   if(on && isMobile()){
     var h = document.querySelector('header'), t = document.querySelector('.tabs');
@@ -5463,7 +5517,7 @@ function rzLoad(){
   var label = d===todayMiami() ? 'Today' : (d===tomorrowMiami() ? 'Tomorrow' : fmtDate(d));
   document.getElementById('rz-title').textContent = isMobile() ? 'Roster · ' + (label === 'Today' ? 'Today' : wkShortDay(d)) + ' ' + (+d.split('-')[2]) + ' · ' + LOC_NAME[loc]
                                                                  : 'Roster — ' + label + ' · ' + LOC_NAME[loc];
-  document.getElementById('rz-date').value = d;
+  document.getElementById('rz-date').value = d; dpillSet('rz-date', d);
   document.getElementById('rz-loc-b').classList.toggle('active', loc==='brickell');
   document.getElementById('rz-loc-s').classList.toggle('active', loc==='sunny');
   var iln = document.getElementById('imp-loc-name'); if(iln) iln.textContent = LOC_NAME[loc] + ' only';
@@ -6149,7 +6203,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.9.1';
+var HUB_EXPECTED_SERVER = '0.1.9.2';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -7356,7 +7410,7 @@ function openWeeklySR(mon){ if(MGR) return;
   /* v2.3.78 — week selector (◀ ▶) + 📋 Copy summary for WhatsApp. mon = the Monday AFTER the week shown. */
   mon = (typeof mon === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(mon)) ? mon : wsrMonday();
   if(mon > wsrMonday()) mon = wsrMonday();
-  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav');
+  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'); repBar(true);
   body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading…</div>';
   if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>';
   wsrLoad(mon).then(function(rows){
@@ -7462,7 +7516,7 @@ function insCardHtml(rows, monday){
   return h + '</div>';
 }
 function openInsights(){ if(MGR) return;
-  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday();
+  var body = document.getElementById('rep-body'), nav = document.getElementById('rep-nav'), mon = wsrMonday(); repBar(true);
   body.innerHTML = '<div style="padding:20px;color:var(--gray)">Loading the last 5 weeks of NR consultations…</div>';
   if(nav) nav.innerHTML = '<button class="btn ghost" onclick="renderReport()">← Back to the report</button>';
   var p = (WSR.rows && WSR.monday === mon) ? Promise.resolve(WSR.rows) : wsrLoad(mon);
@@ -9016,7 +9070,6 @@ function repKind(){ return REP.date===todayMiami() ? 'same' : REP.date===tomorro
 function repSetDate(dstr){
   if(!dstr || !/^\d{4}-\d{2}-\d{2}$/.test(dstr)) return;
   REP.date = dstr; REP.track = repKind();
-  if(REP.i > 1) REP.i = 0;                 /* day cards only */
   REP.list = localRoster(dstr); REP.loading = true;
   var wk = repWeekStart(), wkP = loadWeekInto(WEEKR, wk);   /* semana correspondiente a la fecha elegida */
   renderReport();
@@ -9027,20 +9080,16 @@ function repSetDate(dstr){
     if(document.getElementById('report-modal').classList.contains('open')) renderReport();
   });
 }
-function repShift(n){
-  var p = REP.date.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
-  d.setDate(d.getDate()+n); repSetDate(ymd(d));
-}
-function repDateBar(){
-  var k = repKind();
-  return '<div class="rep-date">'
-    + '<button class="btn ghost sm" onclick="repShift(-1)" title="Previous day">◀</button>'
-    + '<input type="date" id="rep-date" value="'+REP.date+'" max="'+tomorrowMiami()+'" onchange="repSetDate(this.value)">'
-    + '<button class="btn ghost sm" onclick="repShift(1)" '+(REP.date>=tomorrowMiami()?'disabled style="opacity:.4"':'')+' title="Next day">▶</button>'
-    + (k==='same' ? '<span class="rep-tag">Today</span>' : k==='next' ? '<span class="rep-tag">Tomorrow</span>'
-       : '<span class="rep-tag hist">History</span><button class="btn ghost sm" onclick="repSetDate(todayMiami())">Today</button>')
-    + (REP.loading ? '<span class="rep-tag" style="opacity:.6">loading…</span>' : '')
-    + '</div>';
+/* 0.1.9.2 — one bar for the whole report window: Day Report · Week Report, and the date. other = Weekly / Insights are open */
+function repBar(other){
+  var many = LOCS().length > 1;
+  byId('rep-tabs').innerHTML = PACK.map(function(p, i){
+    var on = !other && i === REP.i;
+    return '<button type="button"'+(on ? ' class="active" aria-current="true"' : '')+' onclick="packJump('+i+')">'+(p.kind === 'day' ? 'Day' : 'Week')+'<span class="rb-w"> Report</span>'+(many ? ' · '+esc(LOC_NAME[p.loc]) : '')+'</button>';
+  }).join('');
+  var far = !other && REP.date !== todayMiami(), bar = byId('rep-bar');
+  bar.classList.toggle('far', far); bar.classList.toggle('other', !!other); bar.classList.toggle('busy', !!REP.loading);
+  byId('rep-date').value = REP.date; dpillSet('rep-date', REP.date);
 }
 function packGo(d){ REP.i = Math.max(0, Math.min(PACK.length-1, REP.i + d)); renderReport(); }
 function packJump(i){ REP.i = i; renderReport(); }
@@ -9116,23 +9165,11 @@ function dayText(loc){
   lines.push('Confirmation rate '+(t.total?Math.round(t.everConf/t.total*100):0)+'% ('+t.everConf+'/'+t.total+') · Live calendar '+t.live);
   return lines.join('\n');
 }
-function packLabel(c){
-  var day = REP.track==='next' ? 'Tomorrow' : REP.track==='hist' ? fmtDate(REP.date).replace(/^\w+, /,'') : 'Today';
-  return (c.kind==='day' ? day : 'Week') + ' · ' + LOC_NAME[c.loc];
-}
 function renderReport(){
   var c = PACK[REP.i];
-  var steps = PACK.map(function(p,i){
-    return '<span class="pk-step'+(i===REP.i?' on':'')+(i<REP.i?' done':'')+'" onclick="packJump('+i+')">'+(i+1)+' · '+packLabel(p)+'</span>';
-  }).join('');
   var card = c.kind==='day' ? dayCardHtml(c.loc) : withWeek(WEEKR, function(){ return weekCardHtml(c.loc, false); });
-  document.getElementById('rep-body').innerHTML =
-      '<div class="pk-bar"><div class="pk-steps">'+steps+'</div>'
-    + (c.kind==='day' ? repDateBar() : '')
-    + '<div class="pk-hint">'+(REP.track==='hist'
-        ? '📅 Viewing a past day. Day cards show that date; week cards show the 6 days starting from it.'
-        : '📸 Screenshot this card, send it, then <b>Next →</b>. 4 cards = one report.')+'</div></div>'
-    + card;
+  repBar();
+  document.getElementById('rep-body').innerHTML = card;
   var nav = document.getElementById('rep-nav');
   if(nav) nav.innerHTML =
       '<button class="btn ghost" onclick="packGo(-1)" '+(REP.i===0?'disabled style="opacity:.4"':'')+'>← Back</button>'
@@ -9249,7 +9286,7 @@ function withWeek(st, fn){
   try { return fn(); } finally { WEEK = saved; }
 }
 /* semana del reporte: desde hoy (como antes); si la fecha del reporte es pasada, desde esa fecha */
-function repWeekStart(){ return REP.date < todayMiami() ? REP.date : todayMiami(); }
+function repWeekStart(){ return REP.date < todayMiami() || REP.date > tomorrowMiami() ? REP.date : todayMiami(); }     /* today / tomorrow: the week from today, as in the pictures */
 function loadWeek(){
   var p = loadWeekData();
   renderWeek();                                  /* pinta ya (datos actuales + ediciones propias) */
