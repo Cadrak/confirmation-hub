@@ -1209,6 +1209,10 @@ html.mgr .kb-hint,html.mgr .srch-btn,html.mgr #m-search,html.mgr #health-dot,htm
   font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;z-index:310;transition:bottom .3s;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;align-items:center;gap:12px;max-width:92vw}
 .undo-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .undo-bar.show{bottom:26px}
+/* 0.1.8.7 — new version notice (PC: bottom left · phone: above the bottom bar) */
+#upd-bar{position:fixed;left:26px;bottom:26px;z-index:66;display:none;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#1FC8C4;color:#10262b;font:700 13.5px/1.2 'Montserrat',sans-serif;box-shadow:0 8px 28px rgba(15,25,31,.3);cursor:pointer;white-space:nowrap}
+#upd-bar.show{display:flex}
+#upd-bar:disabled{opacity:.75;cursor:default}
 .undo-bar button{background:var(--primary);color:#fff;border:none;border-radius:16px;padding:6px 14px;font:inherit;cursor:pointer}
 .hpill{border:1px solid #3d4f58;background:none;border-radius:16px;padding:5px 11px;font-family:'Montserrat',sans-serif;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .hpill.ok{color:#5fd39a}
@@ -1486,8 +1490,11 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   .undo-bar button{min-height:40px;border-radius:12px}
   .undo-bar:not(.show){visibility:hidden}
   .toast.show,.undo-bar.show{bottom:calc(var(--m-bar) + 12px)}
+  #upd-bar{left:50%;transform:translateX(-50%);bottom:calc(var(--m-bar) + 12px);min-height:46px}
+  .toast.show:has(~ #upd-bar.show),.undo-bar.show:has(~ #upd-bar.show){bottom:calc(var(--m-bar) + 68px)}
   .toast.show:has(+ .undo-bar.show){bottom:calc(var(--m-bar) + 76px)}
-  body:has(.modal-bg.open:not(#settings-modal)) :is(.toast,.undo-bar){bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+  .toast.show:has(+ .undo-bar.show):has(~ #upd-bar.show){bottom:calc(var(--m-bar) + 132px)}
+  body:has(.modal-bg.open:not(#settings-modal)) :is(.toast,.undo-bar){bottom:auto!important;top:calc(10px + env(safe-area-inset-top))}
   body:has(.modal-bg.open:not(#settings-modal)) .toast.show:has(+ .undo-bar.show){top:calc(74px + env(safe-area-inset-top))}
   html:has(.modal-bg.open){overflow:hidden}
   /* ---- Day Board: title, day strip, availability ---- */
@@ -1786,7 +1793,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.6">Confirmation Hub <span class="hver">0.1.8.6</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.8.7">Confirmation Hub <span class="hver">0.1.8.7</span> <small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2076,9 +2083,10 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
     </div>
 
     <div class="set-pane" id="spane-system" data-tabname="🖥️ System &amp; Logs">
-      <div class="set-sec" data-kw="system status estado sistema salud health version servidor triggers">
+      <div class="set-sec" data-kw="system status estado sistema salud health version servidor triggers reload app recargar actualizar">
         <h3>System status</h3>
         <div id="settings-status"></div>
+        <button type="button" class="btn ghost sm" id="reload-app" style="margin-top:12px" onclick="appReload()">🔄 Reload app</button>
       </div>
       <div class="set-sec sys-own" data-kw="logs historial sent enviados sms log textos mensajes enviados">
         <details id="sys-sent" ontoggle="if(this.open) sentLogLoad()"><summary class="lg-sum"><b>📤 Sent Log</b> <span class="set-note">last 50 texts, newest first</span></summary>
@@ -2255,6 +2263,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
 <div id="m-ptr" class="m-ui" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undo-bar"></div>
+<button type="button" id="upd-bar" onclick="appReload(true)">✨ Nueva versión · Actualizar</button>
 
 <footer><span class="ft-l">Solea Medical Spa · Confirmation Hub</span><span class="ft-sep"> — </span><span class="ft-r"><span class="ft-by">Designed and developed by Andres</span> · © <span id="ft-year">2026</span> · Internal use only<span class="ft-ver" id="ft-ver" onclick="signOut()"></span></span></footer>
 
@@ -2878,6 +2887,7 @@ function syncFromSheet(date, loc){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.error === 'key'){ authFail(); throw new Error('key'); }
+      verCheck(d);
       if(Array.isArray(d.dayRooms)) applyDayRooms(d.dayRooms, function(dt, lc){ return dt === date && lc === loc; });
       if(Array.isArray(d.weekRules)) applyWeekRules(d.weekRules);
       var local = readLocal(date, loc);
@@ -3912,7 +3922,8 @@ var M_IC = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   mail:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/>',
   copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2"/>',
-  refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 3.5v4.3h-4.3"/>'
+  refresh:'<path d="M20 12a8 8 0 11-2.4-5.7M20 3.5v4.3h-4.3"/>',
+  reload:'<path d="M12 3.5v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>'
 };
 function mSvg(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+M_IC[k]+'</svg>'; }
 function mHdr(){ var h = document.querySelector('header'); if(h && isMobile()) document.documentElement.style.setProperty('--mh', h.offsetHeight+'px'); }
@@ -4001,7 +4012,7 @@ function mMore(){
   var b = function(k, t, fn, cls, em){ return '<button type="button" class="'+(cls||'')+'" onclick="mSheetClose();if(settingsOpen())closeSettings();'+fn+'">'+mSvg(k)+t+(em ? '<em>'+esc(em)+'</em>' : '')+'</button>'; }, tl = (byId('tl-left')||{}).textContent;
   mSheet('More', '', '<div class="mm-l">'
     + b('clock','Timeline',"showTab('timeline')",'', tl && tl !== '0' ? tl+' tasks left' : '') + b('mail','Messages',"showTab('messages')") + b('report','Reports','openReport()')
-    + b('edit','Edit roster',"openRoster(bdate())",'own') + b('copy','Copy pending clients','copyPending()','own') + b('refresh','Refresh','refreshNow()') + '</div>');
+    + b('edit','Edit roster',"openRoster(bdate())",'own') + b('copy','Copy pending clients','copyPending()','own') + b('refresh','Refresh','refreshNow()') + b('reload','Reload app','appReload()') + '</div>');
 }
 /* tables of the Lead View → cards: every number carries its column name */
 function mTbl(box){
@@ -4061,7 +4072,7 @@ function mDark(){
     if(kind === 'bg'){ if(L > .8) return L > .985 ? '#18262E' : ch < .045 ? '#22333c' : 'hsl('+h+','+(h > 165 && h < 200 ? 42 : 34)+'%,18%)'; return L < .22 ? '#33505d' : s; }
     return L > .78 ? (ch < .13 ? '#2a3b45' : 'hsl('+h+',30%,30%)') : L < .22 ? '#33505d' : s;      /* borders */
   }
-  var COL = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi, SKIP = /html\.dark\b|:root|^html$|^body$|^html body$|^\.hub-root$|header|\.tabs\b|\.hbtn(?!\))|\.hrow|\.brand|\.clock|\.hpill|\.hsrch|#m-more|#lock|\.lock-box|#paused|\.toast|\.undo-bar|footer|#m-settings|\.asw(\.on)? i$/;
+  var COL = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi, SKIP = /html\.dark\b|:root|^html$|^body$|^html body$|^\.hub-root$|header|\.tabs\b|\.hbtn(?!\))|\.hrow|\.brand|\.clock|\.hpill|\.hsrch|#m-more|#lock|\.lock-box|#paused|\.toast|\.undo-bar|#upd-bar|footer|#m-settings|\.asw(\.on)? i$/;
   function sel(t){
     return t.split(/,(?![^(]*\))/).map(function(s){
       s = s.trim(); if(SKIP.test(s) && !/^#settings-modal .*\.hbtn/.test(s)) return '';
@@ -5565,7 +5576,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.6';
+var HUB_EXPECTED_SERVER = '0.1.8.7';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6278,7 +6289,7 @@ function loadStatus(){
   if(!online()){ el.innerHTML = '<div class="imp-note">Local mode — there is no server to check.</div>'; return; }
   if(!STATUS) el.innerHTML = '<div class="set-note">Checking…</div>';
   fetch(WEBAPP_URL+'?action=status'+kq()).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.error === 'key'){ authFail(); return; } STATUS = d; })
+    .then(function(d){ if(d && d.error === 'key'){ authFail(); return; } verCheck(d); STATUS = d; })
     .catch(function(){ STATUS = {offline:true}; })
     .then(function(){ if(settingsOpen() && SET_TAB === 'system') renderStatus(); });
 }
@@ -6292,7 +6303,7 @@ function renderStatus(){
   if(d.offline){ rows += statRow(false, 'Script', 'Could not reach the server'); }
   else if(!d.serverVersion){ rows += statRow(null, 'Script', 'Older version — update it with the latest Code.gs'); }
   else {
-    rows += statRow(d.serverVersion === HUB_EXPECTED_SERVER ? true : null, 'Script', 'version '+esc(d.serverVersion)+(d.serverVersion === HUB_EXPECTED_SERVER ? '' : ' — this page expects '+HUB_EXPECTED_SERVER+'; update Code.gs'));
+    rows += statRow(d.serverVersion === HUB_EXPECTED_SERVER ? true : null, 'Script', 'version '+esc(d.serverVersion)+(d.serverVersion === HUB_EXPECTED_SERVER ? '' : (verNewer(d.serverVersion, HUB_EXPECTED_SERVER) ? ' — this page is '+HUB_EXPECTED_SERVER+': tap 🔄 Reload app' : ' — this page expects '+HUB_EXPECTED_SERVER+'; update Code.gs')));
     rows += statRow(d.ghl.token && d.ghl.location, 'GoHighLevel', (d.ghl.token && d.ghl.location ? 'connected' : 'token or location missing')
       + (d.ghl.lastSync ? ' · last read '+rpAgo(d.ghl.lastSync) : ' · never read')+(d.ghl.lastError ? ' · <span style="color:#a03636">'+esc(d.ghl.lastError)+'</span>' : ''));
     rows += statRow(true, 'Client replies', d.replies.rows+' saved'+(d.replies.last ? ' · latest '+rpAgo(d.replies.last) : ''));
@@ -9605,6 +9616,38 @@ function swipeTip(){
   setTimeout(function(){ toast('Tip: swipe a client right = Confirmed · left = Left VM (if Confirmed: right = Showed · left = No-show)'); }, 1200);
 }
 
+/* ---- 0.1.8.7 — new version of the hub: notice + reload · Andres F ----
+   The server says its version with every read. If it is newer than this page, the published page is checked first
+   (GitHub Pages takes 1–2 min), so the button never reloads into the old version. */
+var UPD = {at:0, busy:false};
+function verNewer(a, b){
+  var x = String(a||'').split('.').map(Number), y = String(b||'').split('.').map(Number);
+  for(var i = 0; i < 4; i++){ if((x[i]||0) !== (y[i]||0)) return (x[i]||0) > (y[i]||0); }
+  return false;
+}
+function verCheck(d){
+  if(!d || !verNewer(d.serverVersion, HUB_EXPECTED_SERVER) || UPD.busy || Date.now() - UPD.at < 20000 || byId('upd-bar').classList.contains('show')) return;
+  UPD.busy = true; UPD.at = Date.now();
+  fetch('https://cadrak.github.io/confirmation-hub/hub.html?v='+Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; })
+    .then(function(t){ var m = t.match(/HUB_EXPECTED_SERVER = '([\d.]+)'/); if(m && verNewer(m[1], HUB_EXPECTED_SERVER)) byId('upd-bar').classList.add('show'); })
+    .catch(function(){}).then(function(){ UPD.busy = false; });
+}
+function appReload(clean){
+  var draft = [].some.call(document.querySelectorAll('.qr-box textarea'), function(t){ return t.value.trim(); }) || (byId('roster-modal').classList.contains('open') && RZ.dirty);
+  if(draft && !confirm('You have text or roster changes that are not sent or saved. Reload anyway?')) return;
+  var b = byId('upd-bar'), done = false, go = function(){ if(!done){ done = true; location.reload(); } };
+  if(!clean){ go(); return; }
+  b.disabled = true; b.textContent = '✨ Actualizando…';
+  setTimeout(go, 2500);                                        /* never waits longer than this */
+  var own = /(^|\.)github\.io$/i.test(location.hostname), jobs = [];   /* inside GHL the caches belong to the website: not touched */
+  if(own){
+    if(window.caches) jobs.push(caches.keys().then(function(k){ return Promise.all(k.map(function(n){ return caches.delete(n); })); }));
+    if('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function(l){ return Promise.all(l.map(function(r){ return r.update(); })); }));
+    jobs.push(fetch(location.href, {cache:'reload'}));
+  }
+  Promise.all(jobs.map(function(j){ return j.catch(function(){}); })).then(go);
+}
+
 /* ---- health pill (header): green = everything works · red = something failed → opens Settings → System ---- */
 var HEALTH = {at:0, bad:[]};
 function healthCalc(d){
@@ -9634,7 +9677,7 @@ function healthPaint(d){
 function loadHealth(){
   if(MGR || !online() || !gsKey() || document.hidden) return;
   fetch(WEBAPP_URL+'?action=status'+kq()).then(function(r){ return r.json(); })
-    .then(function(d){ if(d && d.error === 'key') return; healthPaint(d); })
+    .then(function(d){ if(d && d.error === 'key') return; verCheck(d); healthPaint(d); })
     .catch(function(){ healthPaint({offline:true}); });
 }
 function healthOpen(){ if(MGR) return; SET_TAB = 'system'; openSettings(); }
