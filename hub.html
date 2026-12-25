@@ -757,7 +757,7 @@ select.agent option{color:#1c2b33;background:#fff}
 #settings-modal .set-cards .set-sec:first-of-type{border-top:1px solid #e3f0f0}
 html.dark #settings-modal .set-cards .set-sec{background:transparent}
 /* v2.3.31 — Settings password (Rooms, Messages, Reports) */
-.set-tabs button.lk::after{content:' 🔒';font-size:11px}
+.set-tabs button.lk::after{content:'';display:inline-block;width:13px;height:13px;margin-left:6px;vertical-align:-2px;background:currentColor;opacity:.6;-webkit-mask:var(--lk) center/contain no-repeat;mask:var(--lk) center/contain no-repeat;--lk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='10.5' width='13' height='9.5' rx='2.5'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 017 0v2.5'/%3E%3C/svg%3E")}
 .adm-lock{display:none;padding:26px 6px 18px}
 .adm-lock.active{display:block}
 .adm-box{max-width:340px;margin:0 auto;text-align:center;background:#f7fbfb;border:1px solid #e3f0f0;border-radius:16px;padding:24px 20px}
@@ -852,7 +852,7 @@ html.mgr .wab-sec,html.mgr #settings-wab{display:none!important}
 .showhid .ttask.hid{display:flex;opacity:.55}
 .tl-hidbtn{display:block;width:100%;margin-top:6px;background:#f2f7f7;border:1px dashed #cfe3e2;border-radius:10px;padding:9px;font-size:12.5px;font-weight:700;color:var(--gray);cursor:pointer}
 /* Settings: sub-tabs + section titles with emoji, statuses as separate pills */
-#settings-modal .set-sec h3[data-ic]::before{content:attr(data-ic) " "}
+#settings-modal .set-sec h3 .si{margin-right:7px}
 #settings-statuses .st{display:inline-block;padding:4px 11px;border-radius:999px;border:1px solid rgba(0,0,0,.09);font-size:12px;font-weight:700;margin:3px 6px 3px 0!important;white-space:nowrap}
 /* phone swipe between tabs */
 .tabpane.swl{animation:swl .22s ease}
@@ -1877,7 +1877,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   .now-line::after{content:'';flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,#1FC8C4,rgba(31,200,196,.15))}
   /* dark text on turquoise: easier to read than white */
   #weekgrid th.today{color:#10262b!important}
-  :is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  :is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send){color:#10262b!important}
   /* ---- other tabs: same surfaces ---- */
   .rp-top .st{font:700 11.5px/1.3 'Montserrat',sans-serif;padding:4px 10px;border-radius:999px;text-transform:capitalize}
   #weekgrid .wk-card{border:1px solid #e4ecee;box-shadow:0 1px 3px rgba(15,25,31,.05);margin-top:20px}
@@ -1925,7 +1925,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   html.dark #settings-modal.modal-bg{background:rgba(4,9,12,.62)!important}
   html.dark #board .drow[data-k]:hover:not(.kbsel){background:#1d2e37}
   html.dark #board .drow.blocked{background:#131F26}
-  html.dark:not(#x) :not(#x):is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send,.act.rep,.now-tag){color:#10262b!important}
+  html.dark:not(#x) :not(#x):is(#tab-board,#tab-timeline,#tab-messages,#tab-replies) :is(.btn.primary,.act.send){color:#10262b!important}
   html.dark:not(#x):not(#y) #weekgrid th.today{color:#10262b!important}
   html.dark #board .drow select{background-color:#131F26}
 }
@@ -2092,6 +2092,94 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
   .rep-bar.far .rb-today{height:44px}
 }
 @media(max-width:374px){ .rb-w{display:none} .rep-bar .dn-a{width:26px} .rep-bar .utabs{gap:12px} .rep-bar.far .rb-today{padding:0 4px} }
+/* ================================================================
+   0.1.9.4 — one shape per job: views = underline, buttons = soft rectangle, pill = client status only · Andres F
+   ================================================================ */
+.btn:not(#tab-week *,.asw,.sw),.act,.tl-hidbtn,.agent,.start-btn,#settings-modal .switch{border-radius:10px}
+.act{padding:6px 14px;border:1px solid #d5e0e3;background:#fff;color:#1c2b33;font-size:12.5px;font-weight:600}
+.act:hover{background:#f1f6f7}
+.act.rep,.act.ros,.act.msg{background:#fff;border-color:#d5e0e3;color:#1c2b33}
+.act.send{background:var(--primary);border-color:var(--primary);color:#10262b;font-weight:700}
+html.dark:not(#x):not(#y) .act.send{color:#10262b!important}
+/* timeline: the three days are one quiet strip, the tasks come first */
+.tl-days{gap:0;border:1px solid #e3edef;border-radius:14px;background:#fff;overflow:hidden}
+.tl-day,.tl-day.same,.tl-day.next,.tl-day.two{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;padding:14px 18px 12px;border-radius:0;border-bottom:2px solid transparent;background:none;color:#1c2b33}
+.tl-days .tl-day + .tl-day{border-left:1px solid #e3edef}
+.tl-day:hover{background:#f7fafb}
+.tl-day .tl-dn{font-size:14px;font-weight:700}
+.tl-day .tl-dd{font-size:12.5px;opacity:1;color:#5f7077}
+.tl-day .rcount,.tl-day .rcount:hover{position:static;grid-column:1/-1;justify-self:start;margin-top:3px;padding:0;background:none;font:500 12.5px 'Roboto',sans-serif;color:#5f7077}
+.tl-day .rcount:hover{color:#0b6a68;text-decoration:underline;text-underline-offset:3px}
+.tl-days.filt .tl-day{opacity:1}
+.tl-days.filt .tl-day.on{box-shadow:none;border-bottom-color:#1FC8C4}
+.tl-days.filt .tl-day:not(.on) .tl-dn{color:#5f7077}
+.ttask,.ttask.checkpoint,.ttask.danger{position:relative;margin:0;padding:14px 12px;border:0;border-radius:0;background:none}
+.tl-agenda .ttask + .ttask{border-top:1px solid #edf2f3}
+.ttask .t,.ttask.d-same .t,.ttask.d-next .t,.ttask.d-two .t{min-width:76px;color:#1c2b33;font-weight:700}
+.ttask .t small{display:block;margin-top:2px;font:400 12px 'Roboto',sans-serif;color:#5f7077}
+.ttask.danger::before,.ttask.current::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--red-b)}
+.ttask.current,.ttask.checkpoint.current{background:#f1fbfb;box-shadow:none;animation:none}
+.ttask.current::before{background:#1FC8C4}
+.now-tag,:is(#tab-timeline,#x,#y) .now-tag{padding:0;border-radius:0;background:none;color:#0b6a68!important;font-size:13px;margin-right:8px}
+html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
+.ttask .acts{margin-top:10px}
+.ttask .thide{padding:4px 0;border:0;border-radius:0;background:none;color:#5f7077;font-size:12.5px}
+.ttask .thide:hover{color:#0b6a68;text-decoration:underline;text-underline-offset:3px}
+/* replies: a conversation on the left, what to do on the right */
+.rpcard.new{border:1px solid #e3edef;box-shadow:inset 3px 0 0 #1FC8C4}
+.rp-hint{background:none;padding:0;border-radius:0;font-size:12.5px;line-height:1.45}
+@media(min-width:761px){
+  .ttask .thide{position:absolute;right:14px;top:14px;margin:0;opacity:0}
+  .ttask:hover .thide,.ttask .thide:focus-visible,.ttask.hid .thide{opacity:1}
+  .ttask .bd{padding-right:70px}
+  #tab-replies .rpcard{padding:16px 20px 18px}
+  #tab-replies .rpcard.new{box-shadow:inset 3px 0 0 #1FC8C4,0 1px 3px rgba(15,25,31,.05)}
+  .rp-side .rp-line{flex-wrap:wrap}
+  .rp-side .rp-line:not(:has(textarea)) :is(.rp-qr,.qr-row){display:contents}
+  .rp-side .rp-line:not(:has(textarea)) .qr-row .btn + .btn{order:-1;flex:1 1 100%}
+  .rp-top{margin-bottom:10px}
+  .rp-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .rp-cols:has(textarea){grid-template-columns:minmax(0,1fr)}
+  .rp-chat{display:flex;flex-direction:column;gap:8px;max-width:760px}
+  .rp-chat .rp-msg,.rp-chat .rp-msg.new{align-self:flex-start;max-width:min(78%,56ch);margin:0;padding:9px 14px;border:0;border-radius:16px 16px 16px 5px;background:#eef2f4;font-size:14.5px;line-height:1.42;font-weight:400}
+  .rp-chat .rp-msg.out{align-self:flex-end;border-radius:16px 16px 5px 16px;background:#d9f4f2}
+  .rp-msg .rp-who{font-size:11.5px;font-weight:500}
+  .rp-side{border-left:1px solid #e8eff1;padding-left:24px;min-height:100%}
+  .rp-cols:has(textarea) .rp-side{border-left:0;padding-left:0}
+  .rp-side .rp-acts{margin:0}
+  .rp-side .rp-acts:not(:empty) + *,.rp-side .rp-hint + *{margin-top:10px}
+  .rp-side .rp-acts .btn.primary{width:100%;min-height:40px;font-size:13.5px}
+  .rp-side .rp-more{flex-direction:column;margin-top:8px}
+  .rp-side .rp-more .btn{display:flex;align-items:center;text-align:left}
+  .rp-side .btn.sm{min-height:36px}
+  .rp-side .btn.ghost{background:#f1f5f6;color:#1c2b33;font-weight:600}
+  .rp-side .qr-row{display:flex;flex-wrap:wrap;gap:8px}
+  .rbar .btn.sm,.rbar .m-info,.dbar .m-info{border-radius:10px}
+}
+@media(max-width:760px){
+  .rpcard.new{border:0;box-shadow:inset 3px 0 0 #1FC8C4,var(--m-sh)}
+  .tl-day,.tl-day.same,.tl-day.next,.tl-day.two{display:flex;padding:11px 12px 9px}
+  .tl-day .tl-dn{font-size:13px}
+  .tl-day .tl-dd{font-size:12px}
+  .tl-day .rcount{font-size:12px}
+  .tl-agenda{padding:8px 6px}
+  .ttask{padding:13px 10px}
+  .ttask .t{min-width:66px;font-size:13px}
+  .ttask .acts .act{min-height:42px;padding:10px 16px;border-radius:12px;font-size:13px}
+  .ttask .thide{min-height:40px;border:0;padding:8px 0;margin-top:2px;background:none}
+  .btn:not(#tab-week *,.asw,.sw){border-radius:12px}
+  #tab-timeline .msgday{width:100%;justify-content:space-between}
+  #tab-timeline .switch{gap:18px;height:44px;border:0;border-bottom:1px solid #dde7e9;border-radius:0;background:none;overflow:visible}
+  #tab-timeline .switch button{height:44px;margin-bottom:-1px;padding:2px 1px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:#5f7077!important;font-size:13.5px;font-weight:600}
+  #tab-timeline .switch button.active{border-bottom-color:#1FC8C4;background:none;color:#1c2b33!important;font-weight:700}
+  #tab-timeline .switch .m-em{display:none}
+  #tab-timeline .switch .m-auto .m-day{display:inline}
+  #tab-timeline .dpill{height:44px;padding:0 2px;border:0;background:none;font-size:13.5px}
+  #tab-timeline .dp-m{display:none}
+  #tab-timeline .dp-w{display:inline}
+  html.dark:not(#x):not(#y) #tab-timeline .switch{border-color:#2f424c!important}
+}
+@media(max-width:374px){ #tab-timeline .switch{gap:12px} }
 /* ---- clean print of the Day Board: its own sheet (a page is narrower than 760px, so the phone layout would be printed) ---- */
 @media print{
   html.hub-print,html.hub-print body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;color:#111!important}
@@ -2139,7 +2227,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.9.3"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.1.9.3</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.9.4"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.1.9.4</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2228,9 +2316,9 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
       <span style="font-size:12.5px;color:var(--gray)">While the shift is on, an alarm sounds at the time of each task so you know what to do next. Keep the hub open.</span>
     </div>
     <div class="tl-days">
-      <button class="tl-day same" id="tld-same" onclick="tlFilter('same')" title="Show only today's tasks (click again for all)"><span class="tl-dn">☀ Today</span><span class="tl-dd" id="tldd-same"></span><span class="rcount" id="rc-same" onclick="event.stopPropagation();setTrack('same');showTab('board')" title="Open the Day Board">—</span></button>
-      <button class="tl-day next" id="tld-next" onclick="tlFilter('next')" title="Show only the day-before tasks (click again for all)"><span class="tl-dn">🌙 Tomorrow</span><span class="tl-dd" id="tldd-next"></span><span class="rcount" id="rc-next" onclick="event.stopPropagation();setTrack('next');showTab('board')" title="Open the Day Board">—</span></button>
-      <button class="tl-day two" id="tld-two" onclick="tlFilter('two')" title="Show only the 2-days-before tasks (click again for all)"><span class="tl-dn">📅 In 2 days</span><span class="tl-dd" id="tldd-two"></span><span class="rcount" id="rc-two" onclick="event.stopPropagation();setTrack('two');showTab('board')" title="Open the Day Board">—</span></button>
+      <button class="tl-day same" id="tld-same" onclick="tlFilter('same')" title="Show only today's tasks (click again for all)"><span class="tl-dn">Today</span><span class="tl-dd" id="tldd-same"></span><span class="rcount" id="rc-same" onclick="event.stopPropagation();setTrack('same');showTab('board')" title="Open the Day Board">—</span></button>
+      <button class="tl-day next" id="tld-next" onclick="tlFilter('next')" title="Show only the day-before tasks (click again for all)"><span class="tl-dn">Tomorrow</span><span class="tl-dd" id="tldd-next"></span><span class="rcount" id="rc-next" onclick="event.stopPropagation();setTrack('next');showTab('board')" title="Open the Day Board">—</span></button>
+      <button class="tl-day two" id="tld-two" onclick="tlFilter('two')" title="Show only the 2-days-before tasks (click again for all)"><span class="tl-dn">In 2 days</span><span class="tl-dd" id="tldd-two"></span><span class="rcount" id="rc-two" onclick="event.stopPropagation();setTrack('two');showTab('board')" title="Open the Day Board">—</span></button>
     </div>
     <div class="tl-agenda" id="tl-agenda"></div>
     <div class="actions"><button class="btn ghost" onclick="resetDay()">↺ Reset today's checkmarks</button></div>
@@ -2272,12 +2360,13 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
   <div class="tabpane" id="tab-replies">
     <div class="msgbar rbar">
       <button class="btn ghost sm" id="rp-toggle" onclick="rpToggleAll()">🆕 New only</button>
+      <button class="btn ghost sm" id="rp-cseen" onclick="rpConfirmedSeen()" title="Marks as seen only the clients who replied YES, are Confirmed and already got their thank-you">✓ Seen all confirmed</button>
       <button class="btn ghost sm" onclick="rpAllSeen()">✅ Mark all seen</button>
       <button class="btn ghost sm" onclick="loadReplies()" aria-label="Refresh" title="Refresh">🔄<span class="blbl"> Refresh</span></button>
       <button class="btn ghost sm" id="rp-watch-btn" onclick="watchToggle()" aria-expanded="false" title="Track the replies of a number that is not on the roster">📌<span class="blbl"> Track a number</span><span class="rp-wn" id="rp-wn"></span></button>
       <button type="button" class="m-info" onclick="mHelp(this)" aria-label="Help" title="Help">ⓘ</button>
       <span id="rp-status" style="font-size:11.5px;color:var(--gray)"></span>
-      <span class="m-help" style="font-size:12.5px;color:var(--gray)">Chats with clients <b>on your roster</b> (yesterday · today · tomorrow) — the last 3 messages, from the client and from the team. Everything else in GHL is ignored.</span>
+      <span class="m-help" style="font-size:12.5px;color:var(--gray)">Chats with clients <b>on your roster</b> (yesterday · today · tomorrow) — the last 3 messages, from the client and from the team. Everything else in GHL is ignored. <b>Seen all confirmed</b> marks only the clients who replied YES, are Confirmed and already got their thank-you.</span>
     </div>
     <div class="rp-watch" id="rp-watch" hidden></div>
     <div id="rp-list"></div>
@@ -2353,7 +2442,7 @@ html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;c
         <h3>Notifications</h3>
         <div class="set-row">
           <button class="start-btn" id="notif-btn" onclick="toggleNotif()">🔔 Start notifications</button>
-          <select class="agent" id="snd-sel" title="Notification sound" onchange="setSound(this.value)"><option value="chime">🔔 Chime</option><option value="ding">🔔 Ding</option><option value="pop">🔔 Pop</option><option value="bell">🔔 Bell</option><option value="alarm">🚨 Alarm (loud)</option></select>
+          <select class="agent" id="snd-sel" title="Notification sound" onchange="setSound(this.value)"><option value="chime">Chime</option><option value="ding">Ding</option><option value="pop">Pop</option><option value="bell">Bell</option><option value="alarm">Alarm (loud)</option></select>
           <span class="set-note">Sound and pop-up when a client on your roster replies. This device only.</span>
         </div>
       </div>
@@ -4666,7 +4755,7 @@ sbApply(); leadsApply();
   for(k in P) M_IC[k] = P[k];
   var MAP = {'☀':'sun','🌙':'moon','📅':'day','📆':'day','🗓':'day','✏':'edit','✎':'edit','📊':'report','📈':'trend','📋':'copy','🔍':'search','🔎':'search','✅':'ok','📥':'down','⬇':'down','📤':'send','🌐':'globe','🏷':'tag','🛫':'list','📱':'device','🤖':'bot','📸':'cam','📷':'cam',
     '☎':'call','📞':'call','⏰':'clock','⏱':'clock','🕒':'clock','⏳':'clock','⌨':'keys','🔒':'lock','🔓':'lock','🆕':'spark','✨':'spark','🔄':'refresh','🔁':'refresh','📌':'pin','📍':'loc','🎯':'target','⚡':'bolt','💰':'money','💵':'money','💲':'money','💳':'card','🧠':'bulb','💡':'bulb','⚙':'gear',
-    '🙈':'eyeoff','👁':'eye','🕵':'eye','👀':'eye','👻':'userx','📂':'folder','📁':'folder','✉':'mail','👤':'user','🏢':'building','🖥':'screen','🔔':'bell','🚪':'exit','🌓':'half','⬛':'block','💬':'chat','📝':'note','🗑':'trash','⭐':'star','⚠':'warn','🧖':'face','💪':'body','🔑':'key'};
+    '🙈':'eyeoff','👁':'eye','🕵':'eye','👀':'eye','👻':'userx','📂':'folder','📁':'folder','✉':'mail','👤':'user','🏢':'building','🖥':'screen','🔔':'bell','🗺':'globe','🚦':'list','📨':'send','🖼':'cam','🚪':'exit','🌓':'half','⬛':'block','💬':'chat','📝':'note','🗑':'trash','⭐':'star','⚠':'warn','🧖':'face','💪':'body','🔑':'key'};
   var RE = new RegExp('(' + Object.keys(MAP).join('|') + ')\\uFE0F?(\\s*)', 'gu'), ONE = new RegExp(Object.keys(MAP).join('|'), 'u');
   var YES = 'button,.btn,.act,summary,h1,h2,h3,h4,.tp-title,.set-sec,.set-note,.set-pill,.m-em,.lv-top,.lv-alert,.lv-card h3,.m-schedh,.mcard .when,.kb-hint,.rz-hint,.sb-thm,.dname,.dnote,.slot-head,.now-tag,.tl-dn,.dpill,.msgbar,.dphone,.agent,.mcard .cat,.section-title,.hb,.lsug,.start-btn,.lg-sum,.nr-head,.imp-note,.llk-w,.rp-who,.srch-ph';
   var NO = '.noico,#tab-week,#print-sheet,textarea,script,style,option,.nm,.rp-tx,.msg-box,.msg-text,.lv-snap,.rep-card';
@@ -4770,7 +4859,7 @@ function setIcons(){
   document.querySelectorAll('#settings-modal .set-sec h3').forEach(function(h){
     if(h.getAttribute('data-ic')) return;
     var k = (h.childNodes[0] && h.childNodes[0].textContent || '').trim();
-    if(SET_IC[k]) h.setAttribute('data-ic', SET_IC[k]);
+    if(SET_IC[k]){ h.setAttribute('data-ic', '1'); h.insertAdjacentHTML('afterbegin', '<span class="si">'+SET_IC[k]+'</span>'); }
   });
 }
 (function(){
@@ -4833,7 +4922,7 @@ function renderLaneCounts(){
     var list = localRoster(trackDate(tr));
     var pend = list.filter(function(r){ return DONE_STATUSES.indexOf(r.status)===-1; }).length;
     var el = document.getElementById('rc-'+tr);
-    if(el){ el.textContent = isMobile() ? list.length + ' · ' + pend + ' pend.' : list.length + ' clients · ' + pend + ' pending'; el.title = list.length + ' clients · ' + pend + ' pending — open the Day Board'; }
+    if(el){ el.textContent = isMobile() ? list.length + ' · ' + pend + ' pend.' : list.length + ' clients, ' + pend + ' pending'; el.title = list.length + ' clients · ' + pend + ' pending — open the Day Board'; }
   });
 }
 
@@ -4950,9 +5039,9 @@ function renderLanes(){
     if(open) cls += ' open';
     html += '<div class="'+cls+'" data-id="'+tk.id+'" onclick="tlTap(this, event)">'
       + '<input type="checkbox" '+(checks[tk.id]?'checked':'')+' onchange="setCheck(\''+tk.id+'\', this.checked)">'
-      + '<div class="t">'+t12(tk.t)+'</div>'
-      + '<div class="bd"><div class="title">'+(isCur ? '<span class="now-tag">⏰ Now</span>' : '')+'<span class="dtag '+tk.tr+'">'+TL_DAYTAG[tk.tr]+'</span>'+tk.title+'</div><div class="tx"><div class="txi"><div class="desc">'+tk.desc+'</div>'+actButtons(tk)
-      + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'👁 Unhide':'🙈 Hide')+'</button></div></div></div>'
+      + '<div class="t">'+t12(tk.t)+'<small>'+TL_DAYTAG[tk.tr]+'</small></div>'
+      + '<div class="bd"><div class="title">'+(isCur ? '<span class="now-tag">Now</span>' : '')+tk.title+'</div><div class="tx"><div class="txi"><div class="desc">'+tk.desc+'</div>'+actButtons(tk)
+      + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'Unhide':'Hide')+'</button></div></div></div>'
       + '</div>';
   });
   if(nPast) html = '<button type="button" class="tl-past" aria-expanded="'+TL_PAST+'" onclick="TL_PAST=!TL_PAST;renderLanes()"><span>'+(TL_PAST ? 'Hide earlier tasks' : nPast+' earlier task'+(nPast === 1 ? '' : 's'))+'</span>'+(nOpenPast ? '<em>'+nOpenPast+' not checked</em>' : '<em class="ok">all checked</em>')+'</button>' + html;
@@ -4971,7 +5060,7 @@ function renderLanes(){
   ['same','next','two'].forEach(function(tr){
     var c = document.getElementById('tld-'+tr); if(c) c.classList.toggle('on', TLF === tr);
     var dd = document.getElementById('tldd-'+tr), d = trackDate(tr);
-    if(dd) dd.textContent = wkShortDay(d)+' '+(+d.split('-')[2]);
+    if(dd) dd.textContent = wkShortDay(d)+', '+dMD(d);
   });
   var tl = document.getElementById('tl-left');
   tl.textContent = left ? left : '';
@@ -6203,7 +6292,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.9.3';
+var HUB_EXPECTED_SERVER = '0.1.9.4';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8616,6 +8705,51 @@ function rpSet(i, st){
   rpSeen(i);
   toast(e.client + ' → ' + st);
 }
+/* 0.1.9.4 — "Seen all confirmed": replied YES + status Confirmed + the thank-you is in the SENT sheet, sent after that YES.
+   Any unseen message that says something else (a question, a change…) keeps the client on the list. Nothing is sent or changed. */
+var TY_IDS = {tyconfirm:1, confirmed_long:1, d2_details:1, d1_thanks:1};
+function rpCourtesy(txt){                                   /* "Thank you!", "Gracias", 🙏 */
+  var s = String(txt||'').trim(); if(!s || s.length > 40 || /[?\d@]/.test(s)) return false;
+  var w = s.toLowerCase().replace(/[^a-záéíóúñü]+/g,' ').trim(); if(!w) return /^(?:[\s!.\u200d\ufe0f]|\ud83c[\udffb-\udfff]|🙏|👍|👌|❤|💕|💖|😊|🙂|☺|🥰|😘|😍|🤗|🎉|✨)+$/.test(s) && /[^\s!.]/.test(s);
+  return /^(ok |okay |perfect |perfecto |great )?(thanks|thank you|thank u|thx|ty|gracias|muchas gracias|mil gracias)( so much| very much| you)?$/.test(w);
+}
+function rpConfirmedReady(g, sent){
+  if(!g.isNew || g.e.watch || g.e.status !== 'Confirmed') return false;
+  if(g.msgs.some(function(m){ return m.isNew && !rpClearYes(m.text) && !rpCourtesy(m.text); })) return false;
+  var yes = g.msgs.filter(function(m){ return rpClearYes(m.text); }), mine = sent.filter(function(x){ return x.phone === g.phone; });
+  function thanked(m){ var y = Date.parse(m.t); return mine.some(function(x){ return TY_IDS[x.msgId] && Date.parse(x.t) >= y; }); }
+  if(!yes.some(thanked)) return false;
+  /* an "ok" after the thank-you is fine; a YES to a newer text (its own thank-you still missing) is not */
+  return yes.every(function(m){
+    if(!m.isNew || thanked(m)) return true;
+    var before = mine.filter(function(x){ return Date.parse(x.t) < Date.parse(m.t); }).sort(function(a,b){ return Date.parse(b.t) - Date.parse(a.t); })[0];
+    return !!before && !!TY_IDS[before.msgId];
+  });
+}
+function rpConfirmedSeen(){
+  if(!online() || !gsKey()){ toast('⚠ Needs the connected (online) mode'); return; }
+  var dates = {}; RPL.groups.forEach(function(g){ if(g.isNew && !g.e.watch && g.e.status === 'Confirmed') dates[g.e.date] = 1; });
+  dates = Object.keys(dates);
+  if(!dates.length){ toast('⚠ No unseen replies from confirmed clients'); return; }
+  var b = byId('rp-cseen'); b.disabled = true;
+  Promise.all(dates.map(function(d){
+    return fetchT(WEBAPP_URL+'?action=sent&date='+d+kq(), {}, 30000).then(function(r){ return r.json(); }).then(function(x){
+      if(x && x.error === 'key'){ authFail(); throw new Error('key'); }
+      if(!x || !x.sent) throw new Error((x && x.error) || 'no answer');
+      return [d, x.sent];
+    });
+  })).then(function(l){
+    var by = {}, s = rpSeenRead(), keys = [], n = 0, left = 0; l.forEach(function(x){ by[x[0]] = x[1]; });
+    RPL.groups.forEach(function(g){
+      if(!g.isNew) return;
+      if(!rpConfirmedReady(g, by[g.e.date] || [])){ left++; return; }
+      n++; g.msgs.forEach(function(m){ s[m.key] = 1; if(m.isNew) keys.push(m.key); });
+    });
+    if(n){ rpSeenWrite(s); seenPush(keys); matchReplies(); }
+    toast(n ? n+' confirmed client'+(n === 1 ? '' : 's')+' marked as seen'+(left ? ' · '+left+' still to read' : '') : '⚠ Nobody yet with YES, Confirmed and the thank-you sent');
+  }).catch(function(e){ toast('⚠ Could not check the thank-you texts — nothing was marked ('+e.message+')'); })
+    .then(function(){ b.disabled = false; });
+}
 function rpAllSeen(){
   var s = rpSeenRead(), keys = []; RPL.groups.forEach(function(g){ g.msgs.forEach(function(m){ s[m.key] = 1; if(m.isNew) keys.push(m.key); }); }); rpSeenWrite(s);
   seenPush(keys); matchReplies();
@@ -8711,12 +8845,14 @@ function renderReplies(){
       + '<div class="rp-top"><b>'+esc(e.client)+'</b><span class="rp-when">'+esc(when)+'</span>'
       + (e.watch ? '' : '<span class="st '+statusClass(e.status)+'">'+esc(e.status||'pending')+'</span>')
       + '<span class="rp-ago">'+rpAgo(last.t)+' · '+rpClock(last.t)+'</span></div>'
+      + '<div class="rp-cols"><div class="rp-chat">'
       + th.msgs.map(function(m){
           if(m.call) return rpCallHtml(m, g.phone);
           return '<div class="rp-msg'+(m.d==='out'?' out':'')+(m.isNew?' new':'')+'">'
             + (th.thread ? '<span class="rp-who">'+(m.d==='out' ? (m.by==='auto' ? 'Solea · automatic' : 'Solea team') : 'Client')+' · '+rpClock(m.t)+'</span>' : '')
-            + (isMobile() ? esc(m.text) : '“'+esc(m.text)+'”')+'</div>';
+            + esc(m.text)+'</div>';
         }).join('')
+      + '</div><div class="rp-side">'
       + '<div class="rp-acts">'
       + (canThanks ? '<button class="btn sm primary" title="Shows the message first — nothing is sent until you approve it" onclick="tyOpen('+i+')">✓ Confirm + send thank-you</button>' : '')
       + (e.watch || !(intent==='yes' && !canThanks) ? '' : '<button class="btn sm '+(intent==='yes' && !canThanks?'primary':'ghost')+'" title="Only changes the status — no message is sent" onclick="rpSet('+i+',\'Confirmed\')">✓ Confirmed'+(canThanks?' (no message)':(intent==='yes'?' · suggested':''))+'</button>')
@@ -8731,7 +8867,7 @@ function renderReplies(){
       + (g.convId ? '<a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://app.gohighlevel.com/v2/location/'+GHL_LOC+'/conversations/conversations/'+esc(g.convId)+'">Open chat ↗</a>' : '')
       + '<button class="btn sm ghost" id="rpph-'+i+'" onclick="copyText(\''+fmtPhone(g.phone)+'\',\'rpph-'+i+'\',\'☎ '+fmtPhone(g.phone)+'\')">☎ '+fmtPhone(g.phone)+'</button>'
       + '</div>'
-      + '</div>';
+      + '</div></div></div>';
   });
   if(!shown) html += '<div class="sq-empty"><div class="big">'+(RPL.showAll?'📭':'🎉')+'</div><div>'+(RPL.showAll?'No replies from roster clients or tracked numbers in the last 3 days.':'No new replies from your roster clients or tracked numbers.')+'</div></div>';
   box.innerHTML = html;
