@@ -2195,6 +2195,42 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
   #print-sheet thead{display:table-header-group}
   #print-sheet tr.op td{color:#777;font-weight:400}
 }
+/* === 0.1.9.5: Lead View filters on one line, calmer Messages, source and type as text, five text sizes (12 13 14 16 24) === */
+.lv-fil{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid #dfe8ea;margin:0 0 14px}
+.lv-who{display:flex;align-items:center;gap:6px;height:44px;color:#5f7077;font-size:13px;white-space:nowrap}
+.lv-who select{height:36px;max-width:150px;border:0;border-radius:8px;background-color:transparent;color:#1c2b33;font:600 14px 'Montserrat',sans-serif;cursor:pointer}
+.lv-who select:hover{background-color:#eaf1f2}
+.lv-who select:focus-visible{outline:2px solid #1FC8C4;outline-offset:1px}
+#tab-messages .mcard{display:flex;flex-direction:column}
+#tab-messages .mcard h3{margin-top:0}
+.mkind{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;font-size:12px;font-weight:600;color:#5f7077}
+.mkind::before{content:"";width:8px;height:8px;border-radius:50%;background:#e8a020}
+.mkind.r::before{background:#d64533}
+#tab-board .drow .dtag:is(.src,.dic){background:none;padding:0;font-weight:400;color:#5f7077;text-align:left}
+#tab-board .drow .dtag.src{font-size:13px}
+/* five sizes */
+#tab-board .kpi :is(span,em),#tab-replies #rp-status{font-size:12px!important}
+#tab-board .drow .dname{font-size:13px}
+#tab-board .kpi small{font-size:14px}
+:is(#tab-board,#tab-replies,#tab-leads,#tab-timeline,#tab-messages) :is(.bf-n,.bf-chip,.sfree,.stat,.mstat,.dphone,.dnote,.ogtime,.kb-hint,.nophone,.dopen,.m-paid,.st,.rp-ago,.rp-who,.rp-when,.lv-at,.lv-ag,.lv-h,.lv-sub,.lv-k,.lv-old,.when,.m-schedu,.m-fold,.tl-dd,.rcount,#rp-status){font-size:12px}
+:is(#tab-board,#tab-replies,#tab-leads,#tab-timeline,#tab-messages) :is(.dic,.mst,.m-next,.mnote,.mic,.mr-sum,.now-line,.btn,.act,.rp-hint,.lv-nm,.lv-v,.lb,.desc,.thide,.t,.now-tag,.mprev,.dp-w){font-size:13px}
+:is(#tab-board,#tab-replies,#tab-leads,#tab-timeline,#tab-messages) :is(.rp-msg,.title,.tl-dn,.m-schedh span,.mcard h3){font-size:14px}
+#tab-leads :is(td,.lv-bars b){font-size:13px}
+#tab-leads :is(th,.lv-kpi span,.lv-mini span){font-size:12px}
+:is(#tab-board,#tab-replies,#tab-leads,#tab-messages) :is(.slot-head .time,.rp-top b,.lv-top h2,.lv-card h3,.lv-alert h3,.section-title,.section-title .m-em){font-size:16px}
+#tab-leads :is(.lv-kpi b,.lv-mini b){font-size:24px}
+@media(max-width:760px){
+  .lv-fil{margin:4px 0 12px}
+  .lv-fil .utabs{gap:14px}
+  .lv-fil .utabs button{font-size:13px}
+  .lv-who span{display:none}
+  .lv-who select{height:44px;max-width:104px;font-size:16px}
+  #tab-board .drow .dtag.src{font-size:12px}
+  #tab-board .drow .mic{font-size:13px}
+  #tab-board .mh-t span{font-size:12px}
+  #tab-leads .lv-wrap td{font-size:13px}
+}
+@media(max-width:374px){ .lv-fil{flex-wrap:wrap;gap:0} .lv-fil .utabs{flex:1 1 100%} .lv-who{margin-left:auto} .lv-who span{display:inline} }
 </style>
 </head>
 <body>
@@ -2227,7 +2263,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.9.4"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.1.9.4</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.9.5"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.1.9.5</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3971,8 +4007,8 @@ function lvRender(){
   var h = '<div class="lv-wrap"><div class="lv-top"><h2>🎯 Lead View</h2><span class="lv-at">Read only · data of '+esc(d.at)+(d.cached ? ' (saved copy, refreshes every 5 min)' : '')+'</span>'
     + '<button class="btn ghost sm" onclick="lvLoad(1)">↻ Refresh</button>'
     + '<button class="btn ghost sm" onclick="lvSnap()" title="Executive PNG card of this view (KPIs, agents, lost reasons, show-rate insights)">📸 Snapshot</button></div>';
-  h += '<div class="lv-pills">' + ['all'].concat(names).map(function(a){ return '<button class="lv-pill'+(LV.agent === a ? ' on' : '')+'" onclick="lvSet(\'agent\',\''+a+'\')">'+(a === 'all' ? 'All' : esc(a))+'</button>'; }).join('') + '</div>';
-  h += '<div class="lv-pills">' + [['week','This week'],['7d','Last 7d'],['month','This month']].map(function(x){ return '<button class="lv-pill'+(LV.per === x[0] ? ' on' : '')+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>';
+  h += '<div class="lv-fil"><div class="utabs">' + [['week','This week'],['7d','Last 7 days'],['month','This month']].map(function(x){ return '<button type="button" class="'+(LV.per === x[0] ? 'active' : '')+'" aria-pressed="'+(LV.per === x[0])+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>'
+    + '<label class="lv-who"><span>Agent</span><select aria-label="Agent" onchange="lvSet(\'agent\',this.value)">' + ['all'].concat(names).map(function(a){ return '<option value="'+esc(a)+'"'+(LV.agent === a ? ' selected' : '')+'>'+(a === 'all' ? 'All' : esc(a))+'</option>'; }).join('') + '</select></label></div>';
   (d.errors || []).forEach(function(e){ h += '<div class="lv-card lv-bad">⚠ '+esc(e)+'</div>'; });
   /* ⚡ speed-to-lead alert (top) */
   var sp = (d.speed || []).filter(function(x){ return lvAgOk(x.a); });
@@ -6292,7 +6328,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.9.4';
+var HUB_EXPECTED_SERVER = '0.1.9.5';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -9789,6 +9825,11 @@ function msgSend(){
 }
 function closeMsgModal(){ document.getElementById('msg-modal').classList.remove('open'); }
 function copyCurrentMsg(){ copyText(currentMsgText(), 'mm-copy', '📋 Copy'); }
+/* 0.1.9.5 — card titles that do not repeat the section; anything not listed shows its full title */
+var MSG_SHORT = {d2_confirm:'Confirmation request', d2_confirm_sun:'Confirmation request, Sundays', d2_confirm_hol:'Confirmation request, holidays', d2_details:'Confirmed: details', cancel_noconf_d2:'Canceling: never confirmed',
+  d1_final:'Final confirmation', d1_noconf:'Not confirmed, deposit paid', d1_noconf_nodep:'Not confirmed, no deposit', d1_thanks:'Thank you, final', leaving:'Last chance today', nextday:'Confirmation, booked late', confirmed_long:'Full details, booked late', eod_reminder:'Booked today for tomorrow', cancel_noconf_d1:'Canceling: no final confirmation',
+  sd_reminder:'Reminder, already confirmed', gm:'Confirmation request', nodouble:'Didn’t confirm yet', tyconfirm:'Thank you for confirming', late_check:'Running late', move_demand:'Moving: high demand', move_demand_next:'Moving: high demand, tomorrow', cancel_noconf:'Canceling: no final confirmation', client_cancel:'Client canceled: offer a new day',
+  noshow_15:'15 minutes after', noshow_nextday:'Next day', dep_call:'Deposit after the call', resched_bal:'Reschedule balance ($34)', resched_full:'Reschedule full payment ($59)', rp_resched:'Ask for a new day', rp_address:'Address and parking', rp_resched_done:'New day and time'};
 function renderMessages(){
   mMsgDays();
   var q = (document.getElementById('msearch').value||'').toLowerCase();
@@ -9806,9 +9847,8 @@ function renderMessages(){
       var lbl = m.badge==='g'?'Routine':(m.badge==='o'?'Follow-up':'Recovery');
       var hl = HL_TPL.indexOf(m.id)!==-1;
       html += '<div class="mcard'+(hl?' hl':'')+'" onclick="openMsg(\''+m.id+'\')">'
-        + '<span class="badge '+m.badge+'">'+lbl+'</span>'
         + '<button class="hlstar'+(hl?' on':'')+'" title="'+(hl?'Remove highlight':'Highlight this message')+'" onclick="toggleHl(event,\''+m.id+'\')">'+(hl?'\u2605':'\u2606')+'</button>'
-        + '<h3>'+esc(m.title)+'</h3><p class="mprev noico">'+esc(String(m.en||'').replace(/\s+/g,' ').trim())+'</p><div class="when">'+esc(m.when)+'</div></div>';
+        + '<h3 title="'+esc(m.title)+'">'+esc(MSG_SHORT[m.id] || m.title)+'</h3><p class="mprev noico">'+esc(String(m.en||'').replace(/\s+/g,' ').trim())+'</p><div class="when">'+esc(m.when)+'</div>'+(m.badge === 'g' ? '' : '<div class="mkind '+m.badge+'">'+lbl+'</div>')+'</div>';
     });
     html += '</div>';
   });
