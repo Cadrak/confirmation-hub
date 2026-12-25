@@ -1936,6 +1936,70 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   html.dark:not(#x):not(#y) #weekgrid th.today{color:#10262b!important}
   html.dark #board .drow select{background-color:#131F26}
 }
+/* ================================================================
+   0.1.9.0 — one icon family, calmer colours, real alerts · Andres F
+   ================================================================ */
+svg.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;flex:0 0 auto}
+svg.ic.g{margin-right:.42em}
+.sfree{display:none}
+/* information is quiet: Face/Body, language, source */
+#board .drow .dtag.src,#board .drow .dtag.dic,#board .drow .msrc{background:#f1f5f6;color:#5f7077;font-weight:500}
+#board .drow .dtag.dic{font-size:12px;line-height:1.4;padding:3px 9px}
+#board .drow .mic{font-size:12.5px;line-height:1.2;color:var(--gray)}
+#board .drow :is(.nophone,.mph.none){display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:#f1f5f6;color:#5f7077}
+#board .drow.live :is(.nophone,.mph.none){background:#C0392B;color:#fff;font-weight:700}
+#board .drow .nophone{font-style:normal}
+#board .drow.blocked .blockbtn{color:#5f7077}
+.clock .time{white-space:nowrap}
+@media(max-width:760px){ .hctl .clock,header .clock{display:none} }            /* the phone already shows the time */
+@media(max-width:760px){ .switch svg.ic{width:1.05em;height:1.05em} .switch svg.ic.g{margin-right:.2em} .msgbar .switch button{padding-left:7px;padding-right:7px} }
+/* what needs somebody: Pending of today / tomorrow, no phone, less than 24 h */
+#board .drow.todo > select,#board .drow.todo .mst{background-color:#F7B23B;border-color:#E09A1C;color:#2b1d00;font-weight:800}
+#board .drow.todo > select option{background:#fff;color:#1c2b33;font-weight:500}
+#board .rbal .hb.risk{background:#C0392B;border-color:#C0392B;color:#fff}
+html.dark:not(#x):not(#y) #board .drow.live :is(.nophone,.mph.none),html.dark:not(#x):not(#y) #board .rbal .hb.risk{background:#D64533;border-color:#D64533;color:#fff}
+html.dark:not(#x):not(#y) #board .drow.todo > select,html.dark:not(#x):not(#y) #board .drow.todo .mst{background-color:#F7B23B;border-color:#F7B23B;color:#2b1d00}
+html.dark:not(#x):not(#y) #board .drow.todo > select option{background:#18262E;color:#E6EFF1}
+/* turquoise = "press here" or "you are here"; titles and numbers are plain */
+.section-title,.rz-gh b,#settings-modal .set-sec h3,#sched-panel .m-schedh,.panel h2,.lv-kpi b,.lv-mini b,.sri-pair b{color:var(--dark)}
+/* finished tasks stay readable */
+.ttask.past{opacity:.78}
+.ttask.done{opacity:.8}
+.ttask.done .title,.ttask.done .desc{opacity:.75}
+.ttask .t{min-width:64px;white-space:nowrap}
+@media(min-width:761px){
+  .hub-root > .container .boardbar .sync{display:none}          /* the menu already says it */
+  #tab-board .avail{display:none}                               /* every time block says how many places are free */
+  .bf-chip[data-f=pend]{display:none}                           /* the Pending number above is the filter */
+  .sfree{display:inline-block;margin-left:auto;border-radius:999px;padding:2px 10px;font:700 11.5px/1.5 'Montserrat',sans-serif}
+  .sfree.good{background:#e6f6ec;color:#1d6b43}
+  .sfree.tight{background:#fff1d6;color:#8a5a00}
+  .sfree.full{background:#fdeaea;color:#a03636}
+  .sfree.blocked{background:#eaeff1;color:#5f7077}
+  #tab-board .bfilt{margin:14px 0 2px;min-height:32px;align-items:center}
+  #tab-board .mrun{float:right;display:block;position:relative;z-index:25;margin:14px 0 0}
+  .mr-sum{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 13px;border:0;border-radius:999px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;background:#e9eef0;color:#5f7077}
+  .mr-sum.g{background:#e2f5ea;color:#1d6b43}
+  .mr-sum.y{background:#fff1cf;color:#8a5a00}
+  .mr-sum.r{background:#fde3e0;color:#a12a1e}
+  .mr-sum:focus-visible{outline:2px solid #1FC8C4;outline-offset:2px}
+  .mr-sum em{font-style:normal}
+  .mr-list{display:none;position:absolute;right:0;top:calc(100% + 6px);width:460px;background:#fff;border:1px solid #dde7e9;border-radius:14px;padding:12px;box-shadow:0 14px 40px rgba(15,25,31,.16)}
+  .mopened .mr-list{display:block}
+  .mr-in{display:flex;flex-wrap:wrap;gap:6px}
+  .mrun .mr-h{display:none}
+  .mrun .mr-x{display:inline-flex}
+  :is(#tab-board,#tab-timeline,#tab-messages) :is(.switch,.dpill){background:#fff;border-color:#dde7e9!important}
+  :is(#tab-board,#tab-timeline,#tab-messages) .switch button:not(.active){background:#fff}
+  #tab-replies .msgbar .btn.ghost{background:#fff;color:var(--dark);border:1px solid #dde7e9}
+  .lv-wrap{max-width:none}
+  header .clock .time{font-size:14px}
+  header .clock .date{font-size:10.5px}
+  html.sb-min header .clock .time{font-size:11px}
+}
+@media(min-width:1200px){
+  #board .drow:not(.empty):not(.blocked){grid-template-columns:minmax(230px,1.05fr) 92px 84px 34px minmax(190px,1fr) 164px 32px 32px}
+}
 /* ---- clean print of the Day Board: its own sheet (a page is narrower than 760px, so the phone layout would be printed) ---- */
 @media print{
   html.hub-print,html.hub-print body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;color:#111!important}
@@ -1983,7 +2047,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.9">Confirmation Hub <span class="hver">0.1.8.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.9.0">Confirmation Hub <span class="hver">0.1.9.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2093,7 +2157,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   <!-- ============ MESSAGES ============ -->
   <div class="tabpane" id="tab-messages">
     <div class="msgbar dbar mbar">
-      <input id="msearch" type="text" placeholder="🔍 Search messages…" oninput="renderMessages()">
+      <input id="msearch" type="text" placeholder="Search messages…" oninput="renderMessages()">
       <div class="msgday" title="Choose which day's clients the messages use. Auto = each message uses its own day.">
         <div class="switch" style="border-color:#cfe3e2">
           <button id="mtrk-same" onclick="setMsgDay('same')" style="color:var(--gray)"><span class="m-em">☀️ </span>Same<span class="m-day">-Day</span></button>
@@ -2135,7 +2199,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
     <div class="tp-title">⚙️ Settings</div>
     <div class="set-top">
       <div class="set-srch">
-        <input id="set-q" type="search" placeholder="🔍 Search settings..." autocomplete="off" aria-label="Search settings" oninput="setSearch()" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();event.stopPropagation();setSearchClear();}">
+        <input id="set-q" type="search" placeholder="Search settings..." autocomplete="off" aria-label="Search settings" oninput="setSearch()" onkeydown="if(event.key==='Escape'&&this.value){event.preventDefault();event.stopPropagation();setSearchClear();}">
         <button type="button" id="set-q-x" title="Clear search" aria-label="Clear search" onclick="setSearchClear()">✕</button>
       </div>
       <div class="set-tabs">
@@ -2460,7 +2524,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
 <div id="m-ptr" class="m-ui" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast"></div>
 <div class="undo-bar" id="undo-bar"></div>
-<button type="button" id="upd-bar" onclick="appReload(true)">✨ Nueva versión · Actualizar</button>
+<button type="button" id="upd-bar" onclick="appReload(true)">✨ New version · Update</button>
 
 <footer><span class="ft-l">Solea Medical Spa · Confirmation Hub</span><span class="ft-sep"> — </span><span class="ft-r"><span class="ft-by">Designed and developed by Andres</span> · © <span id="ft-year">2026</span> · Internal use only<span class="ft-ver" id="ft-ver" onclick="signOut()"></span></span></footer>
 
@@ -2764,6 +2828,8 @@ function fmtDate(dstr){
   return d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'});
 }
 function hhmm(){ var n=miamiNow(); return ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2); }
+function hh12(){ return t12(hhmm()); }
+function t12(t){ var p = String(t).split(':'), h = +p[0]; return isNaN(h) || p.length < 2 ? t : (h%12||12)+':'+p[1]+(h < 12 ? ' AM' : ' PM'); }     /* 17:00 → 5:00 PM */
 function hhmmss(){ var n=miamiNow(); return hhmm()+':'+('0'+n.getSeconds()).slice(-2); }
 function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
@@ -2823,7 +2889,7 @@ function editSources(){
     setSync('saving','saving…');
     fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'},
       body: JSON.stringify(withKey({action:'setting', key:'SOURCES', value:SOURCES.filter(Boolean).join(', '), agent:AGENT}))})
-      .then(function(){ setSync('ok','synced '+hhmm()); }).catch(function(){ setSync('err','save failed'); });
+      .then(function(){ setSync('ok','synced '+hh12()); }).catch(function(){ setSync('err','save failed'); });
   }
   renderBoard(); renderSourcesNow(); toast('Sources updated: '+SOURCES.filter(Boolean).join(' · '));
 }
@@ -3004,7 +3070,7 @@ function outboxFlush(){ if(MGR && !AGENT) return;
       outboxWrite(outboxRead().filter(function(q){ return !(q.date===p.date && q.loc===p.loc && q.slot===p.slot && q.idx===p.idx); }));
       outboxBusy = false;
       var left = outboxRead().length;
-      if(left) outboxFlush(); else setSync('ok','synced '+hhmm());
+      if(left) outboxFlush(); else setSync('ok','synced '+hh12());
     })
     .catch(function(){ outboxBusy = false; });
 }
@@ -3221,9 +3287,9 @@ function loadBoard(){
   setSync('saving','syncing…'); mBoardSk();
   syncFromSheet(date, loc).then(function(){
     if(seq !== loadSeq || date !== bdate() || loc !== LOC_ID) return;
-    if(pendingEdits > 0){ setSync('ok','synced '+hhmm()); return; }
+    if(pendingEdits > 0){ setSync('ok','synced '+hh12()); return; }
     loadLocal(); renderBoard(); renderLaneCounts();
-    setSync('ok','synced '+hhmm());
+    setSync('ok','synced '+hh12());
   }).catch(function(){ setSync('err','offline · showing cached'); if(seq === loadSeq && document.querySelector('#board .msk')) renderBoard(); });
 }
 function loadLocal(){
@@ -3250,7 +3316,7 @@ function queueSave(slot, idx){ if(MGR && !AGENT) return;
     delete saveTimers[key];
     var t = rowTake(rows[key]); saveLocal();                 /* v2.3.77: only the fields that changed */
     postRow(bdate(), LOC_ID, slot, idx, rows[key]||{}, t.chg, t.base)
-      .then(function(){ if(--pendingEdits<=0){ pendingEdits=0; if(!outboxRead().length) setSync('ok','synced '+hhmm()); } })
+      .then(function(){ if(--pendingEdits<=0){ pendingEdits=0; if(!outboxRead().length) setSync('ok','synced '+hh12()); } })
       .catch(function(){ pendingEdits=0; setSync('err', outboxRead().length + ' unsaved · retrying'); });
   }, 800);
 }
@@ -3260,7 +3326,7 @@ function queueTarget(slot){
   setSync('saving','saving…');
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'},
     body: JSON.stringify(withKey({action:'target', loc:LOC_ID, slot:slot, target:targets[slot]||DEFAULT_TARGET}))})
-    .then(function(){ setSync('ok','synced '+hhmm()); }).catch(function(){ setSync('err','save failed'); });
+    .then(function(){ setSync('ok','synced '+hh12()); }).catch(function(){ setSync('err','save failed'); });
 }
 function rowOf(slot, idx){
   var k=slot+'|'+idx;
@@ -3480,6 +3546,7 @@ function renderBoard(){
       + '<span class="time">'+slot+'</span>'
       + '<span class="stat">'+s.booked+' booked · '+s.confirmed+' confirmed · '+s.blocked+' blocked'
       + (over ? ' · <b class="over-pill">⚠ '+over+' over — move with add-on</b>' : '')+'</span>'
+      + '<span class="sfree '+(s.cap===0?'blocked':s.free===0?'full':s.free===1?'tight':'good')+'">'+(s.cap===0?'Closed':s.free===0?'Full':s.free+' free')+'</span>'
       + '<span class="mstat">'+s.booked+'/'+s.cap+' · '+s.confirmed+' ✓'+(s.blocked?' · '+s.blocked+' blocked':'')+(over?' · <b class="over-pill">⚠ '+over+' over</b>':'')+'</span>' + (filtering ? '' : mOpenBtn(slot, nOpen))
       + '</div>' + slotRowsHtml + '</div>';
   });
@@ -4081,13 +4148,17 @@ function auditLoad(){
 /* ---------- phone view helpers (only visible ≤760px; on PC these elements are display:none) ---------- */
 var MOB_MQ = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
 function isMobile(){ return !!(MOB_MQ && MOB_MQ.matches); }
-function stBlank(){ return isMobile() ? 'Pending' : '— status —'; }
-function mStCls(r){ return ' rz-'+(ST_CLS[r.status] || 'st-none'); }        /* left colour stripe on phones (--stc) */
+function stBlank(){ return 'Pending'; }
+function mStCls(r){                      /* + todo = Pending of today / tomorrow · live = appointment still alive (0.1.9.0) */
+  var d = bdate();
+  return ' rz-'+(ST_CLS[r.status] || 'st-none') + (!r.status && (d === todayMiami() || d === tomorrowMiami()) ? ' todo' : '')
+    + (!offBook(r.status) && !ST_AFTER[r.status] ? ' live' : '');
+}        /* left colour stripe on phones (--stc) */
 function mLine(m, r, slot, i){
   var acts = mAct(m, r, slot, i);
-  var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">no phone</span>';
+  var ph = m.phone ? (MGR ? '<span class="mph">'+fmtPhone(m.phone)+'</span>' : '<a class="mph" href="tel:+1'+esc(m.phone)+'" title="Call">'+fmtPhone(m.phone)+'</a>') : '<span class="mph none">No phone</span>';
   return '<div class="mline">' + ph
-    + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+(m.type==='Body'?'💪':'🧖')+'<span class="mflag">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span></span>'+lsugBadge(m, slot, i)
+    + '<span class="mic" title="'+m.type+' · '+(m.lang==='ES'?'Spanish':'English')+'">'+m.type+' · '+m.lang+'</span>'+lsugBadge(m, slot, i)
     + '<span class="dtag src msrc '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>' + (MGR ? mDep(m, slot, i) : '') + mgrNoteBtn(slot, i) + rowTools(r, slot, i)
     + (acts || MGR || !m.phone ? '' : '<button type="button" class="m-ghl" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">GHL</button>')      /* finished clients: no action row, just the chat */
     + '<button class="blockbtn ed med" title="Edit in the roster" aria-label="Edit in the roster" onclick="openRoster(bdate())">✎</button>'
@@ -4318,8 +4389,8 @@ window.addEventListener('resize', sbApply);
 /* ---- 4 KPIs (managers too; only the hub's owner view can filter) ---- */
 function kpiPaint(){
   var el = byId('kpis'); if(!el) return;
-  var k = {b:0, c:0, p:0, d:0, cap:0, free:0, blk:0};
-  SLOTS[LOC_ID].forEach(function(s){ var x = slotStats(s); k.cap += x.cap; k.free += x.free; k.blk += x.blocked; });
+  var k = {b:0, c:0, p:0, d:0, cap:0, free:0, blk:0, at:[]};
+  SLOTS[LOC_ID].forEach(function(s){ var x = slotStats(s); k.cap += x.cap; k.free += x.free; k.blk += x.blocked; if(x.free > 0) k.at.push(s+' ('+x.free+')'); });
   Object.keys(rows).forEach(function(i){
     var r = rows[i]; if(!r || r.blocked || !(r.client||'').trim() || offBook(r.status)) return;
     k.b++; if(CONFIRMED_STATUSES.indexOf(r.status) !== -1) k.c++;
@@ -4327,7 +4398,7 @@ function kpiPaint(){
     if(/#DEP/.test(r.notes||'')) k.d++;
   });
   var on = !MGR && BOARD_FILTER === 'pend', box = function(t, v, em){ return '<span>'+t+'</span> <b>'+v+'</b> '+(em ? '<em>'+em+'</em>' : ''); };
-  el.innerHTML = '<div class="kpi">'+box('Booked', k.b+'<small>/'+k.cap+'</small>', k.free+' open'+(k.blk ? ' · '+k.blk+' blocked' : ''))+'</div>'
+  el.innerHTML = '<div class="kpi" title="'+esc(k.at.length ? 'Free: '+k.at.join(' · ') : 'No free places')+'">'+box('Booked', k.b+'<small>/'+k.cap+'</small>', k.free+' open'+(k.blk ? ' · '+k.blk+' blocked' : ''))+'</div>'
     + '<div class="kpi">'+box('Confirmed', k.c, (k.b ? Math.round(k.c*100/k.b) : 0)+'%')+'</div>'
     + (MGR ? '<div class="kpi">'+box('Pending', k.p)+'</div>'
            : '<button type="button" class="kpi'+(on?' on':'')+'" aria-pressed="'+on+'" title="'+(on?'Show everybody':'Show only the pending clients')+'" onclick="setBoardFilter(\''+(on?'all':'pend')+'\')">'+box('Pending', k.p, on ? 'showing only these ✕' : '')+'</button>')
@@ -4344,7 +4415,7 @@ function nowLine(){
   slots.some(function(s){ var a = slotMins(s.getAttribute('data-slot')); if(m < a + 60){ at = s; cur = m >= a; return true; } return false; });
   if(slots.length){
     var l = document.createElement('div'); l.className = 'now-line'; l.setAttribute('role','note');
-    l.textContent = '● Ahora · ' + (n.getHours()%12||12)+':'+('0'+n.getMinutes()).slice(-2)+(n.getHours() < 12 ? ' AM' : ' PM');
+    l.textContent = '● Now · ' + (n.getHours()%12||12)+':'+('0'+n.getMinutes()).slice(-2)+(n.getHours() < 12 ? ' AM' : ' PM');
     if(at) bd.insertBefore(l, at); else bd.insertBefore(l, slots[slots.length-1].nextSibling);
     if(cur) at.classList.add('now');
   }
@@ -4424,6 +4495,104 @@ window.addEventListener('afterprint', function(){ document.documentElement.class
 /* inside GHL: the wrappers of the page let the hub's background show (their sizes are not touched) */
 (function(){ if(isMobile()) return; var h = document.querySelector('header'); for(var el = h && h.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) if(!el.classList.contains('hub-root')) el.style.background = 'transparent'; })();
 sbApply(); leadsApply();
+/* ================================================================
+   0.1.9.0 — one icon family · Andres F
+   The labels of the interface keep their emoji in the code; on screen it becomes a line icon.
+   Never touched: Week, the report cards / pictures, message texts, notes and names.
+   ================================================================ */
+(function(){
+  var P = {
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+    moon:'<path d="M20 14.2A8.2 8.2 0 119.8 4a6.6 6.6 0 0010.2 10.2z"/>',
+    trend:'<path d="M4 17l5.5-5.5 3.5 3.5L20 8M15 8h5v5"/>',
+    search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    ok:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.6 2.6 4.8-5.2"/>',
+    down:'<path d="M12 4v10M8 10.5l4 4 4-4M4.5 16v2.5a1.5 1.5 0 001.5 1.5h12a1.5 1.5 0 001.5-1.5V16"/>',
+    send:'<path d="M20.5 3.5L3.8 10.2l6.7 3.3 3.3 6.7zM20.5 3.5l-10 10"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>',
+    tag:'<path d="M4 4.5h7.5l8.5 8.5-7 7L4.5 11.5z"/><circle cx="8.3" cy="8.3" r=".9"/>',
+    list:'<path d="M4 6.5l1.5 1.5L8 5.5M4 12.5L5.5 14 8 11.5M4 18.5L5.5 20 8 17.5M11.5 7H20M11.5 13H20M11.5 19H20"/>',
+    device:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    bot:'<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M9 13v1M15 13v1"/>',
+    cam:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.3"/>',
+    keys:'<rect x="3" y="6.5" width="18" height="11" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+    lock:'<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
+    spark:'<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15.5v4M16.5 17.5h4"/>',
+    pin:'<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.500zM12 13v7.500"/>',
+    loc:'<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0113 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',
+    target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.700"/><circle cx="12" cy="12" r="1"/>',
+    bolt:'<path d="M13 3L5 13.500h6L10.500 21 19 10.500h-6z"/>',
+    card:'<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M3 10h18M7 15h3"/>',
+    money:'<path d="M12 3.500v17M16.500 7.500c-1-1.300-2.600-1.800-4.500-1.800-2.500 0-4.300 1.200-4.300 3 0 4.300 9 2.200 9 6.500 0 1.900-1.900 3.100-4.600 3.100-2.100 0-3.900-.7-4.900-2.200"/>',
+    bulb:'<path d="M9 17.500h6M10 20.500h4M8.700 14.500a6 6 0 116.600 0c-.6.5-.8 1.200-.8 3h-5c0-1.800-.2-2.500-.8-3z"/>',
+    gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    eyeoff:'<path d="M4 4l16 16M9.900 5.800A9.800 9.800 0 0112 5.500c5.500 0 8.500 6.500 8.500 6.500a15 15 0 01-2.700 3.600M6.300 7.700A15 15 0 003.500 12S6.500 18.500 12 18.500c1.300 0 2.500-.3 3.500-.8"/>',
+    eye:'<path d="M3.500 12S6.500 5.500 12 5.500s8.500 6.500 8.500 6.500-3 6.500-8.500 6.500S3.500 12 3.500 12z"/><circle cx="12" cy="12" r="2.500"/>',
+    userx:'<circle cx="10" cy="8" r="3.700"/><path d="M3.500 20c.5-4 3-6 6.500-6 1.300 0 2.500.3 3.500.8M16 16l4.500 4.500M20.500 16L16 20.500"/>',
+    folder:'<path d="M3.500 7a1.500 1.500 0 011.500-1.500h4.500l2 2.500H19A1.500 1.500 0 0120.500 9.500V17A1.500 1.500 0 0119 18.500H5A1.500 1.500 0 013.500 17z"/>',
+    user:'<circle cx="12" cy="8" r="3.700"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6"/>',
+    building:'<rect x="5.500" y="3.500" width="13" height="17" rx="1.500"/><path d="M9 7.500h1M14 7.500h1M9 11.500h1M14 11.500h1M10 20.500v-4h4v4"/>',
+    screen:'<rect x="3" y="4.500" width="18" height="12" rx="2"/><path d="M9 20.500h6M12 16.500v4"/>',
+    bell:'<path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',
+    exit:'<path d="M13.500 4.500H6A1.500 1.500 0 004.500 6v12A1.500 1.500 0 006 19.500h7.500M10 12h10.500M17 8.500l3.500 3.500-3.500 3.500"/>',
+    half:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 000-17z" fill="currentColor"/>',
+    block:'<rect x="5" y="5" width="14" height="14" rx="2.500" fill="currentColor"/>',
+    note:'<path d="M6 3.500h9l4 4v12a1 1 0 01-1 1H6a1 1 0 01-1-1v-15a1 1 0 011-1zM8.500 11h7M8.500 15h5"/>',
+    trash:'<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13"/>',
+    star:'<path d="M12 4l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',
+    warn:'<path d="M12 4.500l8.500 15h-17zM12 10v4.500M12 17v.01"/>',
+    face:'<circle cx="12" cy="12" r="8.500"/><path d="M9 10v.01M15 10v.01M8.500 14.500c2 2.300 5 2.300 7 0"/>',
+    body:'<circle cx="12" cy="5" r="2.200"/><path d="M12 8.500v6M7 10.500l5-1.500 5 1.500M12 14.500l-3 6M12 14.500l3 6"/>',
+    key:'<circle cx="8" cy="15.500" r="4"/><path d="M11 12.500L19.500 4M16 7.500l2.500 2.500"/>'
+  }, k;
+  for(k in P) M_IC[k] = P[k];
+  var MAP = {'☀':'sun','🌙':'moon','📅':'day','📆':'day','🗓':'day','✏':'edit','✎':'edit','📊':'report','📈':'trend','📋':'copy','🔍':'search','🔎':'search','✅':'ok','📥':'down','⬇':'down','📤':'send','🌐':'globe','🏷':'tag','🛫':'list','📱':'device','🤖':'bot','📸':'cam','📷':'cam',
+    '☎':'call','📞':'call','⏰':'clock','⏱':'clock','🕒':'clock','⏳':'clock','⌨':'keys','🔒':'lock','🔓':'lock','🆕':'spark','✨':'spark','🔄':'refresh','🔁':'refresh','📌':'pin','📍':'loc','🎯':'target','⚡':'bolt','💰':'money','💵':'money','💲':'money','💳':'card','🧠':'bulb','💡':'bulb','⚙':'gear',
+    '🙈':'eyeoff','🕵':'eye','👀':'eye','👻':'userx','📂':'folder','📁':'folder','✉':'mail','👤':'user','🏢':'building','🖥':'screen','🔔':'bell','🚪':'exit','🌓':'half','⬛':'block','💬':'chat','📝':'note','🗑':'trash','⭐':'star','⚠':'warn','🧖':'face','💪':'body','🔑':'key'};
+  var RE = new RegExp('(' + Object.keys(MAP).join('|') + ')\\uFE0F?(\\s*)', 'gu'), ONE = new RegExp(Object.keys(MAP).join('|'), 'u');
+  var YES = 'button,.btn,.act,summary,h1,h2,h3,h4,.tp-title,.set-sec,.set-note,.set-pill,.m-em,.lv-top,.lv-alert,.lv-card h3,.m-schedh,.mcard .when,.kb-hint,.rz-hint,.sb-thm,.dname,.dnote,.slot-head,.now-tag,.tl-dn,.dpill,.msgbar,.dphone,.agent,.mcard .cat,.section-title,.hb,.lsug,.start-btn,.lg-sum,.nr-head,.imp-note,.llk-w,.rp-who,.srch-ph';
+  var NO = '.noico,#tab-week,#print-sheet,textarea,script,style,option,.nm,.rp-tx,.msg-box,.msg-text,.lv-snap,.rep-card';
+  var root = (document.querySelector('header') || document.body).parentElement || document.body;
+  function one(t){
+    var e = t.parentElement;
+    if(!e || !ONE.test(t.nodeValue) || !e.closest(YES) || e.closest(NO) || !(root.contains(e) || e.closest('.modal-bg,.m-ui'))) return;
+    if(e.closest('#rep-body') && !e.closest('button')) return;                       /* the cards people screenshot */
+    if(e.closest('.dnote') && !e.closest('.dphone')) return;                         /* notes typed by the team */
+    var s = t.nodeValue, f = document.createDocumentFragment(), at = 0, m; RE.lastIndex = 0;
+    while((m = RE.exec(s))){
+      if(m.index > at) f.appendChild(document.createTextNode(s.slice(at, m.index)));
+      at = RE.lastIndex;
+      var h = document.createElement('span'); h.innerHTML = mSvg(MAP[m[1]]);
+      var v = h.firstChild; v.setAttribute('class', 'ic' + (m[2] || at < s.length || t.nextSibling ? ' g' : '')); f.appendChild(v);
+    }
+    if(at < s.length) f.appendChild(document.createTextNode(s.slice(at)));
+    e.replaceChild(f, t);
+  }
+  function fix(n){
+    if(n.nodeType === 3){ one(n); return; }
+    if(n.nodeType !== 1 || n.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+    var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = [], x;
+    while((x = w.nextNode())) if(ONE.test(x.nodeValue)) a.push(x);
+    a.forEach(one);
+  }
+  fix(root); [].forEach.call(document.querySelectorAll('.modal-bg'), fix);
+  if(window.MutationObserver) new MutationObserver(function(l){ l.forEach(function(m){ [].forEach.call(m.addedNodes, function(n){ if(n.isConnected) fix(n); }); }); }).observe(document.body, {childList:true, subtree:true});
+})();
+/* ---- Morning run list on the PC: closes with a click outside or Esc ---- */
+document.addEventListener('click', function(e){ if(M_RUN && !isMobile() && e.target.isConnected && !e.target.closest('#mrun')) mRunTgl(); });
+/* ---- roster editor: closing it with changes asks first (Close, ×, Esc, click outside) ---- */
+(function(){
+  var bg = byId('roster-modal'), down = null;
+  bg.addEventListener('mousedown', function(e){ down = e.target; });
+  bg.addEventListener('click', function(e){ if(e.target === bg && down === bg) closeRoster(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' || e.defaultPrevented) return;
+    if(M_RUN && !isMobile()){ mRunTgl(); return; }
+    var o = document.querySelectorAll('.modal-bg.open'); if(o.length !== 1 || o[0] !== bg) return;
+    e.preventDefault(); closeRoster();
+  });
+})();
+
 
 /* footer at the bottom: the hub's own root is a flex column at least as tall as the visible screen
    (minus what the page puts above it and the space reserved for the phone tab bar) */
@@ -4500,7 +4669,7 @@ function setIcons(){
 })();
 /* Board: Face/Body + language as icons (tooltips keep the words) */
 function dIcons(m){
-  return '<span title="'+m.type+'">'+(m.type==='Body'?'💪':'🧖')+'</span> <span title="'+(m.lang==='ES'?'Spanish':'English')+'">'+(m.lang==='ES'?'🇪🇸':'🇺🇸')+'</span>';
+  return '<span title="'+m.type+'">'+m.type+'</span> · <span title="'+(m.lang==='ES'?'Spanish':'English')+'">'+m.lang+'</span>';
 }
 /* phone: swipe left / right on the content to go to the next / previous tab */
 (function(){
@@ -4652,7 +4821,7 @@ function renderLanes(){
     if(open) cls += ' open';
     html += '<div class="'+cls+'" data-id="'+tk.id+'" onclick="tlTap(this, event)">'
       + '<input type="checkbox" '+(checks[tk.id]?'checked':'')+' onchange="setCheck(\''+tk.id+'\', this.checked)">'
-      + '<div class="t">'+tk.t+'</div>'
+      + '<div class="t">'+t12(tk.t)+'</div>'
       + '<div class="bd"><div class="title">'+(isCur ? '<span class="now-tag">⏰ Now</span>' : '')+'<span class="dtag '+tk.tr+'">'+TL_DAYTAG[tk.tr]+'</span>'+tk.title+'</div><div class="tx"><div class="txi"><div class="desc">'+tk.desc+'</div>'+actButtons(tk)
       + '<button class="thide" onclick="tlHide(\''+tk.id+'\','+(isHid?'false':'true')+')">'+(isHid?'👁 Unhide':'🙈 Hide')+'</button></div></div></div>'
       + '</div>';
@@ -4741,7 +4910,7 @@ function shiftShow(){
   var bg = document.getElementById('shift-pop');
   if(!bg){ bg = document.createElement('div'); bg.id = 'shift-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
   bg.innerHTML = '<div class="modal" role="alertdialog" aria-labelledby="sp-t" style="max-width:480px">'
-    + '<div class="sp-time">⏰ '+tk.t+' · '+TL_DAYTAG[tk.tr]+' — it’s time</div>'
+    + '<div class="sp-time">⏰ '+t12(tk.t)+' · '+TL_DAYTAG[tk.tr]+' — it’s time</div>'
     + '<div class="sp-title" id="sp-t">'+tk.title+'</div>'
     + '<div class="sp-desc">'+tk.desc+'</div>'
     + '<div onclick="shiftClose(false)">'+actButtons(tk)+'</div>'
@@ -4759,7 +4928,7 @@ function shiftClose(done){
 setInterval(shiftTick, 30000);
 function tick(){
   var n = miamiNow();
-  document.getElementById('clock').textContent = ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
+  document.getElementById('clock').textContent = hh12();
   document.getElementById('cdate').textContent = n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · Miami';
 }
 
@@ -5194,10 +5363,13 @@ function openRoster(arg){ if(MGR) return;
   document.getElementById('roster-modal').classList.add('open');
   rzLoad();
 }
-function rzHasUnsaved(){ return RZ.rows.some(function(r){ return (r.name||'').trim() && !r.src; }); }
+/* anything typed, removed, imported or added here that is not saved yet (putting a value back is not a change) */
+function rzHasUnsaved(){
+  return RZ.removed.length > 0 || RZ.rows.some(function(r){ return r.src && r._o ? rzChanged(r).length > 0 || r.src.slot !== r.slot : !!((r.name||'')+(r.phone||'')+(r.notes||'')).trim(); });
+}
 function rzGoDate(d){
   if(!d) return;
-  if(rzHasUnsaved() && !confirm('Unsaved new rows will be lost. Switch day anyway?')){
+  if(rzHasUnsaved() && !confirm('Unsaved changes will be lost. Switch day anyway?')){
     document.getElementById('rz-date').value = RZ.date; return;
   }
   RZ.date = d; RZ.removed = []; rzLoad();
@@ -5205,7 +5377,7 @@ function rzGoDate(d){
 /* switch the popup (and the whole app) to the other location */
 function rzGoLoc(l){
   if(l === RZ.loc) return;
-  if(rzHasUnsaved() && !confirm('Unsaved new rows will be lost. Switch location anyway?')) return;
+  if(rzHasUnsaved() && !confirm('Unsaved changes will be lost. Switch location anyway?')) return;
   RZ.loc = l; RZ.removed = [];
   setLocation(l);          /* header + board follow, so nothing is ever entered under the wrong spa */
   rzLoad();
@@ -5418,7 +5590,7 @@ function shotApply(o){
   if(!o.name && !o.phone){ toast('⚠ No client found in that screenshot — use the Vagaro appointment popup or the Book Appointment window'); return; }
   if(o.date && o.date !== RZ.date){
     if(!confirm('This screenshot is for ' + fmtDate(o.date) + ', but the roster shows ' + fmtDate(RZ.date) + '.\nSwitch to ' + fmtDate(o.date) + ' and fill it there?')) return;
-    if(rzHasUnsaved() && !confirm('Unsaved new rows will be lost. Switch day anyway?')) return;
+    if(rzHasUnsaved() && !confirm('Unsaved changes will be lost. Switch day anyway?')) return;
     RZ.date = o.date; RZ.removed = []; rzLoad(); RZ.after = function(){ shotApply(o); }; return;
   }
   if(RZ.syncing){ RZ.after = function(){ shotApply(o); }; return; }
@@ -5494,7 +5666,7 @@ function rzRowHtml(r,i){
       + '<button class="rz-del" onclick="rzDel('+i+')">×</button>'
       + '<span class="rz-mt">'                                  /* phone only: one-tap Face/Body and language toggles */
         + '<button type="button" class="rz-tg" title="Face / Body — tap to switch" onclick="rzSet('+i+',\'type\',\''+(r.type==='Body'?'Face':'Body')+'\');rzRender()">'+(r.type==='Body'?'💪':'🧖')+'</button>'
-        + '<button type="button" class="rz-tg" title="Language — tap to switch" onclick="rzSet('+i+',\'lang\',\''+(r.lang==='ES'?'EN':'ES')+'\');rzRender()">'+(r.lang==='ES'?'🇪🇸':'🇺🇸')+'</button>'
+        + '<button type="button" class="rz-tg" title="Language — tap to switch" onclick="rzSet('+i+',\'lang\',\''+(r.lang==='ES'?'EN':'ES')+'\');rzRender()">'+(r.lang==='ES'?'ES':'EN')+'</button>'
         + (lsugOf(r.lx) && !/#LLOCK/.test(r.lx||'') && lsugOf(r.lx) !== r.lang ? '<b class="lsug" title="Suggested from this client’s messages — tap to use it" onclick="rzLsug('+i+')">?'+lsugOf(r.lx)+'</b>' : '')
       + '</span>'
       + '<button type="button" class="rz-nb'+(String(r.notes||'').trim()?' has':'')+'" title="Notes" aria-label="Show / hide notes" onclick="rzNotes('+i+')">📝</button>'
@@ -5901,7 +6073,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.9';
+var HUB_EXPECTED_SERVER = '0.1.9.0';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6855,7 +7027,7 @@ function cardToPng(html){
   return loadH2C().then(function(){
     var host = document.createElement('div');
     host.style.cssText = 'position:absolute;left:-12000px;top:0;width:960px;padding:14px;background:#fff';
-    host.innerHTML = html; document.body.appendChild(host);
+    host.className = 'noico'; host.innerHTML = html; document.body.appendChild(host);
     var target = host.firstElementChild || host;
     return window.html2canvas(target, {scale:2, backgroundColor:'#ffffff', logging:false}).then(function(canvas){
       document.body.removeChild(host); return canvas.toDataURL('image/png').split(',')[1];
@@ -7724,7 +7896,7 @@ function renderSched(){
   var box = document.getElementById('sched-list'); if(!box) return;
   var st = document.getElementById('sched-status');
   if(!online()){ box.innerHTML = '<div class="imp-note">Scheduled messages need the connected (online) mode.</div>'; return; }
-  if(st) st.textContent = SCHED.err ? '⚠ offline · showing last data' : SCHED.last ? 'updated '+hhmm() : 'loading…';
+  if(st) st.textContent = SCHED.err ? '⚠ offline · showing last data' : SCHED.last ? 'updated '+hh12() : 'loading…';
   var groups = schedGroups(), pendTotal = 0;
   if(!groups.length){ box.innerHTML = '<div class="imp-note">Nothing scheduled. Open a <b>Start sending</b> queue → <b>⚡ Send / schedule via GHL</b> → <b>🕒 Schedule…</b></div>'; document.getElementById('sched-count').textContent = ''; schedMob(0); return; }
   var html = '';
@@ -8280,7 +8452,7 @@ function qrSend(i){
       var res = (d.results||[])[0] || {status:'unknown'};
       if(res.status === 'sent'){
         var k = rpKey(g); (RPL.local[k] = RPL.local[k] || []).push({d:'out', t:new Date().toISOString(), text:text, by:AGENT||'agent', isNew:false});
-        q.text = ''; q.tpl = ''; q.dirty = false; q.open = false; q.ok = '✓ Sent '+hhmm();
+        q.text = ''; q.tpl = ''; q.dirty = false; q.open = false; q.ok = '✓ Sent '+hh12();
         rpSeen(i); toast('Reply sent to '+e.client);
         setTimeout(loadReplies, 4000);
         renderReplies();
@@ -8387,8 +8559,8 @@ function renderReplies(){
   if(!online()){ box.innerHTML = '<div class="imp-note">Replies need the connected (online) mode.</div>'; return; }
   var sTxt = RPL.err === 'key' ? '🔑 key missing or wrong'
            : RPL.err === 'offline' ? '⚠ offline · showing last data'
-           : RPL.lastSync ? 'checked ' + hhmm() + ' · GHL last read ' + (RPL.server.lastSync ? rpAgo(RPL.server.lastSync) : 'never') : 'loading…';
-  if(!RPL.err && RPL.lastSync) sTxt = '⏱ checked ' + hhmm() + ' · GHL ' + (RPL.server.lastSync ? rpAgo(RPL.server.lastSync) : 'never');
+           : RPL.lastSync ? 'checked ' + hh12() + ' · GHL last read ' + (RPL.server.lastSync ? rpAgo(RPL.server.lastSync) : 'never') : 'loading…';
+  if(!RPL.err && RPL.lastSync) sTxt = '⏱ checked ' + hh12() + ' · GHL ' + (RPL.server.lastSync ? rpAgo(RPL.server.lastSync) : 'never');
   if(st) st.textContent = sTxt;
   document.getElementById('rp-toggle').textContent = RPL.showAll ? '📋 All' : '🆕 New only';
   var html = '';
@@ -8477,9 +8649,10 @@ function refreshReplies(){ if(MGR) return;
 function normPhone(v){ var d=String(v||'').replace(/\D/g,''); if(d.length===11 && d.charAt(0)==='1') d=d.slice(1); return d.length===10 ? d : ''; }
 function fmtPhone(d){ d=String(d||''); return d.length===10 ? '('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6) : d; }
 function dnoteTxt(m){ return (m.phone ? '☎ '+fmtPhone(m.phone)+(m.plain?' · ':'') : '')+m.plain; }
+var NOPH = '<span class="nophone" title="No phone: this client cannot get texts">No phone</span>';
 function dnoteHtml(m){
-  if(MGR) return (m.phone ? '<span class="dphone mg">☎ '+fmtPhone(m.phone)+'</span>'+(m.plain?' · ':'') : '')+esc(m.plain);
-  return (m.phone ? '<a class="dphone" href="#" title="Open the conversation in GoHighLevel" data-ph="'+esc(m.phone)+'" onclick="openConv(this.dataset.ph);return false">☎ '+fmtPhone(m.phone)+'</a>'+(m.plain?' · ':'') : '')+esc(m.plain);
+  if(MGR) return (m.phone ? '<span class="dphone mg">☎ '+fmtPhone(m.phone)+'</span>' : NOPH)+(m.plain?' · ':'')+esc(m.plain);
+  return (m.phone ? '<a class="dphone" href="#" title="Open the conversation in GoHighLevel" data-ph="'+esc(m.phone)+'" onclick="openConv(this.dataset.ph);return false">☎ '+fmtPhone(m.phone)+'</a>' : NOPH)+(m.plain?' · ':'')+esc(m.plain);
 }
 /* Day Board phone → the client's GHL conversation (same link as "Open chat ↗" in Replies).
    Uses the conversation id the Replies tab already has; otherwise asks the server to find it by phone. */
@@ -8712,7 +8885,7 @@ function rzSaveNext0(){
   d.setDate(d.getDate()+1);
   RZ.date = ymd(d); RZ.removed = []; rzLoad();
 }
-function rzSaveClose(){ rzWhenSynced(function(){ rzFreshCheck(function(){ if(rzSave()) closeRoster(); }); }); }
+function rzSaveClose(){ rzWhenSynced(function(){ rzFreshCheck(function(){ if(rzSave()) closeRoster(true); }); }); }
 /* small non-blocking confirmation instead of alert() */
 function toast(msg){
   var t = document.getElementById('toast');
@@ -8721,7 +8894,9 @@ function toast(msg){
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ t.className = 'toast'; }, 3200);
 }
-function closeRoster(){ RZ.after = null; document.getElementById('roster-modal').classList.remove('open'); }
+function closeRoster(saved){
+  if(!saved && byId('roster-modal').classList.contains('open') && rzHasUnsaved() && !confirm('Unsaved changes — discard them?')) return;
+  RZ.dirty = false; RZ.after = null; document.getElementById('roster-modal').classList.remove('open'); }
 
 /* ================================================================
    5) REPORT
@@ -9330,7 +9505,7 @@ function msgSend(){
   }).catch(function(){ return {status:'error', detail:'No answer from the server — the text may have been sent. Check the SENT sheet before retrying.'}; })
   .then(function(res){
     MSGSEND.busy = false; res = res || {status:'error', detail:'cancelled'};
-    MSGSEND.note = res.status === 'sent' ? '✓ Sent to '+c.client+' · '+hhmm()
+    MSGSEND.note = res.status === 'sent' ? '✓ Sent to '+c.client+' · '+hh12()
       : res.status === 'duplicate' ? 'Already sent today — nothing was sent.'
       : res.status === 'dnd' ? 'The client opted out (DND) — nothing was sent.'
       : res.status === 'no_contact' ? 'Not found in GHL and the contact could not be created — nothing was sent. '+(res.detail||'')
@@ -9968,11 +10143,11 @@ function verCheck(d){
     .catch(function(){}).then(function(){ UPD.busy = false; });
 }
 function appReload(clean){
-  var draft = [].some.call(document.querySelectorAll('.qr-box textarea'), function(t){ return t.value.trim(); }) || (byId('roster-modal').classList.contains('open') && RZ.dirty);
+  var draft = [].some.call(document.querySelectorAll('.qr-box textarea'), function(t){ return t.value.trim(); }) || (byId('roster-modal').classList.contains('open') && rzHasUnsaved());
   if(draft && !confirm('You have text or roster changes that are not sent or saved. Reload anyway?')) return;
   var b = byId('upd-bar'), done = false, go = function(){ if(!done){ done = true; location.reload(); } };
   if(!clean){ go(); return; }
-  b.disabled = true; b.textContent = '✨ Actualizando…';
+  b.disabled = true; b.textContent = '✨ Updating…';
   setTimeout(go, 2500);                                        /* never waits longer than this */
   var own = /(^|\.)github\.io$/i.test(location.hostname), jobs = [];   /* inside GHL the caches belong to the website: not touched */
   if(own){
@@ -10071,7 +10246,7 @@ function mrPaint(){
   /* 6) live: WA Bridge, Telegram, Report pictures (0.1.8.1) — server cache only; an older server sends no d.bridge → no pills */
   if(d.bridge) mrBridge(d.bridge, pill);
   var ms = mRunSum(pills, known);                          /* phone: one pill that opens the list (.mr-sum / .mr-x are hidden on PC) */
-  el.innerHTML = '<button type="button" class="mr-sum '+ms.cls+'" aria-expanded="'+M_RUN+'" onclick="mRunTgl()">'+ms.txt+' <em>▾</em></button><div class="mr-list"><div class="mr-in"><span class="mr-h">✅ Morning run</span>' + ms.extra + pills.join('') + '</div></div>';
+  el.innerHTML = '<button type="button" class="mr-sum '+ms.cls+'" aria-expanded="'+M_RUN+'" onclick="mRunTgl()">'+(isMobile() ? ms.txt : ms.txt.replace('System OK', 'Morning run OK'))+' <em>▾</em></button><div class="mr-list"><div class="mr-in"><span class="mr-h">✅ Morning run</span>' + ms.extra + pills.join('') + '</div></div>';
   el.classList.toggle('mopened', M_RUN);
   el.style.display = '';
 }
