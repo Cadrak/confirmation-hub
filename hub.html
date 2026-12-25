@@ -408,7 +408,7 @@ html.mgr .drow .dname:hover{text-decoration:none;color:inherit}
 .sq-empty .big{font-size:40px;margin-bottom:8px}
 
 /* ROSTER ENTRY */
-.rz-grid{display:grid;grid-template-columns:1.2fr 96px 78px 62px 68px 110px 118px 1fr 132px 30px;gap:6px;align-items:center;margin-bottom:7px}
+.rz-grid{display:grid;grid-template-columns:1.2fr 96px 78px 62px 82px 110px 118px 1fr 132px 30px;gap:6px;align-items:center;margin-bottom:7px}
 .rz-locsw{border-color:#cfe3e2}
 .rz-locsw button{color:var(--gray);padding:6px 16px}
 .rz-locsw button.active{background:var(--dark);color:#fff}
@@ -1187,7 +1187,7 @@ button.sqp{cursor:pointer}
   .ttask.current{animation:none}
 }
 /* ===== v2.3.41: dark mode · keyboard · swipe · undo · health pill · search ===== */
-/* dark mode = real colours on the phone and, since 0.1.8.8, on the PC too (see mDark) */
+/* dark mode = real colours on the phone and, since 0.1.8.9, on the PC too (see mDark) */
 html.dark #lock .lock-box{filter:invert(.92) hue-rotate(180deg)}
 html.dark #lock .lock-box img{filter:invert(1) hue-rotate(180deg)}
 @media(min-width:761px){.drow.kbsel{outline:2px solid var(--primary);outline-offset:-2px;background:var(--primary-soft)}}
@@ -1754,7 +1754,7 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   html.dark #rep-body{--light:#f7fcfc;--dark:#1c2b33;--gray:#5f7077;--primary-dark:#12a8a5;--primary-soft:#e6f9f8;--green:#e7f6e7;--orange:#fff3e0;--red:#fdecea;--blue:#e3f0fd;--purple:#f0e6f6;color:#1c2b33;color-scheme:light;background:#fff;border-radius:14px;padding:8px}
 }
 /* ================================================================
-   0.1.8.8 — PC REDESIGN (>760px) · Andres F
+   0.1.8.9 — PC REDESIGN (>760px) · Andres F
    Left sidebar (the same header + tabs, placed in a column) · client drawer · 4 KPIs · "now" line · real dark colours.
    Never touch the bare report card classes here: scope to #tab-*, #weekgrid, header or .modal-bg.
    ================================================================ */
@@ -1896,6 +1896,10 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   #settings-modal .asw.on{background:#1FC8C4}
   #settings-modal .asw.on i{transform:translateX(18px)}
   #settings-modal .asw:focus-visible{outline:2px solid #1FC8C4;outline-offset:2px}
+  /* ---- roster editor ---- */
+  #roster-modal .modal.wide{max-width:min(1320px,96vw);width:100%}
+  #roster-modal .dep-cell .dep{flex:0 0 34px;width:34px}
+  #roster-modal .dep-cell .rz-new{flex:0 0 32px;width:32px;min-width:32px;height:32px}
   /* ---- client drawer: the board stays usable on the left ---- */
   .modal-bg.drawer{justify-content:flex-end;align-items:stretch;padding:0;background:rgba(15,25,31,.14);pointer-events:none}
   .modal-bg.drawer > .modal{pointer-events:auto;width:440px;max-width:calc(100vw - var(--sbw));max-height:none;height:100%;border-radius:16px 0 0 16px;padding:22px 22px 0;box-shadow:-12px 0 40px rgba(15,25,31,.2);animation:drwin .24s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
@@ -1917,7 +1921,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
   body:has(.modal-bg.drawer.open) #board .drow > .blockbtn.ed{grid-column:7}
   body:has(.modal-bg.drawer.open) #board .drow > .rtool{grid-column:6}
   body:has(.modal-bg.drawer.open) #board .drow > .mgrnote{grid-column:6/8}
-  body:has(.modal-bg.drawer.open) :is(#tab-board .avail,#kpis .kpi:first-child em){display:none}
+  body:has(.modal-bg.drawer.open) #tab-board > :not(#board):not(.board){margin-right:-440px}
 }
 @media(min-width:761px) and (prefers-reduced-motion:reduce){ .modal-bg.drawer > .modal{animation:none} header *,#board .drow{transition:none!important} }
 /* real dark on the PC (same colours as the phone; mDark() writes the rest) */
@@ -1979,7 +1983,7 @@ html.noleads:not(.mgr) #tab-btn-leads{display:none!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.1.8.8">Confirmation Hub <span class="hver">0.1.8.8</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.1.8.9">Confirmation Hub <span class="hver">0.1.8.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3413,7 +3417,7 @@ function renderQuickBar(pend){
 function mAct(m, r, slot, i){
   if(MGR) return '';
   var k = slot+'|'+i, b = function(st, label, cls){ return '<button type="button" class="'+(cls||'')+'" onclick="quickStatus(\''+k+'\',\''+st+'\')">'+label+'</button>'; }, h = '';
-  if(r.status === 'Confirmed' || r.status === 'No confirmation required') h = b('Showed','Showed','ma-ok') + b('No-show','No-show');
+  if(r.status === 'Confirmed' || r.status === 'No confirmation required') h = !apptDue(slot) ? '' : b('Showed','Showed','ma-ok') + b('No-show','No-show');
   else if(DONE_STATUSES.indexOf(r.status) === -1 && !offBook(r.status)) h = b('Confirmed','✓ Confirm','ma-ok') + (r.status === 'Left VM' ? '' : b('Left VM','Left VM'));
   var q = !h;                                              /* finished client: only the contact buttons, wider */
   if(m.phone) h += '<button type="button" class="ma-i" aria-label="Open in GHL" onclick="openConv(\''+esc(m.phone)+'\')">'+mSvg('chat')+'GHL</button><a class="ma-i" href="tel:+1'+esc(m.phone)+'" aria-label="Call '+esc(r.client)+'">'+mSvg('call')+'Call</a>';
@@ -3517,6 +3521,7 @@ function renderBoard(){
 function sel(opts, val, cls, slot, i, field, blank){
   /* a value that was removed from the list later still shows on its row */
   if(MGR && field === 'status') opts = opts.filter(function(o){ return MGR_ST.indexOf(o) !== -1; });
+  if(field === 'status') opts = opts.filter(function(o){ return !stFuture(o, val); });
   if(val && opts.indexOf(val) === -1) opts = opts.concat([val]);
   return '<select class="'+cls+'" onchange="edit(\''+slot+'\','+i+',\''+field+'\', this.value)">'
     + opts.map(function(o){ return '<option value="'+esc(o)+'"'+(o===val?' selected':'')+'>'+esc(o||blank)+'</option>'; }).join('')
@@ -4189,6 +4194,7 @@ function stSheet(slot, i){
   var r = rows[slot+'|'+i]; if(!r || !(r.client||'').trim()) return;
   M_ST = {slot:slot, i:i, client:r.client, date:bdate(), loc:LOC_ID};
   var opts = STATUSES.filter(function(o){ return !MGR || MGR_ST.indexOf(o) !== -1; }), cur = r.status || '';
+  opts = opts.filter(function(o){ return !stFuture(o, cur); });
   if(cur && opts.indexOf(cur) === -1) opts = opts.concat([cur]);
   M_ST.opts = opts;
   mSheet(r.client, fmtDate(bdate())+' · '+fmtTime(slot), '<div class="ss-g">'
@@ -4298,7 +4304,7 @@ function mDark(){
 }
 if(MOB_MQ && MOB_MQ.addEventListener) MOB_MQ.addEventListener('change', function(){ mDark(); mHdr(); });
 /* ================================================================
-   0.1.8.8 — PC APP (>760px) · Andres F
+   0.1.8.9 — PC APP (>760px) · Andres F
    Sidebar · KPIs · "now" line · client drawer · Lead View switch (this device) · clean print.
    ================================================================ */
 function sbApply(){                       /* stored choice, or collapsed by itself on narrow windows */
@@ -4347,7 +4353,14 @@ function nowLine(){
     if((r.status === 'Showed' || r.status === 'No-show') && m >= slotMins(k.split('|')[0]) + 60) el.classList.add('past-done');
   });
 }
-setInterval(function(){ if(TAB === 'board' && !document.hidden) nowLine(); }, 30000);
+setInterval(function(){
+  if(TAB !== 'board' || document.hidden) return;
+  nowLine();
+  if(isMobile() && !SW && pendingEdits === 0 && bdate() === todayMiami()){        /* phone: Showed / No-show appear when the time comes */
+    var n = SLOTS[LOC_ID].filter(apptDue).length; if(n !== DUE_N){ if(DUE_N !== -1) renderBoard(); DUE_N = n; }
+  }
+}, 30000);
+var DUE_N = -1;
 /* ---- drawer: history / message / reschedule of a client, opened from the Day Board ---- */
 function drwOpen(id){ var m = byId(id), on = !isMobile() && (id === 'client-modal' || TAB === 'board'); m.classList.toggle('drawer', on); if(on) drwClose(id); }
 function drwClose(but){ ['client-modal','msg-modal','rsx-modal'].forEach(function(x){ var m = byId(x); if(x !== but && m.classList.contains('drawer')) m.classList.remove('open'); }); }
@@ -5249,10 +5262,11 @@ function rzChanged(r){                        /* fields this editor row changed 
   if(now.lx !== r._o.lx && out.indexOf('lang') === -1) out.push('lang');
   return out;
 }
+function rzTwoSpas(){ var b = byId("rz-loc-s"); return !!b && getComputedStyle(b).display !== "none"; }
 function rzSubText(n, loc){
   document.getElementById('rz-sub').innerHTML =
     '<span class="rz-subd">' + esc(LOC_NAME[loc] + ' · ' + n + ' client' + (n===1?'':'s') + ' on this day'
-    + ' — switch location above to fill the other spa') + '</span><span class="rz-subm">' + n + ' client' + (n===1?'':'s') + '</span>';
+    + (rzTwoSpas() ? ' — switch location above to fill the other spa' : '')) + '</span><span class="rz-subm">' + n + ' client' + (n===1?'':'s') + '</span>';
 }
 function rzFill(all, loc){
   RZ.loadedAt = Date.now();
@@ -5887,7 +5901,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.1.8.8';
+var HUB_EXPECTED_SERVER = '0.1.8.9';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8702,7 +8716,7 @@ function rzSaveClose(){ rzWhenSynced(function(){ rzFreshCheck(function(){ if(rzS
 /* small non-blocking confirmation instead of alert() */
 function toast(msg){
   var t = document.getElementById('toast');
-  t.textContent = '✓ ' + msg;
+  t.textContent = (/^⚠/.test(msg) ? '' : '✓ ') + msg;
   t.className = 'toast show';
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ t.className = 'toast'; }, 3200);
@@ -9391,7 +9405,7 @@ function fitHeader(){
   var h = document.querySelector('header');
   if(!h) return;
   var fixed = window.getComputedStyle(h).position === 'fixed';
-  document.body.style.paddingTop = fixed && isMobile() ? (h.offsetHeight + 'px') : '0';      /* 0.1.8.8: on the PC the header is the left sidebar */
+  document.body.style.paddingTop = fixed && isMobile() ? (h.offsetHeight + 'px') : '0';      /* 0.1.8.9: on the PC the header is the left sidebar */
 }
 window.addEventListener('resize', fitHeader);
 window.addEventListener('load', fitHeader);
@@ -9839,12 +9853,20 @@ function undoShow(msg, fn){
   clearTimeout(UNDO.t); UNDO.t = setTimeout(function(){ b.classList.remove('show'); UNDO.fn = null; }, 6000);
 }
 function undoRun(){ var f = UNDO.fn; UNDO.fn = null; byId('undo-bar').classList.remove('show'); if(f) f(); }
+/* 0.1.8.9: Showed / No-show only make sense once the appointment time has come (Miami) */
+var ST_AFTER = {'Showed':1, 'No-show':1};
+function apptDue(slot){
+  var d = bdate(), t = todayMiami(); if(d !== t) return d < t;
+  var n = miamiNow(); return n.getHours()*60 + n.getMinutes() >= slotMins(String(slot));
+}
+function stFuture(o, cur){ return !!ST_AFTER[o] && o !== cur && bdate() > todayMiami(); }     /* not offered on future days */
 function quickStatus(k, st){
   if(MGR || !k) return;
   var p = k.split('|'), slot = p[0], idx = +p[1], r = rows[slot+'|'+idx];
   if(!r || !(r.client||'').trim() || r.blocked) return;
   var old = r.status || '';
   if(old === st){ toast(r.client+' is already '+st); return; }
+  if(ST_AFTER[st] && !apptDue(slot)){ toast('⚠ '+st+' is available from the appointment time ('+(bdate() > todayMiami() ? fmtDate(bdate())+' · ' : '')+fmtTime(slot)+')'); return; }
   edit(slot, idx, 'status', st);
   undoShow(r.client+' → '+st, function(){ edit(slot, idx, 'status', old); });
 }
