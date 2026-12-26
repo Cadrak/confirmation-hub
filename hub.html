@@ -2263,7 +2263,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.0.9"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.0.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.1.0"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.1.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6328,7 +6328,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.0.9';
+var HUB_EXPECTED_SERVER = '0.2.1.0';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -6971,8 +6971,9 @@ function renderWab(){
         + (c.snOn === undefined ? '' : wabSw('snOn','Auto-note in Vagaro when confirmation SMS is sent','auto-note','','','When the Hub sends a text asking to confirm, the client\'s NR appointment gets a note in Vagaro: same day, day before or 2 days before confirmation sent. Never changes the status. You only get a message if something fails.'))
         + wabSw('vkOn','Auto Vagaro Check','Vagaro check','','','Compares today and tomorrow, every day. You only get a message when something does not match; nothing changes until you press its button in Telegram.')
         + '<div class="set-note" id="wab-vk"'+(c.vkOn?'':' style="display:none"')+'>'+wabVk(c)+'</div>'
-        + wabSw('scOn','Auto Show/No-show check','Show/No-show check','','','Proposes Showed or No-show for today\'s clients still in Confirmed, every day. You only get a message when there is something to change; nothing changes until you press the button in Telegram.')
-        + '<div class="set-note" id="wab-sc"'+(c.scOn?'':' style="display:none"')+'>'+wabSc(c)+'</div>' : '')
+        + wabSw('scOn','Auto Show/No-show check','Show/No-show check','','','Checks Showed or No-show for today\'s clients still in Confirmed, 5 min before each report and at closing.')
+        + '<div class="set-note" id="wab-sc"'+(c.scOn?'':' style="display:none"')+'>'+wabSc(c)+'</div>'
+        + wabSw('scAuto','Auto-save Show/No-show','Auto-save Show/No-show','','','Saves Showed and No-show straight into the Hub as soon as the check runs (no Telegram button needed). Turn OFF to approve manually in Telegram.') : '')
       + '</div>';
   }
   h += '<div class="set-row" style="margin-top:12px"><button class="btn primary sm" onclick="wabSave()">Save</button></div>';
@@ -7012,7 +7013,7 @@ function wabSave(){
   WAB.busy = true;
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey({action:'wacfgset', agent:AGENT,
     cfg:{on:c.on, group:String(c.group).trim(), shotOn:c.shotOn, followReports:!!c.followReports, schedule:c.schedule, days:c.days, ttl:Number(c.ttl),
-      mrOn:c.mrOn, mrTime:c.mrTime, mrDays:c.mrDays, ssOn:c.ssOn, ssTime:c.ssTime, acOn:c.acOn, snOn:c.snOn, scOn:c.scOn, vkOn:c.vkOn}}))})
+      mrOn:c.mrOn, mrTime:c.mrTime, mrDays:c.mrDays, ssOn:c.ssOn, ssTime:c.ssTime, acOn:c.acOn, snOn:c.snOn, scOn:c.scOn, scAuto:c.scAuto, vkOn:c.vkOn}}))})
     .then(function(r){ return r.json(); })
     .then(function(d){
       WAB.busy = false;
