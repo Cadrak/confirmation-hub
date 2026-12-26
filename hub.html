@@ -2263,7 +2263,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.0.8"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.0.8</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.0.9"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.0.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -3399,7 +3399,7 @@ function syncFromSheet(date, loc){
       });
       writeLocal(date, loc, obj);
       if(d.settings && d.settings.SOURCES) applySources(String(d.settings.SOURCES).split(','));
-      if(d.settings) holSet(d.settings.HOLIDAY_MODE, d.settings.HOLIDAY_UNTIL);      /* 0.1.8.3 */
+      if(d.settings) { holSet(d.settings.HOLIDAY_MODE, d.settings.HOLIDAY_UNTIL); APPCFG.weekendMode = String(d.settings.WEEKEND_MODE || 'false'); }      /* 0.1.8.3 / 0.2.0.9 */
       if(d.settings) setReviewOn(d.settings.REVIEW_BTN);      /* v2.3.78: ⭐ Review stays hidden until SETTINGS → REVIEW_BTN = true */
       return obj;
     });
@@ -6328,7 +6328,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.0.8';
+var HUB_EXPECTED_SERVER = '0.2.0.9';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -7204,12 +7204,21 @@ function spaDepSave(){
 }
 function renderHoliday(){
   var el = byId('settings-holiday'); if(!el) return;
-  var h = APPCFG.holiday || {}, on = holOn();
+  var h = APPCFG.holiday || {}, on = holOn(), wk = /^(true|on)$/i.test(String(APPCFG.weekendMode || '').trim());
   el.innerHTML = '<div class="set-row"><span class="set-pill '+(on?'st-conf':'st-bad')+'">'+(on ? 'Holiday mode is ON' : 'Holiday mode is OFF')+'</span>'
     + '<button class="start-btn'+(on?' on':'')+'" onclick="holToggle()">'+(on ? '⛔ Turn holiday mode OFF' : '🗓️ Turn holiday mode ON')+'</button></div>'
     + '<div class="set-row" style="margin-top:8px"><label for="hol-until"><b>Auto-off after</b></label> <input type="date" id="hol-until" min="'+todayMiami()+'" value="'+(on ? esc(h.until||'') : '')+'"'+(on ? ' onchange="holUntil()"' : '')+'>'
     + (on && h.until ? ' <button class="btn ghost sm" onclick="byId(\'hol-until\').value=\'\';holUntil()">No end date</button>' : '')+'</div>'
-    + '<div class="set-note" style="margin-top:6px">The “2 days before” and day-before texts say the team is off for the holiday. A clear YES still sets the client Confirmed here and in Vagaro, but no text goes back. The date is the last day it stays ON (Miami); empty = until you turn it off.</div>';
+    + '<div class="set-note" style="margin-top:6px">The “2 days before” and day-before texts say the team is off for the holiday. A clear YES still sets the client Confirmed here and in Vagaro, but no text goes back. The date is the last day it stays ON (Miami); empty = until you turn it off.</div>'
+    + '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'
+    + '<div class="set-row"><span class="set-pill '+(wk?'st-conf':'st-bad')+'">'+(wk ? 'Weekend mode is ON' : 'Weekend mode is OFF')+'</span>'
+    + '<button class="start-btn'+(wk?' on':'')+'" onclick="wkToggle()">'+(wk ? '✅ Turn weekend mode OFF' : '🏖️ Turn weekend mode ON')+'</button></div>'
+    + '<div class="set-note" style="margin-top:6px"><b>ON:</b> weekend behavior (no Saturday automatic texts, no automatic replies). <b>OFF:</b> weekends work like any regular weekday (all automatic texts &amp; replies run normally).</div>';
+}
+function wkToggle(){
+  var wk = !(/^(true|on)$/i.test(String(APPCFG.weekendMode || '').trim()));
+  if(!confirm(wk ? 'Turn ON weekend mode?\n\nWeekends will skip Saturday auto texts and automatic replies.' : 'Turn OFF weekend mode?\n\nWeekends will run all automatic texts & replies like any regular weekday.')) return;
+  saveAppSetting('WEEKEND_MODE', String(wk), true).then(function(ok){ if(!ok) return; APPCFG.weekendMode = String(wk); try{ localStorage.setItem('solea_appcfg', JSON.stringify(APPCFG)); }catch(e){} renderHoliday(); toast('Weekend mode is now '+(wk ? 'ON' : 'OFF')); });
 }
 function holSave(pairs, msg){
   return pairs.reduce(function(p, x){ return p.then(function(ok){ return ok && saveAppSetting(x[0], x[1], true); }); }, Promise.resolve(true))
@@ -10566,6 +10575,7 @@ function mrPaint(){
   var tip = '9:00 same day: '+g[0]+' · 9:30 day before: '+g[1]+' · 10:00 two days before: '+g[2];
   if(!known) pill('n', '📤 Auto texts …', '', 'sys');
   else if(d.sending && d.sending.enabled === false) pill('n', '📤 Auto texts paused', 'Sending is switched OFF on the server. '+tip, 'sys');
+  else if(!m.pfOn || !m.pfDay) pill('n', '📤 Auto texts off', 'No automatic confirmation texts today (not a send day). '+tip, 'sys');
   else if(tot) pill('g', '📤 Auto texts '+g.join(' · '), tip, 'sys');
   else if(nm < 9*60) pill('n', '📤 Auto texts 9:00', 'First automatic texts at 9:00 AM Miami.', 'sys');
   else if(nm >= 10*60+15) pill('y', '📤 Auto texts 0 sent', 'No automatic texts recorded today. '+tip, 'sys');
