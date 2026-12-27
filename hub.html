@@ -2231,6 +2231,113 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
   #tab-leads .lv-wrap td{font-size:13px}
 }
 @media(max-width:374px){ .lv-fil{flex-wrap:wrap;gap:0} .lv-fil .utabs{flex:1 1 100%} .lv-who{margin-left:auto} .lv-who span{display:inline} }
+/* ================================================================
+   0.2.2.0 — Wide Screen Command Center (≥ 1650px only; split-screen < 1650px untouched) · Andres F
+   ================================================================ */
+#ws-panel{display:none}
+.ws-cfg-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ws-cfg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #e3edef;border-radius:11px;background:#f8fbfc}
+.ws-cfg-row.dim{opacity:.55}
+.ws-cfg-row b{display:block;font-size:13px;color:var(--dark)}
+.ws-cfg-row small{display:block;font-size:11.5px;color:var(--gray)}
+.ws-cmd-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ws-cmd-chk{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #d7e4e7;border-radius:9px;background:#fff;font-size:12px;font-weight:600;color:var(--dark);cursor:pointer;user-select:none}
+.ws-cmd-chk:has(input:checked){background:var(--primary-soft);border-color:#1FC8C4;color:#0b5f5d}
+.ws-cmd-chk input{accent-color:#1FC8C4;margin:0}
+html.dark .ws-cfg-row{background:#131f26;border-color:#263742}
+html.dark .ws-cmd-chk{background:#131f26;border-color:#263742;color:#dce8eb}
+html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-color:#1FC8C4;color:#7ef2ef}
+@media(min-width:1650px){
+  html{--sbw:250px}
+  html.sb-min{--sbw:64px}
+  .hub-root > .container{max-width:1920px;padding:0 32px 32px}
+  .brand img{height:42px;width:154px}
+  .sb-sub{font-size:13px}
+  .brand small.sync{font-size:11.5px}
+  .tabs button,.tabs .m-only#m-settings{min-height:46px;font-size:14.5px;padding:0 14px;gap:12px}
+  .tabs .mi{flex:0 0 22px}
+  .tabs .mi svg{width:21px;height:21px}
+  .hctl :is(.hbtn,.hpill){min-height:40px;font-size:13.5px;padding:0 14px}
+  header .clock .time{font-size:16px}
+  header .clock .date{font-size:12px}
+  #tab-board .boardbar .switch button{font-size:15px}
+  #tab-board .boardbar .dpill{font-size:14.5px;min-width:118px}
+  #tab-board .boardbar .btn.sm{min-height:40px;font-size:13.5px;padding:0 14px}
+  #kpis{gap:14px}
+  .kpi{padding:14px 18px}
+  .kpi span{font-size:13.5px}
+  .kpi b{font-size:28px}
+  .kpi em{font-size:13.5px}
+  .bf-chip,.mr-sum{font-size:13px;min-height:34px}
+  #board .slot-head{padding:12px 18px 10px}
+  #board .slot-head .time{font-size:17.5px}
+  #board .slot-head .stat{font-size:13.5px}
+  #board .drow:not(.empty):not(.blocked){grid-template-columns:minmax(260px,1.4fr) 98px 92px 38px minmax(150px,.85fr) 210px 34px 34px;padding:11px 18px;font-size:14.5px}
+  #board .drow .dname .nm{font-size:15px}
+  #board .drow .dtag.src,#board .drow .dtag.dic{font-size:13px}
+  #board .drow .dnote{font-size:13.5px}
+  #board .drow select{font-size:13.5px;padding:8px 10px}
+  html.ws-on:not(.mgr) #tab-board.active{display:grid;grid-template-columns:minmax(0,1fr) 410px;column-gap:24px;align-items:start}
+  html.ws-on:not(.mgr) #tab-board.active > :not(#ws-panel){grid-column:1;min-width:0}
+  html.ws-on:not(.mgr) #ws-panel{display:flex;grid-column:2;grid-row:1 / span 20;position:sticky;top:20px;height:calc(100vh - 40px);flex-direction:column;gap:14px;min-width:0}
+  html.ws-on:not(.mgr) body:has(.modal-bg.drawer.open) #ws-panel{display:none}
+  .ws-card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid #e4ecee;border-radius:16px;box-shadow:0 2px 8px rgba(15,25,31,.05);overflow:hidden}
+  .ws-hd{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #edf2f3;flex:0 0 auto}
+  .ws-hd h3{margin:0;font:700 14.5px/1.2 'Montserrat',sans-serif;color:var(--dark);display:flex;align-items:center;gap:7px}
+  .ws-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e4f7f6;color:#0b6a68;font:700 11.5px 'Montserrat',sans-serif}
+  .ws-hd .ws-act{margin-left:auto;border:0;background:none;color:var(--gray);font-size:12px;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:8px}
+  .ws-hd .ws-act:hover{background:#eef4f5;color:var(--dark)}
+  .ws-body{flex:1 1 auto;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+  .ws-empty{margin:auto;text-align:center;color:var(--gray);font-size:13px;padding:18px 8px}
+  .ws-item{padding:10px 12px;border:1px solid #e7eff1;border-radius:12px;background:#f9fcfd;display:flex;flex-direction:column;gap:5px}
+  .ws-item.hi{border-color:#b7ebe9;background:#f1fbfb}
+  .ws-it-top{display:flex;align-items:center;gap:6px;font-size:13px}
+  .ws-it-top b{color:var(--dark);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ws-it-top span{font-size:11.5px;color:var(--gray);white-space:nowrap;margin-left:auto}
+  .ws-it-txt{font-size:12.5px;color:#334852;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ws-it-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+  .ws-btn{border:1px solid #d5e2e5;background:#fff;color:var(--dark);border-radius:8px;padding:4px 10px;font:600 12px 'Montserrat',sans-serif;cursor:pointer;transition:background .12s,border-color .12s}
+  .ws-btn:hover{border-color:#1FC8C4;background:#f0fbfb}
+  .ws-btn.pri{background:#1FC8C4;border-color:#1FC8C4;color:#10262b;font-weight:700}
+  .ws-btn.pri:hover{background:#19b4b0}
+  .ws-btn.ok{background:#e2f5ea;border-color:#a9dec0;color:#1d6b43}
+  .ws-sec-lbl{font:700 11px/1 'Montserrat',sans-serif;text-transform:uppercase;letter-spacing:.7px;color:var(--gray);margin:4px 2px 0}
+  .ws-pbar{height:7px;border-radius:999px;background:#e8eff1;overflow:hidden;margin-top:4px}
+  .ws-pbar i{display:block;height:100%;border-radius:999px;background:#1FC8C4}
+  .ws-pbar.good i{background:#2ea86b}
+  .ws-pbar.warn i{background:#e6a23c}
+  .ws-day{padding:10px 12px;border:1px solid #e7eff1;border-radius:12px;background:#f9fcfd;cursor:pointer;text-align:left;width:100%;transition:border-color .15s}
+  .ws-day:hover,.ws-day.cur{border-color:#1FC8C4;background:#f1fbfb}
+  .ws-sr{padding:12px;border:1px solid #e4ecee;border-radius:12px;background:#f7fafb;margin-top:4px}
+  .ws-sr-num{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+  .ws-sr-num b{font:800 26px/1.1 'Montserrat',sans-serif;color:var(--dark)}
+  .ws-sr-num span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e2f5ea;color:#1d6b43}
+  .ws-sr-num span.dn{background:#fdeaea;color:#a03636}
+  .ws-auto-row{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;border-bottom:1px solid #eff4f5;font-size:12.5px}
+  .ws-auto-row:last-child{border-bottom:0}
+  .ws-auto-t{font-weight:700;color:var(--dark);white-space:nowrap;min-width:64px;font-variant-numeric:tabular-nums}
+  .ws-auto-det{margin-left:auto;font-size:11.5px;color:var(--gray);text-align:right;white-space:nowrap}
+  .ws-cmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ws-cmd-btn{display:flex;align-items:center;gap:7px;padding:10px 11px;border:1px solid #dce7ea;border-radius:11px;background:#f9fcfd;color:var(--dark);font:600 12.5px/1.25 'Montserrat',sans-serif;cursor:pointer;text-align:left;transition:all .15s}
+  .ws-cmd-btn:hover{border-color:#1FC8C4;background:#eefbfb}
+  .ws-cmd-btn.busy{opacity:.7;pointer-events:none;border-color:#1FC8C4}
+  .ws-cmd-btn.ok{background:#e2f5ea;border-color:#7fd0a3;color:#1d6b43}
+  .ws-qbox{display:flex;gap:6px;margin-top:4px}
+  .ws-qbox input{flex:1;min-width:0;border:1px solid #d5e2e5;border-radius:9px;padding:7px 10px;font-size:12.5px;background:#fff;color:var(--dark)}
+  .ws-bub{padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4;background:#eef3f5;color:#1c2b33;max-width:92%}
+  .ws-bub.out{background:#dcf6f5;color:#0e3e3d;align-self:flex-end}
+  html.dark .ws-card{background:#142129;border-color:#243540}
+  html.dark .ws-hd{border-color:#243540}
+  html.dark .ws-hd h3,html.dark .ws-it-top b,html.dark .ws-sr-num b,html.dark .ws-auto-t{color:#e6eff1}
+  html.dark .ws-item,html.dark .ws-day,html.dark .ws-sr,html.dark .ws-cmd-btn{background:#192831;border-color:#263844;color:#dce8eb}
+  html.dark .ws-item.hi,html.dark .ws-day.cur{background:#183238;border-color:#1FC8C4}
+  html.dark .ws-it-txt{color:#b8cbd1}
+  html.dark .ws-btn{background:#142129;border-color:#2c404d;color:#dce8eb}
+  html.dark .ws-qbox input{background:#101c22;border-color:#2c404d;color:#e6eff1}
+  html.dark .ws-bub{background:#1e303a;color:#dce8eb}
+  html.dark .ws-bub.out{background:#153e42;color:#b8f4f2}
+  html.dark .ws-auto-row{border-color:#22323c}
+}
 </style>
 </head>
 <body>
@@ -2263,7 +2370,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.1.9"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.1.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.0"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2324,6 +2431,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
     <div class="mqb" id="board-quick"></div>
     <div class="bfilt" id="board-filters"></div>
     <div id="board"></div>
+    <aside id="ws-panel" aria-label="Wide screen widgets"></aside>
   </div>
 
   <!-- ============ TIMELINE ============ -->
@@ -2473,6 +2581,10 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
       <div class="set-sec" data-kw="lead view leads tab show hide mostrar ocultar pestaña menu">
         <h3>Lead View</h3>
         <div id="set-leads"></div>
+      </div>
+      <div class="set-sec" data-kw="wide screen panel widgets sidebar telegram commands pantalla completa escritorio">
+        <h3>Wide Screen Panel (PC ≥ 1650px)</h3>
+        <div id="set-wspanel"></div>
       </div>
       <div class="set-sec" data-kw="notifications sound sonido notificaciones alerta pop-up popup alarma chime">
         <h3>Notifications</h3>
@@ -3807,7 +3919,7 @@ function renderBoard(){
   }
   html += '<div class="kb-hint">⌨️ ↑ ↓ pick a client · <b>C</b> Confirmed · <b>V</b> Left VM · <b>S</b> Showed · <b>N</b> No-show · <b>/</b> search · Esc</div>';
   document.getElementById('board').innerHTML = html;
-  kbApply(); swipeTip(); nowLine();
+  kbApply(); swipeTip(); nowLine(); if(typeof wsRender === 'function') wsRender();
 }
 function sel(opts, val, cls, slot, i, field, blank){
   /* a value that was removed from the list later still shows on its row */
@@ -4712,6 +4824,7 @@ function leadsApply(){
   if(el) el.innerHTML = '<div class="set-row" style="align-items:flex-start"><div style="flex:1"><b>Show Lead View tab</b><div class="set-note">Only on this device. OFF hides 🎯 Lead View from the menu.</div></div>'
     + '<button type="button" class="btn ghost sm asw'+(off?'':' on')+'" role="switch" aria-checked="'+(!off)+'" aria-label="Show Lead View tab" onclick="leadsToggle()">'+(off?'OFF':'ON')+'<i></i></button></div>';
   if(leadsOff() && TAB === 'leads') showTab('board');
+  if(typeof wsRenderSettings === 'function') wsRenderSettings();
 }
 function leadsToggle(){ localStorage.setItem('solea_leads_off', localStorage.getItem('solea_leads_off') === '1' ? '0' : '1'); leadsApply(); }
 /* ---- Ctrl+P on the Day Board ---- */
@@ -6328,7 +6441,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.1.9';
+var HUB_EXPECTED_SERVER = '0.2.2.0';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -10759,6 +10872,323 @@ function impOpen(rv){
   meta('apple-mobile-web-app-status-bar-style', 'black');
   if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
+
+/* ================================================================
+   0.2.2.0 — Wide Screen Panel (PC ≥ 1650px): 6 widgets (max 2 active) + Telegram Commands · Andres F
+   ================================================================ */
+var WS_WIDGETS = [
+  { id:'replies',     ico:'💬', name:'Replies & Alerts',       desc:'Unread client SMS with Quick reply & Seen' },
+  { id:'attention',   ico:'⚡', name:'Needs Attention',        desc:'Pending clients, missing $25 deposit & no phone' },
+  { id:'inspector',   ico:'👤', name:'Client Inspector',       desc:'Selected client notes, last SMS & quick text' },
+  { id:'panorama',    ico:'📊', name:'Next 3 Days & Show Rate',desc:'Today / Tomorrow / In 2 Days + weekly NR show rate' },
+  { id:'automations', ico:'🤖', name:'Live Automations (/hoy)',desc:'Today’s automated runs with live 🟢/🔴/⏳ status' },
+  { id:'telegram',    ico:'🚀', name:'Telegram Commands',      desc:'1-click buttons to trigger bot commands in Telegram' }
+];
+var WS_TG_CMDS = [
+  { id:'enviar_reportes',        lbl:'📦 Reportes hoy → WA' },
+  { id:'enviar_reportes_manana', lbl:'📦 Reportes mañana → WA' },
+  { id:'comparar_vagaro',        lbl:'🔎 Vagaro check' },
+  { id:'marcar_show_no_show',    lbl:'🏁 Show / No-show' },
+  { id:'confirmar_en_vagaro',    lbl:'✅ Confirmar Vagaro' },
+  { id:'completar_notas',        lbl:'✨ Completar notas' },
+  { id:'morning_run_vagaro',     lbl:'🌅 Morning Run' },
+  { id:'exportar_vagaro',        lbl:'📥 Exportar Excel' },
+  { id:'importar_drive',         lbl:'🔄 Importar Drive' },
+  { id:'vagaro_ventas_tracker',  lbl:'💰 Ventas Tracker' },
+  { id:'show_rate',              lbl:'📊 Show rate' },
+  { id:'preflight',              lbl:'🛫 Pre-flight SMS' },
+  { id:'estado',                 lbl:'🩺 Estado sistema' },
+  { id:'test_wa',                lbl:'🧪 Probar WA Bridge' },
+  { id:'hoy',                    lbl:'📋 /hoy Telegram' },
+  { id:'silencio',               lbl:'🔕 /silencio' },
+  { id:'feriado',                lbl:'🗓️ /feriado' },
+  { id:'finde',                  lbl:'📅 /finde' }
+];
+var WS_DEF_W = ['replies','attention'];
+var WS_DEF_C = ['enviar_reportes','enviar_reportes_manana','comparar_vagaro','marcar_show_no_show','confirmar_en_vagaro','morning_run_vagaro'];
+var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1 };
+
+function wsGetWidgets(){
+  if(MGR) return [];
+  try{
+    var raw = localStorage.getItem('solea_ws_widgets');
+    if(raw === null) return WS_DEF_W.slice();
+    var arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return WS_DEF_W.slice();
+    return arr.filter(function(id){ return WS_WIDGETS.some(function(w){ return w.id === id; }); }).slice(0, 2);
+  }catch(e){ return WS_DEF_W.slice(); }
+}
+function wsSetWidgets(arr){
+  arr = arr.slice(0, 2);
+  try{ localStorage.setItem('solea_ws_widgets', JSON.stringify(arr)); }catch(e){}
+  wsApplyClass(); wsRenderSettings(); wsRender();
+}
+function wsGetCmds(){
+  try{
+    var raw = localStorage.getItem('solea_ws_tgcmds');
+    if(raw === null) return WS_DEF_C.slice();
+    var arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return WS_DEF_C.slice();
+    return arr.filter(function(id){ return WS_TG_CMDS.some(function(c){ return c.id === id; }); });
+  }catch(e){ return WS_DEF_C.slice(); }
+}
+function wsSetCmds(arr){
+  try{ localStorage.setItem('solea_ws_tgcmds', JSON.stringify(arr)); }catch(e){}
+  wsRenderSettings(); wsRender();
+}
+function wsApplyClass(){
+  var on = !MGR && wsGetWidgets().length > 0;
+  document.documentElement.classList.toggle('ws-on', on);
+}
+function wsToggleWidget(id){
+  var cur = wsGetWidgets(), i = cur.indexOf(id);
+  if(i !== -1){ cur.splice(i, 1); wsSetWidgets(cur); return; }
+  if(cur.length >= 2){ toast('Max 2 widgets active at once — turn one off first'); return; }
+  cur.push(id); wsSetWidgets(cur);
+}
+function wsToggleCmd(id){
+  var cur = wsGetCmds(), i = cur.indexOf(id);
+  if(i !== -1) cur.splice(i, 1); else cur.push(id);
+  wsSetCmds(cur);
+}
+function wsRenderSettings(){
+  var el = byId('set-wspanel'); if(!el) return;
+  if(MGR){ el.innerHTML = ''; return; }
+  var act = wsGetWidgets(), cmds = wsGetCmds();
+  var html = '<div class="set-note">Only on wide PC screens (≥ 1650px). Split-screen stays untouched. Pick up to <b>2 widgets</b> ('+act.length+'/2 active). If only 1 is active, it fills the full height.</div><div class="ws-cfg-list">';
+  WS_WIDGETS.forEach(function(w){
+    var on = act.indexOf(w.id) !== -1, dim = !on && act.length >= 2;
+    html += '<div class="ws-cfg-row'+(dim?' dim':'')+'"><div><b>'+w.ico+' '+esc(w.name)+'</b><small>'+esc(w.desc)+'</small></div>'
+      + '<button type="button" class="btn ghost sm asw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" onclick="wsToggleWidget(\''+w.id+'\')">'+(on?'ON':'OFF')+'<i></i></button></div>';
+  });
+  html += '</div><div style="margin-top:12px"><b style="font-size:12.5px;color:var(--dark)">🚀 Telegram Commands buttons ('+cmds.length+' selected)</b>'
+    + '<div class="set-note">Choose which commands appear inside the Telegram Commands widget.</div><div class="ws-cmd-grid">';
+  WS_TG_CMDS.forEach(function(c){
+    var on = cmds.indexOf(c.id) !== -1;
+    html += '<label class="ws-cmd-chk"><input type="checkbox" '+(on?'checked':'')+' onchange="wsToggleCmd(\''+c.id+'\')">'+esc(c.lbl)+'</label>';
+  });
+  html += '</div></div>';
+  el.innerHTML = html;
+}
+function wsLoadAuto(force){
+  if(MGR || !online() || WS.autoBusy) return;
+  if(!force && WS.auto && Date.now() - WS.autoAt < 60000) return;
+  WS.autoBusy = true;
+  var url = WEBAPP_URL + '?action=autoday&key=' + encodeURIComponent(HUB_KEY || '') + '&t=' + Date.now();
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    WS.autoBusy = false;
+    if(d && !d.error){ WS.auto = d; WS.autoAt = Date.now(); wsRender(); }
+  }).catch(function(){ WS.autoBusy = false; });
+}
+function wsRunTgCmd(cmd, btn){
+  if(!online()){ toast('⚠ Offline mode'); return; }
+  var orig = btn ? btn.innerHTML : '';
+  if(btn){ btn.classList.add('busy'); btn.innerHTML = '⏳ Enviando…'; }
+  fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({ action:'tgcmd', cmd:cmd, agent:AGENT })) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok){
+        toast('⚠ ' + ((d && d.error) || 'Error sending command'));
+        if(btn){ btn.classList.remove('busy'); btn.innerHTML = orig; }
+        return;
+      }
+      toast('✅ Comando enviado a Telegram');
+      if(btn){
+        btn.classList.remove('busy'); btn.classList.add('ok'); btn.innerHTML = '✅ En Telegram';
+        setTimeout(function(){ btn.classList.remove('ok'); btn.innerHTML = orig; }, 2600);
+      }
+    }).catch(function(){
+      toast('⚠ Could not reach server');
+      if(btn){ btn.classList.remove('busy'); btn.innerHTML = orig; }
+    });
+}
+function wsQuickSms(phone, name, inputId, btn){
+  var inp = byId(inputId), txt = inp ? inp.value.trim() : '';
+  if(!txt){ toast('Write a message first'); return; }
+  if(!online()){ toast('⚠ Offline mode'); return; }
+  if(btn){ btn.disabled = true; btn.textContent = '…'; }
+  fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({
+    action:'send', date:bdate(), agent:AGENT, items:[{ loc:LOC_ID, phone:phone, name:name, msgId:'quick', text:txt }]
+  })) }).then(function(r){ return r.json(); }).then(function(d){
+    if(btn){ btn.disabled = false; btn.textContent = 'Send'; }
+    var res = d && d.results && d.results[0];
+    if(res && res.status === 'sent'){
+      if(inp) inp.value = '';
+      toast('✅ SMS sent to ' + name);
+      if(typeof loadReplies === 'function') loadReplies();
+    } else {
+      toast('⚠ ' + ((res && (res.detail || res.status)) || (d && d.error) || 'Could not send'));
+    }
+  }).catch(function(){ if(btn){ btn.disabled = false; btn.textContent = 'Send'; } toast('⚠ Network error'); });
+}
+function wsWidgetHtml(id){
+  if(id === 'replies'){
+    var all = (typeof RPL !== 'undefined' && Array.isArray(RPL.groups)) ? RPL.groups : [];
+    var nw = all.map(function(g, i){ return { g:g, i:i }; }).filter(function(x){ return x.g.isNew; });
+    var list = nw.length ? nw : all.slice(0, 3).map(function(g, i){ return { g:g, i:i }; });
+    var body = '';
+    if(!list.length) body = '<div class="ws-empty">💬 All caught up — no recent replies.</div>';
+    else list.slice(0, 8).forEach(function(x){
+      var g = x.g, e = g.e || {}, last = g.msgs[g.msgs.length - 1] || {};
+      var when = e.watch ? '📌 Tracked' : (rpDayLbl(e.date) + ' ' + fmtTime(e.slot));
+      body += '<div class="ws-item'+(g.isNew?' hi':'')+'">'
+        + '<div class="ws-it-top"><b>'+esc(e.client||g.phone)+'</b><span>'+esc(when)+' · '+rpAgo(last.t)+'</span></div>'
+        + '<div class="ws-it-txt">'+esc(last.text||'')+'</div>'
+        + '<div class="ws-it-btns">'
+        + '<button class="ws-btn pri" onclick="WS.replyOpen=(WS.replyOpen==='+x.i+'?-1:'+x.i+');wsRender()">Quick reply</button>'
+        + (g.isNew ? '<button class="ws-btn" onclick="rpSeen('+x.i+');setTimeout(wsRender,200)">✓ Seen</button>' : '')
+        + '<button class="ws-btn" onclick="showTab(\'replies\')">Open</button></div>'
+        + (WS.replyOpen === x.i ? '<div class="ws-qbox"><input id="ws-rp-'+x.i+'" placeholder="Reply to '+esc(e.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'')+'\',\'ws-rp-'+x.i+'\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'')+'\',\'ws-rp-'+x.i+'\',this)">Send</button></div>' : '')
+        + '</div>';
+    });
+    return '<section class="ws-card"><div class="ws-hd"><h3>💬 Replies &amp; Alerts <span class="ws-cnt">'+nw.length+'</span></h3><button class="ws-act" onclick="showTab(\'replies\')">All →</button></div><div class="ws-body">'+body+'</div></section>';
+  }
+  if(id === 'attention'){
+    var pend = [], nodep = [], noph = [];
+    Object.keys(rows || {}).forEach(function(k){
+      var r = rows[k]; if(!r || r.blocked || !(r.client||'').trim() || offBook(r.status)) return;
+      var st = r.status || '', notes = r.notes || '';
+      if(!st || st === 'Pending' || st === 'Left VM') pend.push(r);
+      if(!/#DEP/.test(notes) && st !== 'Showed' && st !== 'No-show') nodep.push(r);
+      if(!/#TEL\d{10}/.test(notes) && st !== 'Showed' && st !== 'No-show') noph.push(r);
+    });
+    var sortR = function(a,b){ return slotMins(a.slot) - slotMins(b.slot); };
+    pend.sort(sortR); nodep.sort(sortR); noph.sort(sortR);
+    var total = pend.length + nodep.length + noph.length, body = '';
+    if(!total) body = '<div class="ws-empty">🎉 Everything clear for '+esc(fmtDate(bdate()))+'!</div>';
+    else {
+      if(pend.length){
+        body += '<div class="ws-sec-lbl">Pending / No reply ('+pend.length+')</div>';
+        pend.slice(0, 8).forEach(function(r){
+          body += '<div class="ws-item hi"><div class="ws-it-top"><b>'+esc(r.client)+'</b><span>'+esc(fmtTime(r.slot))+(r.status?' · '+esc(r.status):'')+'</span></div>'
+            + '<div class="ws-it-btns"><button class="ws-btn ok" onclick="edit(\''+r.slot+'\','+r.idx+',\'status\',\'Confirmed\')">✓ Confirmed</button>'
+            + '<button class="ws-btn" onclick="edit(\''+r.slot+'\','+r.idx+',\'status\',\'Left VM\')">Left VM</button></div></div>';
+        });
+      }
+      if(nodep.length){
+        body += '<div class="ws-sec-lbl">Missing $25 Deposit ('+nodep.length+')</div>';
+        nodep.slice(0, 6).forEach(function(r){
+          body += '<div class="ws-item"><div class="ws-it-top"><b>'+esc(r.client)+'</b><span>'+esc(fmtTime(r.slot))+'</span></div>'
+            + '<div class="ws-it-btns"><button class="ws-btn" onclick="edit(\''+r.slot+'\','+r.idx+',\'dep\',true)">+$ Mark paid</button></div></div>';
+        });
+      }
+      if(noph.length){
+        body += '<div class="ws-sec-lbl">No Phone ('+noph.length+')</div>';
+        noph.slice(0, 6).forEach(function(r){
+          body += '<div class="ws-item"><div class="ws-it-top"><b>'+esc(r.client)+'</b><span>'+esc(fmtTime(r.slot))+'</span></div>'
+            + '<div class="ws-it-btns"><button class="ws-btn" onclick="openRoster(bdate())">✎ Add phone</button></div></div>';
+        });
+      }
+    }
+    return '<section class="ws-card"><div class="ws-hd"><h3>⚡ Needs Attention <span class="ws-cnt">'+total+'</span></h3></div><div class="ws-body">'+body+'</div></section>';
+  }
+  if(id === 'inspector'){
+    var k = WS.selKey || (typeof KB !== 'undefined' ? KB.k : '');
+    var r = (k && rows && rows[k]) ? rows[k] : null;
+    if(!r){
+      var firstK = Object.keys(rows || {}).filter(function(x){ return rows[x] && !rows[x].blocked && (rows[x].client||'').trim(); })[0];
+      if(firstK){ r = rows[firstK]; k = firstK; }
+    }
+    var body = '';
+    if(!r) body = '<div class="ws-empty">👤 Click any client on the Day Board to inspect details and send a quick SMS.</div>';
+    else {
+      var notes = r.notes || '', ph = ((notes.match(/#TEL(\d{10})/)||[])[1]) || '';
+      var lang = /#ES/.test(notes) ? 'ES' : 'EN', typ = /#BODY/.test(notes) ? 'Body' : 'Face', dep = /#DEP/.test(notes);
+      var plain = notes.replace(TAG_RE, '').trim();
+      var grp = ph && typeof RPL !== 'undefined' && Array.isArray(RPL.groups) ? RPL.groups.filter(function(g){ return g.phone === ph; })[0] : null;
+      var msgs = grp ? (rpThread(grp).msgs || []).slice(-3) : [];
+      body += '<div class="ws-item hi"><div class="ws-it-top"><b>'+esc(r.client)+'</b><span>'+esc(fmtTime(r.slot))+' · '+typ+' · '+lang+'</span></div>'
+        + '<div class="ws-it-btns"><span class="ws-btn '+(dep?'ok':'')+'" style="cursor:default">'+(dep?'$25 Paid':'$ Missing')+'</span>'
+        + '<span class="ws-btn" style="cursor:default">'+esc(r.status||'Pending')+'</span>'
+        + (ph ? '<button class="ws-btn" onclick="openClientCard(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\')">Full card →</button>' : '')
+        + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px">📝 '+esc(plain)+'</div>' : '')+'</div>';
+      if(msgs.length){
+        msgs.forEach(function(m){ if(!m.call) body += '<div class="ws-bub'+(m.d==='out'?' out':'')+'">'+esc((m.text||'').slice(0,180))+'</div>'; });
+      } else {
+        body += '<div style="font-size:12px;color:var(--gray);padding:4px 2px">No recent SMS messages loaded for this client.</div>';
+      }
+      if(ph){
+        body += '<div class="ws-qbox"><input id="ws-ins-sms" placeholder="Quick SMS to '+esc(r.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this)">Send</button></div>';
+      }
+    }
+    return '<section class="ws-card"><div class="ws-hd"><h3>👤 Client Inspector</h3></div><div class="ws-body">'+body+'</div></section>';
+  }
+  if(id === 'panorama'){
+    if(!WS.auto) wsLoadAuto(false);
+    var t0 = todayMiami(), days = [
+      { trk:'same', lbl:'Today', d:t0 },
+      { trk:'next', lbl:'Tomorrow', d:addDays(t0, 1) },
+      { trk:'two',  lbl:'In 2 Days', d:addDays(t0, 2) }
+    ];
+    var body = '';
+    days.forEach(function(x){
+      var loc = readLocal(x.d, LOC_ID), rMap = (x.d === bdate() ? rows : (loc && loc.rows) || {});
+      var booked = 0, conf = 0, cap = 0;
+      (SLOTS[LOC_ID] || []).forEach(function(s){ cap += targetFor(x.d, LOC_ID, s, (loc && loc.targets) || {}); });
+      Object.keys(rMap).forEach(function(k){
+        var r = rMap[k]; if(!r || r.blocked || !(r.client||'').trim() || offBook(r.status)) return;
+        booked++; if(r.status === 'Confirmed' || r.status === 'Showed' || r.status === 'No confirmation required') conf++;
+      });
+      var pct = booked ? Math.round(conf / booked * 100) : 0, cls = pct >= 85 ? 'good' : pct >= 50 ? '' : 'warn';
+      body += '<button class="ws-day'+(x.d===bdate()?' cur':'')+'" onclick="setTrack(\''+x.trk+'\')">'
+        + '<div class="ws-it-top"><b>'+x.lbl+' · '+esc(fmtDate(x.d))+'</b><span>'+booked+'/'+cap+' booked · '+pct+'% conf</span></div>'
+        + '<div class="ws-pbar '+cls+'"><i style="width:'+pct+'%"></i></div></button>';
+    });
+    var sr = WS.auto && WS.auto.showRate;
+    body += '<div class="ws-sr"><div class="ws-sec-lbl" style="margin:0">Weekly Show Rate (NR · Brickell)</div>';
+    if(sr && sr.rate !== null){
+      var diff = sr.prevRate !== null ? (sr.rate - sr.prevRate) : null;
+      body += '<div class="ws-sr-num"><b>'+sr.rate+'%</b>'+(diff!==null ? '<span class="'+(diff<0?'dn':'')+'">'+(diff>=0?'+':'')+diff+' pts vs prev</span>' : '')+'</div>'
+        + '<div style="font-size:12px;color:var(--gray);margin-top:4px">'+sr.showed+' Showed · '+sr.ns+' No-show · '+sr.cxsd+' Same-day cancel ('+sr.booked+' booked)</div>';
+    } else {
+      body += '<div style="font-size:12.5px;color:var(--gray);margin-top:6px">'+(WS.autoBusy ? 'Loading show rate…' : 'No NR results yet this week.')+'</div>';
+    }
+    body += '</div>';
+    return '<section class="ws-card"><div class="ws-hd"><h3>📊 Next 3 Days &amp; Show Rate</h3><button class="ws-act" onclick="wsLoadAuto(true)">↻</button></div><div class="ws-body">'+body+'</div></section>';
+  }
+  if(id === 'automations'){
+    if(!WS.auto) wsLoadAuto(false);
+    var body = '';
+    if(!WS.auto){
+      body = '<div class="ws-empty">🤖 Loading today’s automations…</div>';
+    } else {
+      (WS.auto.items || []).forEach(function(it){
+        body += '<div class="ws-auto-row"><span>'+it.ico+'</span><span class="ws-auto-t">'+esc(it.time12)+'</span><span style="flex:1;min-width:0">'+esc(it.title)+'</span>'+(it.det ? '<span class="ws-auto-det">'+esc(it.det)+'</span>' : '')+'</div>';
+      });
+    }
+    return '<section class="ws-card"><div class="ws-hd"><h3>🤖 Live Automations</h3><button class="ws-act" onclick="wsLoadAuto(true)" title="Refresh">↻ Refresh</button></div><div class="ws-body">'+body+'</div></section>';
+  }
+  if(id === 'telegram'){
+    var sel = wsGetCmds(), list = WS_TG_CMDS.filter(function(c){ return sel.indexOf(c.id) !== -1; });
+    var body = !list.length
+      ? '<div class="ws-empty">🚀 No commands selected.<br>Pick them in Settings → Wide Screen Panel.</div>'
+      : '<div class="ws-cmds">' + list.map(function(c){
+          return '<button type="button" class="ws-cmd-btn" onclick="wsRunTgCmd(\''+c.id+'\',this)">'+esc(c.lbl)+'</button>';
+        }).join('') + '</div>';
+    return '<section class="ws-card"><div class="ws-hd"><h3>🚀 Telegram Commands</h3><button class="ws-act" onclick="openSettings()">⚙ Edit</button></div><div class="ws-body">'+body+'</div></section>';
+  }
+  return '';
+}
+function wsRender(){
+  wsApplyClass();
+  var el = byId('ws-panel'); if(!el || MGR) return;
+  var act = wsGetWidgets();
+  if(!act.length){ el.innerHTML = ''; return; }
+  var ae = document.activeElement;
+  if(ae && el.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+  el.innerHTML = act.map(wsWidgetHtml).join('');
+}
+document.addEventListener('click', function(e){
+  if(TAB !== 'board' || MGR || !e.target.closest) return;
+  var row = e.target.closest('#board .drow[data-k]');
+  if(!row || e.target.closest('button,select,input,label,a')) return;
+  WS.selKey = row.getAttribute('data-k') || '';
+  if(wsGetWidgets().indexOf('inspector') !== -1) wsRender();
+});
+var _origRenderReplies = renderReplies;
+renderReplies = function(){ _origRenderReplies.apply(this, arguments); if(typeof wsRender === 'function') wsRender(); };
+wsApplyClass();
 
 authStart();
 
