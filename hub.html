@@ -806,6 +806,7 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-days .ds-cal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
 .vn-today{height:54px;padding:0 14px;border-radius:10px;border:1px solid #cfe3e2;background:#f1fbfb;color:#0b6a68;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .12s}
 .vn-today:hover{background:#dcf6f5}
+.vn-today.hide{display:none}
 .vn-grid{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(380px,1.08fr);gap:16px;align-items:start}
 @media (max-width:920px){.vn-grid{grid-template-columns:1fr}}
 .vn-col{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -937,12 +938,43 @@ html.dark .vn-pill.type-body{background:#291e38;border-color:#4c346b;color:#c9a0
 html.dark .vn-pill.non-nr{background:#331a1d;border-color:#632e34;color:#f59898}
 html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
 @media (max-width:760px){
-  .vn-wrap{padding:10px 0 36px}
-  .vn-title h2{font-size:19px}
-  .vn-card{padding:13px 14px}
-  .vn-row{flex-direction:column;align-items:flex-start;gap:6px}
-  .vn-row-l{width:100%}
+  .vn-wrap{padding:8px 0 28px}
+  .vn-head{margin-bottom:10px;gap:8px}
+  .vn-title{display:none}
+  .vn-hctl{width:100%;justify-content:space-between;gap:8px}
+  .vn-live{height:32px;padding:0 10px;font-size:11.5px}
+  .vn-seg{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;max-width:220px}
+  .vn-seg button{padding:8px 10px;font-size:12.5px}
+  .vn-days{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 12px;gap:6px}
+  html.dark .vn-days{background:transparent;border-color:transparent}
+  .vn-days .ds{flex:0 0 calc((100% - 24px)/7);min-width:44px;height:62px;padding:0 2px;border-radius:14px}
+  .vn-days .ds b{font-size:17px}
+  .vn-days .ds-cal{flex:0 0 44px;height:62px;border-radius:14px}
+  .vn-today{height:62px;padding:0 11px;border-radius:14px;font-size:12px}
+  .vn-grid{gap:12px}
+  .vn-col{gap:12px}
+  .vn-card{padding:14px;border-radius:16px}
+  .vn-srch input,.vn-ta,.vn-custom-bar input[type=time]{font-size:16px}
+  .vn-srch input{height:42px}
+  .vn-list{max-height:360px}
+  .vn-row{flex-direction:column;align-items:flex-start;gap:7px;padding:12px 13px;border-radius:13px}
+  .vn-row-l{width:100%;gap:10px}
+  .vn-tm{flex:0 0 68px;font-size:12.5px}
+  .vn-nm{font-size:15px}
   .vn-row-r{width:100%;justify-content:flex-start}
+  .vn-selbox{padding:12px;border-radius:12px}
+  .vn-qdates{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .vn-qdates::-webkit-scrollbar{display:none}
+  .vn-qd{flex:0 0 auto;height:38px;padding:0 13px}
+  .vn-dcal{flex:0 0 38px;width:38px;height:38px}
+  .vn-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .vn-slot{min-height:58px;border-radius:12px}
+  .vn-custom-bar input[type=time]{height:42px}
+  .vn-sum{flex-direction:column;align-items:flex-start;gap:5px;font-size:12.5px}
+  .vn-chip{padding:7px 12px;font-size:12.5px}
+  .vn-cta{height:46px;font-size:14px;border-radius:12px}
+  .vn-actrow .btn{height:46px;padding:0 16px;border-radius:12px}
+  .vn-qi{padding:10px 12px}
 }
 .wab-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:#f3f8f8;font-size:13px;font-weight:700;margin-bottom:12px;max-width:100%;box-sizing:border-box}
 .wab-live.on{background:#e6f6ec;color:#1d6b3a}
@@ -1617,7 +1649,8 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   .hsrch,#m-more{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:#cfe3e2;cursor:pointer;flex:0 0 auto}
   #m-more{margin-right:-10px}
   #m-more svg{width:23px;height:23px}
-  body:has(:is(#tab-btn-timeline,#tab-btn-messages).active):not(.set-open) #m-more{color:#1FC8C4}
+  body:has(:is(#tab-btn-timeline,#tab-btn-messages).active):not(.set-open) #m-more,
+  html:not(.mgr) body:has(#tab-btn-week.active):not(.set-open) #m-more{color:#1FC8C4}
   .clock .date{display:none}
   .hpill{min-height:40px;min-width:28px;padding:4px;margin:0}
   /* ---- bottom bar ---- */
@@ -1635,7 +1668,12 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   body.set-open .tabs button.active .mi{background:none;color:inherit}
   .tabs .mlbl{display:block;line-height:1}
   .tabs .badge-n{top:4px;margin-left:8px;z-index:1}
-  html:not(.mgr) #tab-btn-timeline,html:not(.mgr) #tab-btn-messages,#tab-btn-mreport.mgr-only,.tabs #m-refresh{display:none!important}
+  html:not(.mgr) #tab-btn-timeline,html:not(.mgr) #tab-btn-messages,html:not(.mgr) #tab-btn-week,#tab-btn-mreport.mgr-only,.tabs #m-refresh{display:none!important}
+  html:not(.mgr) #tab-btn-board{order:1}
+  html:not(.mgr) #tab-btn-vagaro{order:2}
+  html:not(.mgr) #tab-btn-replies{order:3}
+  html:not(.mgr) #tab-btn-leads{order:4}
+  html:not(.mgr) #m-settings{order:5}
   /* ---- toasts: above the bar; at the top while a window is open, so they never cover its buttons ---- */
   .toast{max-width:calc(100vw - 32px);width:max-content;border-radius:16px;padding:12px 18px;line-height:1.35;background:#1C2B33;box-shadow:0 8px 28px rgba(15,25,31,.28)}
   .undo-bar{border-radius:16px;background:#1C2B33;box-shadow:0 8px 28px rgba(15,25,31,.28)}
@@ -4875,7 +4913,7 @@ function stPick(n){
 function mMore(){
   var b = function(k, t, fn, cls, em){ return '<button type="button" class="'+(cls||'')+'" onclick="mSheetClose();if(settingsOpen())closeSettings();'+fn+'">'+mSvg(k)+t+(em ? '<em>'+esc(em)+'</em>' : '')+'</button>'; }, tl = (byId('tl-left')||{}).textContent;
   mSheet('More', '', '<div class="mm-l">'
-    + b('clock','Timeline',"showTab('timeline')",'', tl && tl !== '0' ? tl+' tasks left' : '') + b('mail','Messages',"showTab('messages')") + b('report','Reports','openReport()')
+    + b('day','Week',"showTab('week')",'own') + b('clock','Timeline',"showTab('timeline')",'', tl && tl !== '0' ? tl+' tasks left' : '') + b('mail','Messages',"showTab('messages')") + b('report','Reports','openReport()')
     + b('edit','Edit roster',"openRoster(bdate())",'own') + b('copy','Copy pending clients','copyPending()','own') + b('refresh','Refresh','refreshNow()') + b('reload','Reload app','appReload()') + '</div>');
 }
 /* tables of the Lead View → cards: every number carries its column name */
@@ -5273,7 +5311,7 @@ function dIcons(m){
 }
 /* phone: swipe left / right on the content to go to the next / previous tab */
 (function(){
-  var ORDER = MGR ? ['board','timeline','week','messages','leads'] : ['board','week','replies','leads'], st = null;   /* same order as the bottom bar */
+  var ORDER = MGR ? ['board','timeline','week','messages','leads'] : ['board','vagaro','replies','leads'], st = null;   /* same order as the bottom bar */
   function hScroll(el){
     for(; el && el !== document.body; el = el.parentElement){
       if(el.scrollWidth > el.clientWidth + 2){ var ox = getComputedStyle(el).overflowX; if(ox === 'auto' || ox === 'scroll') return true; }
@@ -11754,6 +11792,10 @@ function vnSelect(key){
   if(!item) return;
   VN.sel = item; VN.allowNonNr = false;
   vnRender();
+  if(isMobile()){
+    var act = byId('vn-action-card');
+    if(act && act.scrollIntoView) act.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
 }
 function vnUsePreset(p){
   VN.text = p;
@@ -11832,7 +11874,7 @@ function vnRenderDaysStrip(){
   return '<div class="vn-days"><div class="ds-row">'+cells+'</div>'
     + '<label class="ds-cal" title="Elegir otra fecha" aria-label="Elegir otra fecha">'+mSvg('day')
     + '<input type="date" value="'+esc(d)+'" onclick="mPick(this,event)" onchange="if(this.value)vnSetDate(this.value)"></label>'
-    + '<button type="button" class="vn-today" onclick="vnSetDate(\''+t+'\')">Hoy</button></div>';
+    + '<button type="button" class="vn-today'+(d===t?' hide':'')+'" onclick="vnSetDate(\''+t+'\')">Hoy</button></div>';
 }
 function vnRender(){
   var el = byId('vn-body'); if(!el || MGR) return;
@@ -11898,7 +11940,7 @@ function vnRender(){
     var gridSlots = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
     var cur24 = VN.newTime || '', isCustomSelected = !!(cur24 && !gridSlots.some(function(s){ return vnSlotTo24(s) === cur24; }));
 
-    html += '<div class="vn-card"><div class="vn-chd"><h3>Reagendar en Vagaro + Hub</h3>'
+    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Reagendar en Vagaro + Hub</h3>'
       + (VN.loadingDate === nd ? '<span class="vn-cnt">Sincronizando fecha…</span>' : '')+'</div>'
       + selBox
       + '<span class="vn-lbl">Nueva fecha</span><div class="vn-qdates">'
@@ -11934,7 +11976,7 @@ function vnRender(){
     html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button></div>';
   } else {
     var curTxt = String(VN.text || '');
-    html += '<div class="vn-card"><div class="vn-chd"><h3>Agregar nota en Vagaro</h3></div>'
+    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Agregar nota en Vagaro</h3></div>'
       + selBox
       + '<span class="vn-lbl">Presets rápidos</span><div class="vn-chips">'
       + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip'+(curTxt.trim()===p?' on':'')+'" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('')
