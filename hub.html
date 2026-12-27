@@ -808,7 +808,7 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-today:hover{background:#dcf6f5}
 .vn-today.hide{display:none}
 .vn-grid{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(380px,1.08fr);gap:16px;align-items:start}
-@media (max-width:920px){.vn-grid{grid-template-columns:1fr}}
+@media (max-width:1180px){.vn-grid{grid-template-columns:1fr}}
 .vn-col{display:flex;flex-direction:column;gap:16px;min-width:0}
 .vn-card{background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
 .vn-chd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -819,13 +819,13 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-srch input{width:100%;height:38px;padding:0 12px 0 34px;border:1px solid #dce6e8;border-radius:10px;background:#f8fbfb;color:var(--dark);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,background .15s}
 .vn-srch input:focus{border-color:var(--primary);background:#fff}
 .vn-list{display:flex;flex-direction:column;gap:8px;max-height:540px;overflow-y:auto;padding-right:2px}
-.vn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #e4ecee;border-radius:11px;background:#f9fcfc;cursor:pointer;transition:border-color .14s,background .14s}
+.vn-row{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:11px 13px;border:1px solid #e4ecee;border-radius:11px;background:#f9fcfc;cursor:pointer;transition:border-color .14s,background .14s}
 .vn-row:hover{border-color:#b9d8d9;background:#f1f9f9}
 .vn-row.sel{border-color:var(--primary);background:rgba(31,200,196,.10)}
-.vn-row-l{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.vn-row-l{display:flex;align-items:center;gap:12px;min-width:210px;flex:1 1 220px}
 .vn-tm{flex:0 0 72px;font-size:12.5px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
-.vn-nm{font-size:14px;font-weight:700;color:var(--dark);line-height:1.25;word-break:break-word}
-.vn-row-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.vn-nm{font-size:14px;font-weight:700;color:var(--dark);line-height:1.25;word-break:normal;overflow-wrap:break-word}
+.vn-row-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto;margin-left:auto}
 .vn-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border:1px solid transparent}
 .vn-pill.st-ok{background:#e7f6ee;border-color:#b2e2c8;color:#1d6d43}
 .vn-pill.st-vm{background:#fff4df;border-color:#f0cf8b;color:#935d0c}
@@ -11644,7 +11644,11 @@ var VN_DEF = [
   '3rd call made, no answer'
 ];
 var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, newDate:'', newTime:'', customTime:false, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
-function vnIsNonNr(notes){ return /\b(NNR|RR|RNR)\b/i.test(String(notes||'').replace(TAG_RE,'')); }
+function vnApptType(notes){
+  var m = /\b(NNR|NRN|RNR|RR)\b/i.exec(String(notes||'').replace(TAG_RE,''));
+  return m ? m[1].toUpperCase() : 'NR';
+}
+function vnIsNonNr(notes){ return vnApptType(notes) !== 'NR'; }
 function vnIsBody(notes){ return /#BODY/i.test(String(notes||'')); }
 function vnSlotTo24(slot){
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(slot||'')); if(!m) return '';
@@ -11772,7 +11776,7 @@ function vnSetDate(d){
 function vnJump(date, slot, name, notes){
   if(MGR) return;
   VN.date = date || todayMiami();
-  VN.sel = { date:VN.date, slot:slot||'', time:slot?fmtTime(slot):'', name:name||'', status:'', notes:notes||'', nonNr:vnIsNonNr(notes) };
+  VN.sel = { date:VN.date, slot:slot||'', time:slot?fmtTime(slot):'', name:name||'', status:'', notes:notes||'', apptType:vnApptType(notes), nonNr:vnIsNonNr(notes) };
   VN.allowNonNr = false;
   showTab('vagaro');
 }
@@ -11782,7 +11786,7 @@ function vnDayRows(){
   Object.keys(map || {}).forEach(function(k){
     var r = map[k];
     if(!r || r.blocked || !(r.client||'').trim()) return;
-    out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', notes:r.notes||'', nonNr:vnIsNonNr(r.notes) });
+    out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', notes:r.notes||'', apptType:vnApptType(r.notes), nonNr:vnIsNonNr(r.notes) });
   });
   out.sort(function(a,b){ return slotMins(a.slot||'0:00') - slotMins(b.slot||'0:00') || a.name.localeCompare(b.name); });
   return out;
@@ -11912,7 +11916,7 @@ function vnRender(){
       + '<div class="vn-row-l"><span class="vn-tm">'+esc(r.time)+'</span><span class="vn-nm">'+esc(r.name)+'</span></div>'
       + '<div class="vn-row-r">'+vnStatusPill(r.status)
       + '<span class="vn-pill '+(isB?'type-body':'type-face')+'">'+(isB?'Body':'Face')+'</span>'
-      + (r.nonNr ? '<span class="vn-pill non-nr">No-NR</span>' : '')
+      + (r.nonNr ? '<span class="vn-pill non-nr">'+esc(r.apptType||vnApptType(r.notes))+'</span>' : '')
       + '</div></div>';
   });
   html += '</div></div></div>';
@@ -11921,7 +11925,7 @@ function vnRender(){
   var selBox = sel
     ? '<div class="vn-selbox"><div><div class="vn-sn">'+esc(sel.name)+'</div><div class="vn-sm">Actual: '+esc(fmtDate(sel.date))+(sel.time?' · '+esc(sel.time):'')+'</div></div>'
       + '<div class="vn-row-r">'+(sel.status?vnStatusPill(sel.status):'')+'<span class="vn-pill '+(vnIsBody(sel.notes)?'type-body':'type-face')+'">'+(vnIsBody(sel.notes)?'Body':'Face')+'</span>'
-      + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+(sel.nonNr?'No-NR':'NR')+'</span></div></div>'
+      + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+esc(sel.apptType||vnApptType(sel.notes))+'</span></div></div>'
     : '<div class="vn-selbox empty">Selecciona una cita de la lista de la izquierda para continuar.</div>';
 
   html += '<div class="vn-col">';
@@ -11984,7 +11988,7 @@ function vnRender(){
       + '<textarea id="vn-text" class="vn-ta" rows="3" maxlength="500" placeholder="Escribe la nota para Vagaro (Notes → General)…" oninput="VN.text=this.value;var c=byId(\'vn-tcnt\');if(c)c.textContent=this.value.length+\' / 500\'">'+esc(curTxt)+'</textarea>'
       + '<span class="vn-tcnt" id="vn-tcnt">'+curTxt.length+' / 500</span></div>'
       + '<div class="vn-cap">Se guarda en Vagaro → Notes → General</div>'
-      + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir nota aunque esta cita no sea NR</label>' : '')
+      + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir nota aunque esta cita sea '+esc(sel.apptType||vnApptType(sel.notes))+' (no NR)</label>' : '')
       + '<div class="vn-actrow"><button type="button" class="vn-cta" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Enviando…':'Enviar nota a Vagaro')+'</button>'
       + '<button type="button" class="btn ghost sm" onclick="VN.text=\'\';vnRender()">Limpiar</button></div></div>';
   }
