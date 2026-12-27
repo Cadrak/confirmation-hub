@@ -11443,8 +11443,45 @@ var VN_DEF = [
   '2nd call made, no answer',
   '3rd call made, no answer'
 ];
-var VN = { date:'', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, busy:false, timer:null };
+var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, newDate:'', newTime:'', busy:false, timer:null };
 function vnIsNonNr(notes){ return /\b(NNR|RR|RNR)\b/i.test(String(notes||'').replace(TAG_RE,'')); }
+function vnIsBody(notes){ return /#BODY/i.test(String(notes||'')); }
+function vnAdd30(hhmm){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm||'')); if(!m) return '';
+  var t = (Number(m[1])*60 + Number(m[2]) + 30) % 1440, h = Math.floor(t/60), mn = t%60;
+  var ap = h >= 12 ? 'PM' : 'AM', h12 = h%12 || 12;
+  return h12 + ':' + String(mn).padStart(2,'0') + ' ' + ap;
+}
+function vnBodyConflict(date, slot, name){
+  if(!date || !slot) return '';
+  var loc = readLocal(date, 'brickell'), map = (date === bdate() && typeof rows === 'object' ? rows : (loc && loc.rows) || {});
+  var hit = '';
+  Object.keys(map || {}).forEach(function(k){
+    var r = map[k];
+    if(!r || r.blocked || !(r.client||'').trim()) return;
+    if(r.slot === slot && r.client !== name && !/cancel/i.test(r.status||'') && vnIsBody(r.notes)) hit = r.client;
+  });
+  return hit;
+}
+function vnSetMode(m){ VN.mode = m === 'resched' ? 'resched' : 'note'; if(VN.mode === 'resched' && !VN.newDate) VN.newDate = VN.date || todayMiami(); vnRender(); }
+function vnReschedule(){
+  if(MGR || VN.busy) return;
+  var sel = VN.sel, nd = VN.newDate || VN.date, nt = VN.newTime;
+  if(!sel || !sel.name){ toast('Select a client first', true); return; }
+  if(!nd || !nt){ toast('Pick new date and time', true); return; }
+  var isB = vnIsBody(sel.notes);
+  if(isB && vnBodyConflict(nd, nt, sel.name)){ toast('Lipo Body conflict: already booked at that time', true); return; }
+  VN.busy = true; vnRender();
+  apiPost({ action:'vagaro_reschedule_add', oldDate:sel.date, oldTime:sel.time, name:sel.name, newDate:nd, newTime:nt, isBody:isB }).then(function(d){
+    VN.busy = false;
+    if(!d || !d.ok){
+      toast(d && d.error === 'lipo_conflict' ? 'Blocked: 2 Lipo Body appointments cannot share the same time.' : 'Error: ' + ((d && d.error) || 'failed'), true);
+      vnRender(); return;
+    }
+    toast(d.online ? '⏳ Reschedule queued (Hub updated)' : '⚠️ wa-bridge offline — queued & Telegram notified');
+    vnLoadStatus();
+  }).catch(function(e){ VN.busy = false; toast('Error: ' + e.message, true); vnRender(); });
+}
 function vnOpen(){
   if(MGR) return;
   if(!VN.date) VN.date = bdate() || todayMiami();
@@ -11551,22 +11588,36 @@ function vnRender(){
   var dot = VN.online === true ? '#2ecc71' : VN.online === false ? '#e74c3c' : '#95a5a6';
   var onTxt = VN.online === true ? 'wa-bridge Online' : VN.online === false ? 'wa-bridge Offline' : 'Checking…';
   var html = '<div class="vn-wrap">'
-    + '<div class="vn-top"><div><h2 style="margin:0;font-size:18px">📝 Vagaro Notes</h2><div style="font-size:12px;color:var(--gray)">Notes → General · Fase 1 (base lista para editar/reagendar en Fase 2)</div></div>'
-    + '<div class="dnav"><button type="button" class="dn-a" onclick="vnShift(-1)">‹</button><input type="date" value="'+esc(VN.date)+'" onchange="vnSetDate(this.value)" style="border:1px solid #cfe3e2;border-radius:8px;padding:4px 8px"><button type="button" class="dn-a" onclick="vnShift(1)">›</button></div></div>'
+    + '<div class="vn-top"><div><h2 style="margin:0;font-size:18px">📝 Vagaro</h2><div style="font-size:12px;color:var(--gray)">Notas (General) · Reagendar (Consultation + Treatment +30 min)</div></div>'
+    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+    + '<div class="switch" style="border-color:#cfe3e2"><button type="button" class="'+(VN.mode!=='resched'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button></div>'
+    + '<div class="dnav"><button type="button" class="dn-a" onclick="vnShift(-1)">‹</button><input type="date" value="'+esc(VN.date)+'" onchange="vnSetDate(this.value)" style="border:1px solid #cfe3e2;border-radius:8px;padding:4px 8px"><button type="button" class="dn-a" onclick="vnShift(1)">›</button></div></div></div>'
     + '<div class="vn-grid"><div><div class="vn-card"><h3>Appointments · '+esc(VN.date)+' ('+list.length+')</h3><div class="vn-list">';
   if(!list.length) html += '<div style="font-size:12.5px;color:var(--gray);padding:8px">No Brickell appointments loaded for this day. Open it on the Day Board first to sync.</div>';
   list.forEach(function(r, i){
     var isSel = sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
-    html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+i+')"><div><b>'+esc(r.name)+'</b><div style="font-size:11.5px;color:var(--gray)">'+esc(r.time)+' · '+esc(r.status)+(r.nonNr?' · <b style="color:#c0392b">No-NR</b>':'')+'</div></div><button type="button" class="btn ghost sm">Nota</button></div>';
+    html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+i+')"><div><b>'+esc(r.name)+'</b><div style="font-size:11.5px;color:var(--gray)">'+esc(r.time)+' · '+esc(r.status)+(vnIsBody(r.notes)?' · <b>Body</b>':'')+(r.nonNr?' · <b style="color:#c0392b">No-NR</b>':'')+'</div></div><button type="button" class="btn ghost sm">'+(VN.mode==='resched'?'Elegir':'Nota')+'</button></div>';
   });
-  html += '</div></div></div><div>'
-    + '<div class="vn-card"><h3>Compose Note</h3>'
-    + (sel ? '<div style="font-size:13px;margin-bottom:6px"><b>'+esc(sel.name)+'</b> · '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(sel.nonNr?' · <span style="color:#c0392b;font-weight:700">No-NR</span>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:6px">Select a client from the list.</div>')
-    + '<div class="vn-chips">' + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('') + '</div>'
-    + '<textarea id="vn-text" rows="3" maxlength="500" placeholder="Write note for Vagaro (Notes → General)…" oninput="VN.text=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:10px;padding:8px;font-size:13px">'+esc(VN.text||'')+'</textarea>'
-    + (sel && sel.nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c0392b;margin-top:8px;cursor:pointer"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked"> Permitir aunque no sea NR</label>' : '')
-    + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn primary sm" '+(VN.busy?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Sending…':'Send to Vagaro')+'</button></div></div>'
-    + '<div class="vn-card"><h3><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+' <button type="button" class="btn ghost sm" style="float:right;padding:2px 8px;font-size:11px" onclick="vnLoadStatus()">↻</button></h3><div class="vn-q">';
+  html += '</div></div></div><div>';
+  if(VN.mode === 'resched'){
+    var isB = sel && vnIsBody(sel.notes), conf = (isB && VN.newDate && VN.newTime) ? vnBodyConflict(VN.newDate, VN.newTime, sel.name) : '';
+    html += '<div class="vn-card"><h3>Reagendar en Vagaro + Hub</h3>'
+      + (sel ? '<div style="font-size:13px;margin-bottom:8px"><b>'+esc(sel.name)+'</b> · Actual: '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(isB?' · <b>Lipo Body</b>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:8px">Select a client from the list.</div>')
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+      + '<label style="font-size:12px">Nueva fecha<br><input type="date" value="'+esc(VN.newDate||VN.date)+'" onchange="VN.newDate=this.value;vnRender()" style="border:1px solid #cfe3e2;border-radius:8px;padding:5px 8px"></label>'
+      + '<label style="font-size:12px">Nueva hora (Consultation)<br><input type="time" step="900" value="'+esc(VN.newTime||'')+'" onchange="VN.newTime=this.value;vnRender()" style="border:1px solid #cfe3e2;border-radius:8px;padding:5px 8px"></label></div>'
+      + (VN.newTime ? '<div style="font-size:12px;color:var(--gray);margin-bottom:6px">Treatment se moverá a: <b>'+esc(vnAdd30(VN.newTime))+'</b> (+30 min) · <i>Notify Customer? desmarcado</i></div>' : '')
+      + (conf ? '<div style="font-size:12px;color:#c0392b;font-weight:700;margin-bottom:6px">⚠️ Conflicto Lipo Body: ya hay cita con '+esc(conf)+' a esa hora.</div>' : '')
+      + '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn primary sm" '+((VN.busy||conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Sending…':'Reagendar en Vagaro')+'</button></div></div>';
+  } else {
+    html += '<div class="vn-card"><h3>Compose Note</h3>'
+      + (sel ? '<div style="font-size:13px;margin-bottom:6px"><b>'+esc(sel.name)+'</b> · '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(sel.nonNr?' · <span style="color:#c0392b;font-weight:700">No-NR</span>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:6px">Select a client from the list.</div>')
+      + '<div class="vn-chips">' + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('') + '</div>'
+      + '<textarea id="vn-text" rows="3" maxlength="500" placeholder="Write note for Vagaro (Notes → General)…" oninput="VN.text=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:10px;padding:8px;font-size:13px">'+esc(VN.text||'')+'</textarea>'
+      + (sel && sel.nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c0392b;margin-top:8px;cursor:pointer"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked"> Permitir aunque no sea NR</label>' : '')
+      + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn primary sm" '+(VN.busy?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Sending…':'Send to Vagaro')+'</button></div></div>';
+  }
+  html += '<div class="vn-card"><h3><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+' <button type="button" class="btn ghost sm" style="float:right;padding:2px 8px;font-size:11px" onclick="vnLoadStatus()">↻</button></h3><div class="vn-q">';
   if(!VN.queue.length) html += '<div style="font-size:12px;color:var(--gray)">No recent Vagaro notes yet.</div>';
   VN.queue.slice(0,12).forEach(function(q){
     html += '<div class="vn-qi"><div style="display:flex;justify-content:space-between;gap:6px"><b>'+esc(q.name||'Vagaro note')+'</b><span>'+vnQBadge(q.status)+'</span></div>'
