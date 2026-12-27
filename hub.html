@@ -11581,6 +11581,18 @@ wsApplyClass();
 wsRenderSettings();
 
 /* ---------- 0.2.4.0: 📝 Vagaro Notes (Fase 1) ---------- */
+function apiGet(action, params){
+  if(!WEBAPP_URL) return Promise.resolve({ ok:false, error:'no_webapp' });
+  var qs = '';
+  Object.keys(params || {}).forEach(function(k){
+    if(params[k] !== undefined && params[k] !== null) qs += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+  });
+  return fetch(WEBAPP_URL + '?action=' + encodeURIComponent(action) + qs + kq()).then(function(r){ return r.json(); });
+}
+function apiPost(payload){
+  if(!WEBAPP_URL) return Promise.resolve({ ok:false, error:'no_webapp' });
+  return fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(withKey(payload || {})) }).then(function(r){ return r.json(); });
+}
 var VN_DEF = [
   'Confirmed via SMS',
   'Same day confirmation sent',
