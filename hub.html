@@ -2347,6 +2347,48 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   html.dark .ws-bub.out{background:#153e42;color:#b8f4f2}
   html.dark .ws-auto-row{border-color:#22323c}
 }
+/* ================================================================
+   0.2.2.6 — Desktop Calendar Day-Strip (Day Board, Timeline, Messages) · Andres F
+   ================================================================ */
+#tl-days-strip,.ds-today-btn{display:none}
+@media(min-width:761px){
+  :is(#tab-board,#tab-timeline,#tab-messages) :is(.switch,.dnav),#tlauto-tag,#tlauto-btn,#mauto-tag,#mauto-btn{display:none!important}
+  #m-days,#tl-days-strip,#msg-days{display:flex;align-items:center;gap:6px;width:100%;max-width:660px;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:4px 6px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
+  #m-days{margin:16px 0 8px}
+  #tab-board .boardbar{margin-top:6px}
+  #tl-days-strip{margin:0}
+  #msg-days{margin:0;flex:1 1 520px;min-width:0}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:10px}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-row::-webkit-scrollbar{display:none}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds{flex:0 0 calc((100% - 24px)/7);min-width:52px;scroll-snap-align:start;height:52px;padding:0;border:0;border-radius:10px;background:none;color:#1c2b33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .12s,color .12s}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds:hover:not(.on){background:#eef5f6}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds small{font-size:10.5px;font-weight:600;color:var(--gray);line-height:1.15}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds b{font-size:16px;font-weight:700;line-height:1.2}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds i{font-style:normal;font-size:10px;font-weight:700;line-height:13px;min-height:13px;color:#0E8583}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds.today b{color:#0E8583}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds.on{background:#1FC8C4}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds.on,:is(#m-days,#tl-days-strip,#msg-days) .ds.on b,:is(#m-days,#tl-days-strip,#msg-days) .ds.on i,:is(#m-days,#tl-days-strip,#msg-days) .ds.on small{color:#0F191F}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-auto{flex:0 0 54px;background:#f3f7f8;gap:2px}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-auto svg{width:17px;height:17px}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-auto.on{background:#1FC8C4}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-cal{position:relative;flex:0 0 42px;height:52px;border-radius:10px;background:#f3f7f8;display:flex;align-items:center;justify-content:center;color:#1c2b33;cursor:pointer;transition:background .12s}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-cal:hover{background:#e4f0f2}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-cal svg{width:19px;height:19px;pointer-events:none}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-cal input[type=date]{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;padding:0;margin:0;border:0;cursor:pointer}
+  :is(#m-days,#tl-days-strip,#msg-days) .ds-cal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
+  .ds-today-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 11px;border:1px solid #cfe3e2;border-radius:10px;background:#f1fbfb;color:#0b6a68;font:700 12px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .ds-today-btn:hover{background:#dcf6f5}
+  .ds-today-btn.hide{display:none}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days){background:#142129;border-color:#243540}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds{color:#dce8eb}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds:hover:not(.on){background:#1e303a}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds small{color:#8fa6ae}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds.today b,html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds i{color:#4ae0dc}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds.on,html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds.on b,html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds.on i,html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds.on small{color:#0F191F}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds-cal,html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds-auto:not(.on){background:#1b2c36;color:#dce8eb}
+  html.dark :is(#m-days,#tl-days-strip,#msg-days) .ds-cal:hover{background:#233844}
+  html.dark .ds-today-btn{background:#15363a;border-color:#1FC8C4;color:#7ef2ef}
+}
 </style>
 </head>
 <body>
@@ -2379,7 +2421,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.5"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.5</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.6"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.6</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -2453,6 +2495,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
           <button id="tlt-two" onclick="setTlDay('two')" style="color:var(--gray)"><span class="m-em">📅 </span>In 2<span class="m-day">&nbsp;Days</span></button>
           <button type="button" class="m-auto" id="tlt-mauto" onclick="setTlDay('auto')" title="Auto: each task uses its own day"><span class="m-em">🔁</span><span class="m-day">&nbsp;Auto</span></button>
         </div>
+        <div id="tl-days-strip"></div>
         <span class="dnav"><button type="button" class="dn-a" aria-label="Previous day" title="Previous day" onclick="dnShift('tldate',-1)">‹</button><span class="dpill"><span class="dpill-t" id="tldate-pill"></span><input type="date" id="tldate" aria-label="Pick a date" onchange="setTlDay('date', this.value)"></span><button type="button" class="dn-a" aria-label="Next day" title="Next day" onclick="dnShift('tldate',1)">›</button></span>
         <span id="tlauto-tag" class="rep-tag">Auto</span>
         <button class="btn ghost sm" id="tlauto-btn" onclick="setTlDay('auto')" style="display:none">↺ Auto</button>
@@ -4571,15 +4614,19 @@ function mDayCount(d){
   return -1;                                              /* not read yet on this phone: no number, instead of a false 0 */
 }
 function mBoardTop(){
-  if(!isMobile()) return;
-  mHdr();
-  var h = byId('m-head'), s = byId('m-days'), d = bdate(), t = todayMiami(); if(!h || !s || !d) return;
-  var cap = 0, bk = 0, fr = 0, bl = 0;
-  SLOTS[LOC_ID].forEach(function(x){ var c = slotStats(x); cap += c.cap; bk += c.booked; fr += c.free; bl += c.blocked; });
-  var og = offGridRows().filter(function(r){ return !offBook(r.status); }).length, near = d === t ? 'Today' : d === tomorrowMiami() ? 'Tomorrow' : '';
-  h.innerHTML = '<div class="mh-t"><b>'+(near || esc(fmtDate(d)))+'</b><span>'+(near ? esc(fmtDate(d))+' · ' : '')+(bk+og)+'/'+cap+' booked · '+fr+' open'+(og ? ' · '+og+' off-grid' : '')+(bl ? ' · '+bl+' blocked' : '')+(LOCS().length > 1 ? ' · '+esc(LOC_NAME[LOC_ID]) : '')+'</span></div>'
-    + (MGR ? '' : '<button type="button" class="mh-ed" aria-label="Edit roster" onclick="openRoster(bdate())">'+mSvg('edit')+'</button>')
-    + '<button type="button" aria-label="Report" onclick="openReport()">'+mSvg('report')+'</button>';
+  var s = byId('m-days'), d = bdate(), t = todayMiami(); if(!s || !d) return;
+  if(isMobile()){
+    mHdr();
+    var h = byId('m-head');
+    if(h){
+      var cap = 0, bk = 0, fr = 0, bl = 0;
+      SLOTS[LOC_ID].forEach(function(x){ var c = slotStats(x); cap += c.cap; bk += c.booked; fr += c.free; bl += c.blocked; });
+      var og = offGridRows().filter(function(r){ return !offBook(r.status); }).length, near = d === t ? 'Today' : d === tomorrowMiami() ? 'Tomorrow' : '';
+      h.innerHTML = '<div class="mh-t"><b>'+(near || esc(fmtDate(d)))+'</b><span>'+(near ? esc(fmtDate(d))+' · ' : '')+(bk+og)+'/'+cap+' booked · '+fr+' open'+(og ? ' · '+og+' off-grid' : '')+(bl ? ' · '+bl+' blocked' : '')+(LOCS().length > 1 ? ' · '+esc(LOC_NAME[LOC_ID]) : '')+'</span></div>'
+        + (MGR ? '' : '<button type="button" class="mh-ed" aria-label="Edit roster" onclick="openRoster(bdate())">'+mSvg('edit')+'</button>')
+        + '<button type="button" aria-label="Report" onclick="openReport()">'+mSvg('report')+'</button>';
+    }
+  }
   var a = d < wsrAdd(t, -7) || d > wsrAdd(t, 14) ? wsrAdd(d, -7) : wsrAdd(t, -7), c = '';
   for(var i=0;i<22;i++){
     var x = wsrAdd(a, i), n = mDayCount(x);
@@ -4587,9 +4634,11 @@ function mBoardTop(){
   }
   var row = s.querySelector('.ds-row');
   if(!row){
-    s.innerHTML = '<div class="ds-row"></div><label class="ds-cal" aria-label="Pick another date">'+mSvg('day')+'<input type="date" id="m-date" aria-label="Pick another date" onclick="mPick(this,event)" onchange="if(this.value)mGoDay(this.value)"></label>';
+    s.innerHTML = '<div class="ds-row"></div><button type="button" class="ds-today-btn" onclick="setTrack(\'same\')" title="Jump back to Today">Today</button><label class="ds-cal" aria-label="Pick another date">'+mSvg('day')+'<input type="date" id="m-date" aria-label="Pick another date" onclick="mPick(this,event)" onchange="if(this.value)mGoDay(this.value)"></label>';
     row = s.querySelector('.ds-row');
   }
+  var tb = s.querySelector('.ds-today-btn');
+  if(tb) tb.classList.toggle('hide', d === t);
   if(row.innerHTML.length !== c.length || row._c !== c){ var sl = row.scrollLeft; row.innerHTML = c; row._c = c; row.scrollLeft = sl; }
   byId('m-date').value = d;
   if(row._d !== d && row.clientWidth){ var on = row.querySelector('.on'); if(on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth)/2; row._d = d; }
@@ -5431,7 +5480,23 @@ function setTlDay(mode, val){
   TLDAY.mode = mode;
   renderTlDay();
 }
+function mTlDays(){
+  var s = byId('tl-days-strip'); if(!s) return;
+  var t = todayMiami(), o = tlOverrideDate(), d = o || t, c = '';
+  var a = d < wsrAdd(t, -7) || d > wsrAdd(t, 14) ? wsrAdd(d, -7) : wsrAdd(t, -7);
+  for(var i=0;i<22;i++){
+    var x = wsrAdd(a, i), n = mDayCount(x);
+    c += '<button type="button" class="ds'+(x === o ? ' on' : '')+(x === t ? ' today' : '')+'" data-d="'+x+'" aria-pressed="'+(x === o)+'" aria-label="'+esc(fmtDate(x))+(n >= 0 ? ', '+n+' booked' : '')+'" onclick="setTlDay(\'date\',\''+x+'\')"><small>'+wkShortDay(x)+'</small><b>'+(+x.slice(8))+'</b><i>'+(n > 0 ? n : n === 0 ? '·' : '')+'</i></button>';
+  }
+  if(!s.firstChild) s.innerHTML = '<button type="button" class="ds ds-auto" title="Each task uses its own day" onclick="setTlDay(\'auto\')">'+mSvg('refresh')+'<small>Auto</small></button><div class="ds-row"></div><label class="ds-cal" aria-label="Pick another date">'+mSvg('day')+'<input type="date" aria-label="Pick another date" onclick="mPick(this,event)" onchange="if(this.value)setTlDay(\'date\',this.value)"></label>';
+  var au = s.querySelector('.ds-auto'), row = s.querySelector('.ds-row');
+  au.classList.toggle('on', !o); au.setAttribute('aria-pressed', !o);
+  if(row._c !== c){ var sl = row.scrollLeft; row.innerHTML = c; row._c = c; row.scrollLeft = sl; }
+  s.querySelector('input').value = d;
+  if(row._d !== d && row.clientWidth){ var on = row.querySelector('[data-d="'+d+'"]'); if(on) row.scrollLeft = on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth)/2; row._d = d; }
+}
 function renderTlDay(){
+  mTlDays();
   var m = TLDAY.mode, o = tlOverrideDate();
   var a = document.getElementById('tlt-same'); if(!a) return;
   a.classList.toggle('active', m === 'same');
@@ -6450,7 +6515,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.5';
+var HUB_EXPECTED_SERVER = '0.2.2.6';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -9777,7 +9842,7 @@ function setMsgDay(mode, val){
 }
 /* 0.1.9.1 — phone: same day strip as the Day Board. Auto (each message uses its own day) stays first. */
 function mMsgDays(){
-  var s = byId('msg-days'); if(!s || !isMobile()) return;
+  var s = byId('msg-days'); if(!s) return;
   var t = todayMiami(), o = msgOverrideDate(), d = o || t, c = '';
   var a = d < wsrAdd(t, -7) || d > wsrAdd(t, 14) ? wsrAdd(d, -7) : wsrAdd(t, -7);
   for(var i=0;i<22;i++){
