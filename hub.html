@@ -2370,7 +2370,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.0"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.1"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.1</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6441,7 +6441,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.0';
+var HUB_EXPECTED_SERVER = '0.2.2.1';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -10909,7 +10909,7 @@ var WS_DEF_C = ['enviar_reportes','enviar_reportes_manana','comparar_vagaro','ma
 var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1 };
 
 function wsGetWidgets(){
-  if(MGR) return [];
+  if(MGR || !WS_DEF_W || !WS_WIDGETS) return [];
   try{
     var raw = localStorage.getItem('solea_ws_widgets');
     if(raw === null) return WS_DEF_W.slice();
@@ -10924,6 +10924,7 @@ function wsSetWidgets(arr){
   wsApplyClass(); wsRenderSettings(); wsRender();
 }
 function wsGetCmds(){
+  if(!WS_DEF_C || !WS_TG_CMDS) return [];
   try{
     var raw = localStorage.getItem('solea_ws_tgcmds');
     if(raw === null) return WS_DEF_C.slice();
@@ -10952,7 +10953,7 @@ function wsToggleCmd(id){
   wsSetCmds(cur);
 }
 function wsRenderSettings(){
-  var el = byId('set-wspanel'); if(!el) return;
+  var el = byId('set-wspanel'); if(!el || !WS_WIDGETS || !WS_TG_CMDS) return;
   if(MGR){ el.innerHTML = ''; return; }
   var act = wsGetWidgets(), cmds = wsGetCmds();
   var html = '<div class="set-note">Only on wide PC screens (≥ 1650px). Split-screen stays untouched. Pick up to <b>2 widgets</b> ('+act.length+'/2 active). If only 1 is active, it fills the full height.</div><div class="ws-cfg-list">';
@@ -10974,7 +10975,7 @@ function wsLoadAuto(force){
   if(MGR || !online() || WS.autoBusy) return;
   if(!force && WS.auto && Date.now() - WS.autoAt < 60000) return;
   WS.autoBusy = true;
-  var url = WEBAPP_URL + '?action=autoday&key=' + encodeURIComponent(HUB_KEY || '') + '&t=' + Date.now();
+  var url = WEBAPP_URL + '?action=autoday&key=' + encodeURIComponent(gsKey()) + '&t=' + Date.now();
   fetch(url).then(function(r){ return r.json(); }).then(function(d){
     WS.autoBusy = false;
     if(d && !d.error){ WS.auto = d; WS.autoAt = Date.now(); wsRender(); }
@@ -11171,13 +11172,15 @@ function wsWidgetHtml(id){
   return '';
 }
 function wsRender(){
-  wsApplyClass();
-  var el = byId('ws-panel'); if(!el || MGR) return;
-  var act = wsGetWidgets();
-  if(!act.length){ el.innerHTML = ''; return; }
-  var ae = document.activeElement;
-  if(ae && el.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
-  el.innerHTML = act.map(wsWidgetHtml).join('');
+  try{
+    wsApplyClass();
+    var el = byId('ws-panel'); if(!el || MGR || !WS_WIDGETS) return;
+    var act = wsGetWidgets();
+    if(!act.length){ el.innerHTML = ''; return; }
+    var ae = document.activeElement;
+    if(ae && el.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+    el.innerHTML = act.map(wsWidgetHtml).join('');
+  }catch(e){ console.error('wsRender:', e); }
 }
 document.addEventListener('click', function(e){
   if(TAB !== 'board' || MGR || !e.target.closest) return;
@@ -11189,6 +11192,7 @@ document.addEventListener('click', function(e){
 var _origRenderReplies = renderReplies;
 renderReplies = function(){ _origRenderReplies.apply(this, arguments); if(typeof wsRender === 'function') wsRender(); };
 wsApplyClass();
+wsRenderSettings();
 
 authStart();
 
