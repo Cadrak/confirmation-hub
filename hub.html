@@ -8432,15 +8432,19 @@ function rpAllDates(){
   });
   return out;
 }
-var RPLINK = {};                                   /* date → last time it was asked for (those days are not loaded by the Day Board) */
+var RPLINK = {};                                   /* date → last time it was synced for Replies */
 function rpLoadLinked(){
   if(!online()) return;
-  var base = rpDates(), now = Date.now();
-  var need = rpAllDates().filter(function(d){ return base.indexOf(d) === -1 && now - (RPLINK[d]||0) > 180000; });
+  var base = rpDates(), now = Date.now(), yest = base[3];
+  var need = rpAllDates().filter(function(d){
+    if(d === yest) return false;
+    var ttl = base.indexOf(d) !== -1 ? 45000 : 180000;
+    return now - (RPLINK[d]||0) > ttl;
+  });
   if(!need.length) return;
   var jobs = [];
   need.forEach(function(d){ RPLINK[d] = now; LOCS().forEach(function(l){ jobs.push(syncFromSheet(d, l).catch(function(){})); }); });
-  Promise.all(jobs).then(matchReplies);
+  Promise.all(jobs).then(function(){ matchReplies(); if(TAB === 'replies') renderReplies(); if(typeof wsRender === 'function') wsRender(); });
 }
 function rpDayLbl(d){ return d===todayMiami() ? 'Today' : d===tomorrowMiami() ? 'Tomorrow' : d===in2Miami() ? 'In 2 days ('+wkShortDay(d)+')' : fmtDate(d); }
 /* a hint only — the agent always decides */
