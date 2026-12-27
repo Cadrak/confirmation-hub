@@ -8773,7 +8773,7 @@ function rpSendReady(loc){
   if((RPL.server.sendLocs||[]).indexOf(loc) === -1) return {ok:false, why:'Sending is not enabled for '+(LOC_NAME[loc]||loc)+'.'};
   return {ok:true, why:''};
 }
-function qrState(i){ var g = RPL.groups[i], k = rpKey(g); return QR[k] || (QR[k] = {open:false, tpl:'', lang:(g.e.lang==='ES'?'es':'en'), text:'', busy:false, err:'', ok:''}); }
+function qrState(i){ var g = RPL.groups[i], k = rpKey(g); return QR[k] || (QR[k] = {open:false, tpl:'', lang:(g.e.lang==='ES'?'es':'en'), text:'', busy:false, rwBusy:false, prevText:'', err:'', ok:''}); }
 /* ---------- 💳 $34 balance / $59 full payment without deposit (0.1.6.4) — asks to reschedule AND (less than 24 h left OR already rescheduled / canceled before). One click, never by itself. ---------- */
 var BAL = {busy:{}, sent:(function(){ try{ return JSON.parse(localStorage.getItem('solea_bal34')||'{}'); }catch(e){ return {}; } })()};
 function balHoursLeft(date, slot){
@@ -8859,6 +8859,8 @@ function rpQrHtml(i){
     + '<button class="btn sm ghost" style="margin-left:auto" onclick="qrToggle('+i+')">Close</button></div>'
     + '<textarea class="qr-input" id="qr-ta-'+i+'" rows="3" placeholder="Write a reply to '+esc(firstName(e.client))+'…" oninput="qrType('+i+',this.value)">'+esc(q.text)+'</textarea>'
     + '<div class="qr-act"><button class="btn sm primary" id="qr-send-'+i+'" '+(can?'':'disabled')+' onclick="qrSend('+i+')">'+(q.busy?'Sending…':'📤 Send')+'</button>'
+    + '<button class="btn sm ghost" id="qr-rw-'+i+'" '+(!q.text.trim()||q.busy||q.rwBusy?'disabled':'')+' onclick="qrRewrite('+i+')">'+(q.rwBusy?'Reescribiendo…':'✨ Reescribir')+'</button>'
+    + (q.prevText?'<button class="btn sm ghost" id="qr-undo-'+i+'" onclick="qrUndo('+i+')">↩ Deshacer</button>':'')
     + '<span class="qr-note" id="qr-note-'+i+'">'+(why||('To ☎ '+fmtPhone(g.phone)+' through GHL'))+'</span></div>'
     + (q.err?'<div class="qr-warn">'+esc(q.err)+'</div>':'') + '</div>';
 }
@@ -8881,8 +8883,36 @@ function qrTpl(i, id){ var q = qrState(i); q.tpl = id; q.slots = false; if(id) q
 function qrLang(i, l){ var q = qrState(i); q.lang = l; if(q.tpl && !q.dirty) qrFill(i); else if(q.tpl && confirm('Replace the text with the '+l.toUpperCase()+' version of the template?')) qrFill(i); qrPaint(i); }
 function qrType(i, v){
   var q = qrState(i); q.text = v; q.dirty = true;
-  var rs = rpSendReady(RPL.groups[i].e.loc), b = document.getElementById('qr-send-'+i);
+  var rs = rpSendReady(RPL.groups[i].e.loc), b = document.getElementById('qr-send-'+i), rw = document.getElementById('qr-rw-'+i);
   if(b) b.disabled = !(RPL.groups[i].phone && rs.ok && v.trim() && !/\[[A-Za-z]+\]|\{DEPOSIT_/.test(v) && !q.busy);
+  if(rw) rw.disabled = !v.trim() || q.busy || q.rwBusy;
+}
+function qrRewrite(i){
+  var g = RPL.groups[i], q = qrState(i), draft = (q.text||'').trim();
+  if(!g || q.rwBusy || q.busy || !draft) return;
+  var lastMsg = '';
+  for(var m = (g.msgs||[]).length - 1; m >= 0; m--){ if(g.msgs[m].d === 'in' && g.msgs[m].text){ lastMsg = String(g.msgs[m].text).slice(0, 600); break; } }
+  q.rwBusy = true; q.err = ''; qrPaint(i);
+  var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var tm = ac ? setTimeout(function(){ ac.abort(); }, 15000) : null;
+  fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, signal:ac ? ac.signal : undefined,
+    body:JSON.stringify({action:'rewrite', hubKey:gsKey(), draft:draft, lang:q.lang==='es'?'es':'en', lastMsg:lastMsg})})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(tm) clearTimeout(tm);
+      q.rwBusy = false;
+      if(d && d.error === 'key'){ authFail(); qrPaint(i); return; }
+      if(!d || !d.ok || !d.text){ q.err = 'No se pudo reescribir ('+((d && d.error) || 'sin respuesta')+'). Tu texto sigue intacto.'; qrPaint(i); return; }
+      q.prevText = q.text; q.text = String(d.text).replace(/\*\*/g, '').trim(); q.dirty = true; q.err = ''; qrPaint(i);
+    })
+    .catch(function(){
+      if(tm) clearTimeout(tm);
+      q.rwBusy = false; q.err = 'La reescritura tardó demasiado o falló. Tu texto sigue intacto.'; qrPaint(i);
+    });
+}
+function qrUndo(i){
+  var q = qrState(i); if(!q.prevText) return;
+  q.text = q.prevText; q.prevText = ''; q.err = ''; qrPaint(i);
 }
 function qrSend(i){
   var g = RPL.groups[i], q = qrState(i), e = g.e, text = q.text.trim();
