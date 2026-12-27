@@ -775,25 +775,175 @@ html.dark #settings-modal .set-cards .set-sec{background:transparent}
 .set-sel{border:1px solid #dfeaea;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
 /* 0.1.5.4 — 📱 WhatsApp Bridge & Vagaro Captures (Settings → Reports; never in the manager view) */
 html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-vagaro,html.mgr .vn-btn,html.mgr #settings-vn{display:none!important}
-.vn-wrap{max-width:1080px;margin:0 auto;padding:12px 14px 40px}
-.vn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.vn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px}
-@media (max-width:860px){.vn-grid{grid-template-columns:1fr}}
-.vn-card{background:#fff;border:1px solid #dceaea;border-radius:14px;padding:12px 14px;margin-bottom:12px}
-html.dark .vn-card{background:#162229;border-color:#243840}
-.vn-card h3{margin:0 0 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--primary-dark)}
-.vn-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow-y:auto}
-.vn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #e3f0f0;border-radius:10px;cursor:pointer}
-html.dark .vn-row{border-color:#243840}
-.vn-row.sel{border-color:var(--primary);background:rgba(31,200,196,.09)}
-.vn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.vn-chip{border:1px solid #cfe3e2;background:#f4fbfb;color:var(--dark);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.vn-wrap{width:100%;padding:16px 0 44px}
+.vn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vn-title h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--dark);line-height:1.15}
+.vn-title p{margin:3px 0 0;font-size:12.5px;color:var(--gray)}
+.vn-hctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vn-live{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #d7e5e7;background:#f3f8f9;color:var(--gray)}
+.vn-live.on{background:#e7f6ee;border-color:#9bd9b8;color:#1b6a40}
+.vn-live.off{background:#fdeeee;border-color:#f0b2b2;color:#a03131}
+.vn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.vn-seg{display:inline-flex;padding:3px;border-radius:11px;background:#eef5f6;border:1px solid #d7e5e7;gap:2px}
+.vn-seg button{border:0;background:transparent;color:var(--gray);padding:6px 14px;border-radius:8px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.vn-seg button:hover:not(.active){color:var(--dark)}
+.vn-seg button.active{background:var(--primary);color:#0f191f}
+.vn-days{display:flex;align-items:center;gap:6px;width:100%;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:5px 7px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
+.vn-days .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:10px}
+.vn-days .ds-row::-webkit-scrollbar{display:none}
+.vn-days .ds{flex:1 0 76px;min-width:68px;scroll-snap-align:start;height:54px;padding:0 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .12s,border-color .12s,color .12s;position:relative}
+.vn-days .ds:hover:not(.on){background:#eef5f6}
+.vn-days .ds small{font-size:10.5px;font-weight:600;color:var(--gray);line-height:1.1}
+.vn-days .ds b{font-size:16px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.vn-days .ds i{font-style:normal;font-size:10px;font-weight:700;line-height:12px;min-height:12px;color:#0e8583;font-variant-numeric:tabular-nums}
+.vn-days .ds.today b{color:#0e8583}
+.vn-days .ds.on{background:var(--primary);border-color:var(--primary)}
+.vn-days .ds.on,.vn-days .ds.on b,.vn-days .ds.on small,.vn-days .ds.on i{color:#0f191f}
+.vn-days .ds-cal{position:relative;flex:0 0 44px;height:54px;border-radius:10px;background:#f3f7f8;border:1px solid #e4ecee;display:flex;align-items:center;justify-content:center;color:var(--dark);cursor:pointer;transition:background .12s}
+.vn-days .ds-cal:hover{background:#e4f0f2}
+.vn-days .ds-cal svg{width:18px;height:18px;pointer-events:none}
+.vn-days .ds-cal input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer}
+.vn-days .ds-cal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
+.vn-today{height:54px;padding:0 14px;border-radius:10px;border:1px solid #cfe3e2;background:#f1fbfb;color:#0b6a68;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .12s}
+.vn-today:hover{background:#dcf6f5}
+.vn-grid{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(380px,1.08fr);gap:16px;align-items:start}
+@media (max-width:920px){.vn-grid{grid-template-columns:1fr}}
+.vn-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.vn-card{background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
+.vn-chd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.vn-chd h3{margin:0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--gray)}
+.vn-cnt{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#eef5f6;color:var(--gray);font-variant-numeric:tabular-nums}
+.vn-srch{position:relative;margin-bottom:12px}
+.vn-srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--gray);pointer-events:none}
+.vn-srch input{width:100%;height:38px;padding:0 12px 0 34px;border:1px solid #dce6e8;border-radius:10px;background:#f8fbfb;color:var(--dark);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,background .15s}
+.vn-srch input:focus{border-color:var(--primary);background:#fff}
+.vn-list{display:flex;flex-direction:column;gap:8px;max-height:540px;overflow-y:auto;padding-right:2px}
+.vn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:1px solid #e4ecee;border-radius:11px;background:#f9fcfc;cursor:pointer;transition:border-color .14s,background .14s}
+.vn-row:hover{border-color:#b9d8d9;background:#f1f9f9}
+.vn-row.sel{border-color:var(--primary);background:rgba(31,200,196,.10)}
+.vn-row-l{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.vn-tm{flex:0 0 72px;font-size:12.5px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vn-nm{font-size:14px;font-weight:700;color:var(--dark);line-height:1.25;word-break:break-word}
+.vn-row-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.vn-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border:1px solid transparent}
+.vn-pill.st-ok{background:#e7f6ee;border-color:#b2e2c8;color:#1d6d43}
+.vn-pill.st-vm{background:#fff4df;border-color:#f0cf8b;color:#935d0c}
+.vn-pill.st-bad{background:#fdecea;border-color:#f1b8b4;color:#a53030}
+.vn-pill.st-pend{background:#eef3f5;border-color:#d5e1e5;color:#52656d}
+.vn-pill.st-info{background:#e6f1fd;border-color:#b4d2f4;color:#1e5896}
+.vn-pill.type-face{background:#eef4f6;border-color:#d8e4e8;color:#4a5e66}
+.vn-pill.type-body{background:#f2e9fa;border-color:#d3b7eb;color:#6c3496}
+.vn-pill.non-nr{background:#fdecea;border-color:#e9a7a2;color:#a53030}
+.vn-pill.nr{background:#e6f9f8;border-color:#a5e5e3;color:#0c6d6b}
+.vn-selbox{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:11px;background:#f5fafa;border:1px solid #dce8ea;margin-bottom:14px}
+.vn-selbox .vn-sn{font-size:14.5px;font-weight:800;color:var(--dark);line-height:1.2}
+.vn-selbox .vn-sm{font-size:12px;color:var(--gray);margin-top:2px;font-variant-numeric:tabular-nums}
+.vn-selbox.empty{color:var(--gray);font-size:13px;justify-content:flex-start}
+.vn-lbl{display:block;font-size:12px;font-weight:700;color:var(--gray);margin:0 0 7px}
+.vn-qdates{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.vn-qd{height:34px;padding:0 12px;border-radius:9px;border:1px solid #d7e5e7;background:#f7fbfb;color:var(--dark);font:700 12px 'Montserrat',sans-serif;cursor:pointer;transition:background .12s,border-color .12s}
+.vn-qd:hover:not(.on){border-color:var(--primary)}
+.vn-qd.on{background:var(--primary);border-color:var(--primary);color:#0f191f}
+.vn-dcal{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;border-radius:9px;border:1px solid #d7e5e7;background:#f7fbfb;color:var(--dark);cursor:pointer}
+.vn-dcal:hover{border-color:var(--primary)}
+.vn-dcal svg{width:16px;height:16px;pointer-events:none}
+.vn-dcal input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer}
+.vn-dcal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
+.vn-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:520px){.vn-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vn-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:8px 6px;border-radius:10px;border:1px solid #dce8ea;background:#f8fbfb;color:var(--dark);cursor:pointer;transition:background .12s,border-color .12s,color .12s;font-family:inherit}
+.vn-slot:hover:not(:disabled):not(.on){border-color:var(--primary);background:#eef9f9}
+.vn-slot b{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.vn-slot small{font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;line-height:1.1}
+.vn-slot .vn-sbody{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#fff1d6;color:#935d0c;border:1px solid #ecc67a}
+.vn-slot.on{background:var(--primary);border-color:var(--primary);color:#0f191f}
+.vn-slot.on b,.vn-slot.on small{color:#0f191f}
+.vn-slot.on .vn-sbody{background:rgba(15,25,31,.14);color:#0f191f;border-color:transparent}
+.vn-slot.conflict{opacity:.65;border-color:#e5a5a5;background:#fdf2f2;cursor:not-allowed}
+.vn-slot.conflict .vn-sbody{background:#fde2e2;color:#a53030;border-color:#ebb2b2}
+.vn-slot.custom{border-style:dashed;flex-direction:row;gap:6px;font-size:12px;font-weight:700;color:var(--gray)}
+.vn-slot.custom svg{width:15px;height:15px;flex:0 0 auto}
+.vn-slot.custom.on{border-style:solid}
+.vn-custom-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f5fafa;border:1px solid #dce8ea;margin-bottom:12px}
+.vn-custom-bar input[type=time]{height:36px;padding:0 10px;border-radius:8px;border:1px solid #cfe3e2;background:#fff;color:var(--dark);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.vn-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f3f8f9;border:1px solid #dce8ea;font-size:12px;color:var(--gray);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.vn-sum b{color:var(--dark)}
+.vn-sum .vn-off-tag{display:inline-flex;padding:2px 7px;border-radius:6px;background:#e4eef0;color:var(--dark);font-weight:800;font-size:10.5px}
+.vn-warn{padding:9px 12px;border-radius:10px;background:#fdecea;border:1px solid #f0b5b0;color:#a53030;font-size:12.5px;font-weight:700;margin-bottom:12px}
+.vn-cta{width:100%;height:42px;border:0;border-radius:10px;background:var(--primary);color:#0f191f;font:800 13.5px 'Montserrat',sans-serif;cursor:pointer;transition:background .15s,opacity .15s}
+.vn-cta:hover:not(:disabled){background:#18b4b0}
+.vn-cta:disabled{opacity:.48;cursor:not-allowed}
+.vn-actrow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vn-actrow .vn-cta{width:auto;flex:1 1 180px}
+.vn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.vn-chip{border:1px solid #d5e5e7;background:#f5fafa;color:var(--dark);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
 .vn-chip:hover{border-color:var(--primary);color:var(--primary-dark)}
-html.dark .vn-chip{background:#1b2c35;border-color:#2e4852;color:#e6f1f1}
-.vn-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
-.vn-q{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
-.vn-qi{font-size:12px;padding:6px 8px;border:1px solid #e6f0f0;border-radius:9px}
-html.dark .vn-qi{border-color:#243840}
+.vn-chip.on{background:var(--primary);border-color:var(--primary);color:#0f191f;font-weight:700}
+.vn-ta-wrap{position:relative}
+.vn-ta{width:100%;min-height:92px;border:1px solid #d5e5e7;border-radius:10px;padding:10px 12px 24px;font-size:13px;font-family:inherit;background:#f9fcfc;color:var(--dark);resize:vertical;outline:none;transition:border-color .15s,background .15s}
+.vn-ta:focus{border-color:var(--primary);background:#fff}
+.vn-tcnt{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--gray);font-variant-numeric:tabular-nums;pointer-events:none}
+.vn-cap{font-size:11.5px;color:var(--gray);margin-top:6px}
+.vn-nonnr-chk{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:#fdecea;border:1px solid #f0b5b0;color:#a53030;font-size:12.5px;font-weight:700;margin-top:10px;cursor:pointer}
+.vn-q{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto}
+.vn-qi{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #e6f0f0;border-radius:10px;background:#f9fcfc;font-size:12.5px}
+.vn-qi-txt{min-width:0;flex:1}
+.vn-qi-txt b{color:var(--dark)}
+.vn-qi-sub{color:var(--gray);font-size:12px;margin-top:2px;word-break:break-word}
+.vn-qempty{font-size:12.5px;color:var(--gray);padding:6px 2px}
+.vn-ref{width:30px;height:30px;border-radius:8px;border:1px solid #dce6e8;background:#f5fafa;color:var(--gray);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .12s,color .12s}
+.vn-ref:hover{border-color:var(--primary);color:var(--dark)}
+.vn-ref svg{width:14px;height:14px}
+/* Dark mode tokens aligned with Solea Confirmation Hub (#142129 / #192831 / #243540 / #1FC8C4) */
+html.dark .vn-title h2,html.dark .vn-nm,html.dark .vn-selbox .vn-sn,html.dark .vn-sum b,html.dark .vn-qi-txt b{color:#e6eff1}
+html.dark .vn-title p,html.dark .vn-chd h3,html.dark .vn-tm,html.dark .vn-lbl,html.dark .vn-selbox .vn-sm,html.dark .vn-cap,html.dark .vn-sum,html.dark .vn-qi-sub,html.dark .vn-qempty,html.dark .vn-tcnt{color:#8fa6ae}
+html.dark .vn-card,html.dark .vn-days{background:#142129;border-color:#243540}
+html.dark .vn-live{background:#142129;border-color:#263844;color:#8fa6ae}
+html.dark .vn-live.on{background:#122c23;border-color:#215943;color:#6ce3a8}
+html.dark .vn-live.off{background:#2d191c;border-color:#632c31;color:#f59898}
+html.dark .vn-seg{background:#142129;border-color:#263844}
+html.dark .vn-seg button{color:#8fa6ae}
+html.dark .vn-seg button:hover:not(.active){color:#e6eff1}
+html.dark .vn-days .ds{color:#dce8eb}
+html.dark .vn-days .ds:hover:not(.on){background:#1e303a}
+html.dark .vn-days .ds small{color:#8fa6ae}
+html.dark .vn-days .ds.today b,html.dark .vn-days .ds i{color:#5be2de}
+html.dark .vn-days .ds.on,html.dark .vn-days .ds.on b,html.dark .vn-days .ds.on small,html.dark .vn-days .ds.on i{color:#0f191f}
+html.dark .vn-days .ds-cal,html.dark .vn-today{background:#192831;border-color:#263844;color:#dce8eb}
+html.dark .vn-days .ds-cal:hover,html.dark .vn-today:hover{background:#223642;border-color:#35505e}
+html.dark .vn-cnt{background:#192831;color:#9fb6bd;border:1px solid #263844}
+html.dark .vn-srch input,html.dark .vn-ta,html.dark .vn-custom-bar input[type=time]{background:#101c22;border-color:#263844;color:#e6eff1}
+html.dark .vn-srch input:focus,html.dark .vn-ta:focus{border-color:#1fc8c4;background:#0f1a20}
+html.dark .vn-row,html.dark .vn-selbox,html.dark .vn-slot,html.dark .vn-qi,html.dark .vn-qd,html.dark .vn-dcal,html.dark .vn-chip,html.dark .vn-custom-bar,html.dark .vn-ref{background:#192831;border-color:#263844;color:#dce8eb}
+html.dark .vn-row:hover{border-color:#35505e;background:#1d2f3a}
+html.dark .vn-row.sel{border-color:#1fc8c4;background:rgba(31,200,196,.11)}
+html.dark .vn-slot:hover:not(:disabled):not(.on),html.dark .vn-qd:hover:not(.on),html.dark .vn-dcal:hover,html.dark .vn-chip:hover,html.dark .vn-ref:hover{border-color:#1fc8c4;background:#1e343d;color:#e6eff1}
+html.dark .vn-slot small{color:#8fa6ae}
+html.dark .vn-slot .vn-sbody{background:#342815;color:#f3be61;border-color:#61481f}
+html.dark .vn-slot.on,html.dark .vn-qd.on,html.dark .vn-chip.on{background:#1fc8c4;border-color:#1fc8c4;color:#0f191f}
+html.dark .vn-slot.on b,html.dark .vn-slot.on small{color:#0f191f}
+html.dark .vn-slot.conflict{background:#291a1d;border-color:#633136}
+html.dark .vn-slot.conflict .vn-sbody{background:#472226;color:#f79a9a;border-color:#78383f}
+html.dark .vn-sum{background:#101c22;border-color:#243540}
+html.dark .vn-sum .vn-off-tag{background:#1e2f38;color:#dce8eb}
+html.dark .vn-warn,html.dark .vn-nonnr-chk{background:#2d191c;border-color:#632c31;color:#f59898}
+html.dark .vn-pill.st-ok{background:#143026;border-color:#225a44;color:#6ce3a8}
+html.dark .vn-pill.st-vm{background:#332614;border-color:#61471e;color:#f4bf64}
+html.dark .vn-pill.st-bad{background:#331a1d;border-color:#632e34;color:#f59898}
+html.dark .vn-pill.st-pend{background:#1d2b33;border-color:#2f434e;color:#9fb6bd}
+html.dark .vn-pill.st-info{background:#16293d;border-color:#274c70;color:#7ec0f8}
+html.dark .vn-pill.type-face{background:#1b2a32;border-color:#2d424d;color:#b2c6cd}
+html.dark .vn-pill.type-body{background:#291e38;border-color:#4c346b;color:#c9a0f5}
+html.dark .vn-pill.non-nr{background:#331a1d;border-color:#632e34;color:#f59898}
+html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
+@media (max-width:760px){
+  .vn-wrap{padding:10px 0 36px}
+  .vn-title h2{font-size:19px}
+  .vn-card{padding:13px 14px}
+  .vn-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .vn-row-l{width:100%}
+  .vn-row-r{width:100%;justify-content:flex-start}
+}
 .wab-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:#f3f8f8;font-size:13px;font-weight:700;margin-bottom:12px;max-width:100%;box-sizing:border-box}
 .wab-live.on{background:#e6f6ec;color:#1d6b3a}
 .wab-live .wab-ago{font-weight:500;color:var(--gray)}
@@ -11443,27 +11593,97 @@ var VN_DEF = [
   '2nd call made, no answer',
   '3rd call made, no answer'
 ];
-var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, newDate:'', newTime:'', busy:false, timer:null };
+var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, newDate:'', newTime:'', customTime:false, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
 function vnIsNonNr(notes){ return /\b(NNR|RR|RNR)\b/i.test(String(notes||'').replace(TAG_RE,'')); }
 function vnIsBody(notes){ return /#BODY/i.test(String(notes||'')); }
+function vnSlotTo24(slot){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(slot||'')); if(!m) return '';
+  var h = +m[1], mn = m[2];
+  if(h >= 1 && h <= 7) h += 12;
+  return String(h).padStart(2,'0') + ':' + mn;
+}
+function vnFmt24(hhmm){
+  var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm||'')); if(!m) return String(hhmm||'');
+  var h = +m[1], mn = m[2], ap = h >= 12 ? 'PM' : 'AM', h12 = h % 12 || 12;
+  return h12 + ':' + mn + ' ' + ap;
+}
 function vnAdd30(hhmm){
   var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm||'')); if(!m) return '';
   var t = (Number(m[1])*60 + Number(m[2]) + 30) % 1440, h = Math.floor(t/60), mn = t%60;
   var ap = h >= 12 ? 'PM' : 'AM', h12 = h%12 || 12;
   return h12 + ':' + String(mn).padStart(2,'0') + ' ' + ap;
 }
-function vnBodyConflict(date, slot, name){
-  if(!date || !slot) return '';
+function vnStatusPill(st){
+  var s = String(st || 'Pending'), l = s.toLowerCase();
+  var cls = /confirm|showed/.test(l) ? 'st-ok'
+    : /vm|voicemail|resched|late/.test(l) ? 'st-vm'
+    : /cancel|no-show|no show/.test(l) ? 'st-bad'
+    : /no confirmation/.test(l) ? 'st-info' : 'st-pend';
+  return '<span class="vn-pill '+cls+'">'+esc(s)+'</span>';
+}
+function vnSyncDay(date){
+  if(!date || !online()) return;
+  if(VN.synced[date] && Date.now() - VN.synced[date] < 60000) return;
+  VN.loadingDate = date;
+  if(TAB === 'vagaro') vnRender();
+  syncFromSheet(date, 'brickell').then(function(){
+    VN.synced[date] = Date.now();
+    if(VN.loadingDate === date) VN.loadingDate = '';
+    if(TAB === 'vagaro'){
+      if(VN.sel && VN.sel.date === date){
+        var cur = vnDayRows().find(function(x){ return x.name === VN.sel.name && x.slot === VN.sel.slot; });
+        if(cur) VN.sel = cur;
+      }
+      vnRender();
+    }
+  }).catch(function(){
+    if(VN.loadingDate === date) VN.loadingDate = '';
+    if(TAB === 'vagaro') vnRender();
+  });
+}
+function vnSlotStats(date, excludeName){
   var loc = readLocal(date, 'brickell'), map = (date === bdate() && typeof rows === 'object' ? rows : (loc && loc.rows) || {});
-  var hit = '';
+  var out = {};
   Object.keys(map || {}).forEach(function(k){
     var r = map[k];
-    if(!r || r.blocked || !(r.client||'').trim()) return;
-    if(r.slot === slot && r.client !== name && !/cancel/i.test(r.status||'') && vnIsBody(r.notes)) hit = r.client;
+    if(!r || r.blocked || !(r.client||'').trim() || /cancel/i.test(r.status||'')) return;
+    var sl = normSlot(r.slot || ''); if(!sl) return;
+    if(!out[sl]) out[sl] = { count:0, bodyName:'' };
+    out[sl].count++;
+    if(vnIsBody(r.notes) && r.client !== excludeName && !out[sl].bodyName) out[sl].bodyName = r.client;
   });
-  return hit;
+  return out;
 }
-function vnSetMode(m){ VN.mode = m === 'resched' ? 'resched' : 'note'; if(VN.mode === 'resched' && !VN.newDate) VN.newDate = VN.date || todayMiami(); vnRender(); }
+function vnBodyConflict(date, time24, name){
+  if(!date || !time24) return '';
+  var sl = normSlot(time24); if(!sl) return '';
+  var st = vnSlotStats(date, name)[sl];
+  return (st && st.bodyName) ? st.bodyName : '';
+}
+function vnSetMode(m){
+  VN.mode = m === 'resched' ? 'resched' : 'note';
+  if(VN.mode === 'resched'){
+    if(!VN.newDate) VN.newDate = VN.date || todayMiami();
+    vnSyncDay(VN.newDate);
+  }
+  vnRender();
+}
+function vnSetNewDate(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return;
+  VN.newDate = d;
+  vnSyncDay(d);
+  vnRender();
+}
+function vnPickSlot(slot){
+  VN.newTime = vnSlotTo24(slot);
+  VN.customTime = false;
+  vnRender();
+}
+function vnToggleCustomTime(){
+  VN.customTime = !VN.customTime;
+  vnRender();
+  if(VN.customTime){ var el = byId('vn-custom-time'); if(el) el.focus(); }
+}
 function vnReschedule(){
   if(MGR || VN.busy) return;
   var sel = VN.sel, nd = VN.newDate || VN.date, nt = VN.newTime;
@@ -11485,23 +11705,24 @@ function vnReschedule(){
 function vnOpen(){
   if(MGR) return;
   if(!VN.date) VN.date = bdate() || todayMiami();
+  vnSyncDay(VN.date);
+  if(VN.mode === 'resched' && VN.newDate) vnSyncDay(VN.newDate);
   vnRender();
   vnLoadStatus();
 }
 function vnShift(d){
-  VN.date = addDays(VN.date || todayMiami(), d);
-  VN.sel = null; VN.allowNonNr = false;
-  vnRender();
+  vnSetDate(addDays(VN.date || todayMiami(), d));
 }
 function vnSetDate(d){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return;
-  VN.date = d; VN.sel = null; VN.allowNonNr = false;
+  VN.date = d; VN.sel = null; VN.allowNonNr = false; VN.q = '';
+  vnSyncDay(d);
   vnRender();
 }
 function vnJump(date, slot, name, notes){
   if(MGR) return;
   VN.date = date || todayMiami();
-  VN.sel = { date:VN.date, slot:slot||'', time:slot?fmtTime(slot):'', name:name||'', notes:notes||'', nonNr:vnIsNonNr(notes) };
+  VN.sel = { date:VN.date, slot:slot||'', time:slot?fmtTime(slot):'', name:name||'', status:'', notes:notes||'', nonNr:vnIsNonNr(notes) };
   VN.allowNonNr = false;
   showTab('vagaro');
 }
@@ -11513,18 +11734,24 @@ function vnDayRows(){
     if(!r || r.blocked || !(r.client||'').trim()) return;
     out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', notes:r.notes||'', nonNr:vnIsNonNr(r.notes) });
   });
-  out.sort(function(a,b){ return a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : a.name.localeCompare(b.name); });
+  out.sort(function(a,b){ return slotMins(a.slot||'0:00') - slotMins(b.slot||'0:00') || a.name.localeCompare(b.name); });
   return out;
 }
-function vnSelect(idx){
-  var list = vnDayRows(), item = list[idx];
+function vnSelect(key){
+  var list = vnDayRows(), item = list.find(function(x){ return x.key === key; });
   if(!item) return;
   VN.sel = item; VN.allowNonNr = false;
   vnRender();
 }
 function vnUsePreset(p){
   VN.text = p;
-  var el = byId('vn-text'); if(el) el.value = p;
+  vnRender();
+  var el = byId('vn-text'); if(el){ el.focus(); }
+}
+function vnSearch(val){
+  VN.q = String(val || '');
+  vnRender();
+  var inp = byId('vn-q'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 }
 function vnLoadStatus(){
   if(MGR || !WEBAPP_URL) return;
@@ -11578,51 +11805,147 @@ function vnRenderSettings(){
     + '<div class="set-row" style="margin-top:6px"><button type="button" class="btn primary sm" onclick="vnSavePresets()">Save presets</button></div></div>';
 }
 function vnQBadge(st){
-  if(st === 'done') return '✅ Guardada';
-  if(st === 'error' || st === 'expired') return '❌ Error';
-  return '⏳ En cola';
+  if(st === 'done') return '<span class="vn-pill st-ok">Guardada</span>';
+  if(st === 'error' || st === 'expired') return '<span class="vn-pill st-bad">Error</span>';
+  return '<span class="vn-pill st-vm">En cola</span>';
+}
+function vnRenderDaysStrip(){
+  var t = todayMiami(), d = VN.date || t, start = (d < wsrAdd(t, -2) || d > wsrAdd(t, 12)) ? wsrAdd(d, -2) : wsrAdd(t, -1);
+  var cells = '';
+  for(var i = 0; i < 7; i++){
+    var x = wsrAdd(start, i), n = mDayCount(x);
+    cells += '<button type="button" class="ds'+(x===d?' on':'')+(x===t?' today':'')+'" data-d="'+x+'" aria-pressed="'+(x===d)+'" onclick="vnSetDate(\''+x+'\')">'
+      + '<small>'+wkShortDay(x)+'</small><b>'+(+x.slice(8))+'</b><i>'+(n > 0 ? n : n === 0 ? '·' : '')+'</i></button>';
+  }
+  return '<div class="vn-days"><div class="ds-row">'+cells+'</div>'
+    + '<label class="ds-cal" title="Elegir otra fecha" aria-label="Elegir otra fecha">'+mSvg('day')
+    + '<input type="date" value="'+esc(d)+'" onclick="mPick(this,event)" onchange="if(this.value)vnSetDate(this.value)"></label>'
+    + '<button type="button" class="vn-today" onclick="vnSetDate(\''+t+'\')">Hoy</button></div>';
 }
 function vnRender(){
   var el = byId('vn-body'); if(!el || MGR) return;
-  var list = vnDayRows(), sel = VN.sel;
+  if(!VN.date) VN.date = bdate() || todayMiami();
+  var all = vnDayRows(), qf = String(VN.q||'').trim().toLowerCase();
+  var list = qf ? all.filter(function(r){ return r.name.toLowerCase().indexOf(qf) !== -1 || r.time.toLowerCase().indexOf(qf) !== -1 || r.status.toLowerCase().indexOf(qf) !== -1; }) : all;
+  var sel = VN.sel;
+  var liveCls = VN.online === true ? 'on' : VN.online === false ? 'off' : '';
   var dot = VN.online === true ? '#2ecc71' : VN.online === false ? '#e74c3c' : '#95a5a6';
   var onTxt = VN.online === true ? 'wa-bridge Online' : VN.online === false ? 'wa-bridge Offline' : 'Checking…';
+  var svgSrch = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>';
+  var svgClk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+  var svgRef = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+
   var html = '<div class="vn-wrap">'
-    + '<div class="vn-top"><div><h2 style="margin:0;font-size:18px">📝 Vagaro</h2><div style="font-size:12px;color:var(--gray)">Notas (General) · Reagendar (Consultation + Treatment +30 min)</div></div>'
-    + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-    + '<div class="switch" style="border-color:#cfe3e2"><button type="button" class="'+(VN.mode!=='resched'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button></div>'
-    + '<div class="dnav"><button type="button" class="dn-a" onclick="vnShift(-1)">‹</button><input type="date" value="'+esc(VN.date)+'" onchange="vnSetDate(this.value)" style="border:1px solid #cfe3e2;border-radius:8px;padding:4px 8px"><button type="button" class="dn-a" onclick="vnShift(1)">›</button></div></div></div>'
-    + '<div class="vn-grid"><div><div class="vn-card"><h3>Appointments · '+esc(VN.date)+' ('+list.length+')</h3><div class="vn-list">';
-  if(!list.length) html += '<div style="font-size:12.5px;color:var(--gray);padding:8px">No Brickell appointments loaded for this day. Open it on the Day Board first to sync.</div>';
-  list.forEach(function(r, i){
-    var isSel = sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
-    html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+i+')"><div><b>'+esc(r.name)+'</b><div style="font-size:11.5px;color:var(--gray)">'+esc(r.time)+' · '+esc(r.status)+(vnIsBody(r.notes)?' · <b>Body</b>':'')+(r.nonNr?' · <b style="color:#c0392b">No-NR</b>':'')+'</div></div><button type="button" class="btn ghost sm">'+(VN.mode==='resched'?'Elegir':'Nota')+'</button></div>';
-  });
-  html += '</div></div></div><div>';
-  if(VN.mode === 'resched'){
-    var isB = sel && vnIsBody(sel.notes), conf = (isB && VN.newDate && VN.newTime) ? vnBodyConflict(VN.newDate, VN.newTime, sel.name) : '';
-    html += '<div class="vn-card"><h3>Reagendar en Vagaro + Hub</h3>'
-      + (sel ? '<div style="font-size:13px;margin-bottom:8px"><b>'+esc(sel.name)+'</b> · Actual: '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(isB?' · <b>Lipo Body</b>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:8px">Select a client from the list.</div>')
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
-      + '<label style="font-size:12px">Nueva fecha<br><input type="date" value="'+esc(VN.newDate||VN.date)+'" onchange="VN.newDate=this.value;vnRender()" style="border:1px solid #cfe3e2;border-radius:8px;padding:5px 8px"></label>'
-      + '<label style="font-size:12px">Nueva hora (Consultation)<br><input type="time" step="900" value="'+esc(VN.newTime||'')+'" onchange="VN.newTime=this.value;vnRender()" style="border:1px solid #cfe3e2;border-radius:8px;padding:5px 8px"></label></div>'
-      + (VN.newTime ? '<div style="font-size:12px;color:var(--gray);margin-bottom:6px">Treatment se moverá a: <b>'+esc(vnAdd30(VN.newTime))+'</b> (+30 min) · <i>Notify Customer? desmarcado</i></div>' : '')
-      + (conf ? '<div style="font-size:12px;color:#c0392b;font-weight:700;margin-bottom:6px">⚠️ Conflicto Lipo Body: ya hay cita con '+esc(conf)+' a esa hora.</div>' : '')
-      + '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button type="button" class="btn primary sm" '+((VN.busy||conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Sending…':'Reagendar en Vagaro')+'</button></div></div>';
-  } else {
-    html += '<div class="vn-card"><h3>Compose Note</h3>'
-      + (sel ? '<div style="font-size:13px;margin-bottom:6px"><b>'+esc(sel.name)+'</b> · '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(sel.nonNr?' · <span style="color:#c0392b;font-weight:700">No-NR</span>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:6px">Select a client from the list.</div>')
-      + '<div class="vn-chips">' + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('') + '</div>'
-      + '<textarea id="vn-text" rows="3" maxlength="500" placeholder="Write note for Vagaro (Notes → General)…" oninput="VN.text=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:10px;padding:8px;font-size:13px">'+esc(VN.text||'')+'</textarea>'
-      + (sel && sel.nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c0392b;margin-top:8px;cursor:pointer"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked"> Permitir aunque no sea NR</label>' : '')
-      + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn primary sm" '+(VN.busy?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Sending…':'Send to Vagaro')+'</button></div></div>';
+    + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Notas (General) · Reagendar (Consultation + Treatment +30 min)</p></div>'
+    + '<div class="vn-hctl">'
+    + '<span class="vn-live '+liveCls+'"><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+'</span>'
+    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode!=='resched')+'" class="'+(VN.mode!=='resched'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button></div>'
+    + '</div></div>'
+    + vnRenderDaysStrip()
+    + '<div class="vn-grid">'
+    + '<div class="vn-col"><div class="vn-card"><div class="vn-chd"><h3>Citas · '+esc(fmtDate(VN.date))+'</h3>'
+    + '<span class="vn-cnt">'+(VN.loadingDate === VN.date ? 'Sincronizando…' : all.length + (all.length === 1 ? ' cita' : ' citas'))+'</span></div>'
+    + '<div class="vn-srch">'+svgSrch+'<input id="vn-q" type="text" value="'+esc(VN.q||'')+'" placeholder="Buscar cliente…" oninput="vnSearch(this.value)"></div>'
+    + '<div class="vn-list">';
+
+  if(!list.length){
+    html += '<div class="vn-qempty">'+(VN.loadingDate === VN.date ? 'Cargando citas de Brickell…' : qf ? 'Sin resultados para "'+esc(VN.q)+'".' : 'No hay citas de Brickell registradas para este día.')+'</div>';
   }
-  html += '<div class="vn-card"><h3><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+' <button type="button" class="btn ghost sm" style="float:right;padding:2px 8px;font-size:11px" onclick="vnLoadStatus()">↻</button></h3><div class="vn-q">';
-  if(!VN.queue.length) html += '<div style="font-size:12px;color:var(--gray)">No recent Vagaro notes yet.</div>';
-  VN.queue.slice(0,12).forEach(function(q){
-    html += '<div class="vn-qi"><div style="display:flex;justify-content:space-between;gap:6px"><b>'+esc(q.name||'Vagaro note')+'</b><span>'+vnQBadge(q.status)+'</span></div>'
-      + '<div style="color:var(--gray)">'+esc(q.note||'')+(q.err?' · <span style="color:#c0392b">'+esc(q.err)+'</span>':'')+'</div></div>';
+  list.forEach(function(r){
+    var isSel = sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
+    var isB = vnIsBody(r.notes);
+    html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+esc(JSON.stringify(r.key))+')">'
+      + '<div class="vn-row-l"><span class="vn-tm">'+esc(r.time)+'</span><span class="vn-nm">'+esc(r.name)+'</span></div>'
+      + '<div class="vn-row-r">'+vnStatusPill(r.status)
+      + '<span class="vn-pill '+(isB?'type-body':'type-face')+'">'+(isB?'Body':'Face')+'</span>'
+      + (r.nonNr ? '<span class="vn-pill non-nr">No-NR</span>' : '')
+      + '</div></div>';
   });
+  html += '</div></div></div>';
+
+  /* Right column: action card + recent activity */
+  var selBox = sel
+    ? '<div class="vn-selbox"><div><div class="vn-sn">'+esc(sel.name)+'</div><div class="vn-sm">Actual: '+esc(fmtDate(sel.date))+(sel.time?' · '+esc(sel.time):'')+'</div></div>'
+      + '<div class="vn-row-r">'+(sel.status?vnStatusPill(sel.status):'')+'<span class="vn-pill '+(vnIsBody(sel.notes)?'type-body':'type-face')+'">'+(vnIsBody(sel.notes)?'Body':'Face')+'</span>'
+      + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+(sel.nonNr?'No-NR':'NR')+'</span></div></div>'
+    : '<div class="vn-selbox empty">Selecciona una cita de la lista de la izquierda para continuar.</div>';
+
+  html += '<div class="vn-col">';
+  if(VN.mode === 'resched'){
+    var nd = VN.newDate || VN.date || todayMiami();
+    var isB = !!(sel && vnIsBody(sel.notes));
+    var conf = (isB && nd && VN.newTime) ? vnBodyConflict(nd, VN.newTime, sel.name) : '';
+    var t0 = todayMiami(), qDates = [
+      { d:t0, lbl:'Hoy ('+(+t0.slice(8))+')' },
+      { d:wsrAdd(t0,1), lbl:'Mañana ('+(+wsrAdd(t0,1).slice(8))+')' },
+      { d:wsrAdd(t0,2), lbl:wkShortDay(wsrAdd(t0,2))+' '+(+wsrAdd(t0,2).slice(8)) },
+      { d:wsrAdd(t0,3), lbl:wkShortDay(wsrAdd(t0,3))+' '+(+wsrAdd(t0,3).slice(8)) }
+    ];
+    if(!qDates.some(function(x){ return x.d === nd; })) qDates.push({ d:nd, lbl:wkShortDay(nd)+' '+(+nd.slice(8)) });
+    var stats = vnSlotStats(nd, sel ? sel.name : '');
+    var gridSlots = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
+    var cur24 = VN.newTime || '', isCustomSelected = !!(cur24 && !gridSlots.some(function(s){ return vnSlotTo24(s) === cur24; }));
+
+    html += '<div class="vn-card"><div class="vn-chd"><h3>Reagendar en Vagaro + Hub</h3>'
+      + (VN.loadingDate === nd ? '<span class="vn-cnt">Sincronizando fecha…</span>' : '')+'</div>'
+      + selBox
+      + '<span class="vn-lbl">Nueva fecha</span><div class="vn-qdates">'
+      + qDates.map(function(x){ return '<button type="button" class="vn-qd'+(x.d===nd?' on':'')+'" onclick="vnSetNewDate(\''+x.d+'\')">'+esc(x.lbl)+'</button>'; }).join('')
+      + '<label class="vn-dcal" title="Elegir otra fecha" aria-label="Elegir otra fecha">'+mSvg('day')
+      + '<input type="date" value="'+esc(nd)+'" onclick="mPick(this,event)" onchange="if(this.value)vnSetNewDate(this.value)"></label></div>'
+      + '<span class="vn-lbl">Nueva hora (Consultation)</span><div class="vn-slots">';
+
+    gridSlots.forEach(function(s){
+      var s24 = vnSlotTo24(s), st = stats[s] || { count:0, bodyName:'' };
+      var hasBody = !!st.bodyName, isConf = isB && hasBody, isOn = cur24 === s24;
+      html += '<button type="button" class="vn-slot'+(isOn?' on':'')+(isConf?' conflict':'')+'" '+(isConf?'disabled title="Conflicto Lipo Body: '+esc(st.bodyName)+'"':'')+' onclick="vnPickSlot(\''+s+'\')">'
+        + '<b>'+esc(fmtTime(s))+'</b>'
+        + (hasBody ? '<span class="vn-sbody">Body</span>' : '<small>'+st.count+(st.count===1?' cita':' citas')+'</small>')
+        + '</button>';
+    });
+    html += '<button type="button" class="vn-slot custom'+(VN.customTime||isCustomSelected?' on':'')+'" onclick="vnToggleCustomTime()">'
+      + svgClk + '<span>'+(isCustomSelected ? esc(vnFmt24(cur24)) : 'Hora custom…')+'</span></button></div>';
+
+    if(VN.customTime || isCustomSelected){
+      html += '<div class="vn-custom-bar"><span style="font-size:12px;font-weight:700;color:var(--gray)">Hora personalizada:</span>'
+        + '<input id="vn-custom-time" type="time" step="900" value="'+esc(cur24)+'" onchange="VN.newTime=this.value;vnRender()">'
+        + '<span style="font-size:11.5px;color:var(--gray)">Para horarios fuera de la grilla de Brickell</span></div>';
+    }
+    if(conf){
+      html += '<div class="vn-warn">Conflicto Lipo Body: ya hay cita con '+esc(conf)+' a las '+esc(vnFmt24(cur24))+'. Elige otro horario.</div>';
+    }
+    if(cur24){
+      html += '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(nd))+' · '+esc(vnFmt24(cur24))+'</b></span>'
+        + '<span>Treatment (+30m) → <b>'+esc(vnAdd30(cur24))+'</b></span>'
+        + '<span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>';
+    }
+    html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button></div>';
+  } else {
+    var curTxt = String(VN.text || '');
+    html += '<div class="vn-card"><div class="vn-chd"><h3>Agregar nota en Vagaro</h3></div>'
+      + selBox
+      + '<span class="vn-lbl">Presets rápidos</span><div class="vn-chips">'
+      + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip'+(curTxt.trim()===p?' on':'')+'" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('')
+      + '</div><div class="vn-ta-wrap">'
+      + '<textarea id="vn-text" class="vn-ta" rows="3" maxlength="500" placeholder="Escribe la nota para Vagaro (Notes → General)…" oninput="VN.text=this.value;var c=byId(\'vn-tcnt\');if(c)c.textContent=this.value.length+\' / 500\'">'+esc(curTxt)+'</textarea>'
+      + '<span class="vn-tcnt" id="vn-tcnt">'+curTxt.length+' / 500</span></div>'
+      + '<div class="vn-cap">Se guarda en Vagaro → Notes → General</div>'
+      + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir nota aunque esta cita no sea NR</label>' : '')
+      + '<div class="vn-actrow"><button type="button" class="vn-cta" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Enviando…':'Enviar nota a Vagaro')+'</button>'
+      + '<button type="button" class="btn ghost sm" onclick="VN.text=\'\';vnRender()">Limpiar</button></div></div>';
+  }
+
+  html += '<div class="vn-card"><div class="vn-chd"><h3>Actividad reciente</h3>'
+    + '<button type="button" class="vn-ref" title="Actualizar estado" aria-label="Actualizar estado" onclick="vnLoadStatus()">'+svgRef+'</button></div><div class="vn-q">';
+  if(!VN.queue.length){
+    html += '<div class="vn-qempty">Aquí verás en vivo cada nota o reagendado enviado a Vagaro.</div>';
+  } else {
+    VN.queue.slice(0,12).forEach(function(q){
+      html += '<div class="vn-qi"><div class="vn-qi-txt"><b>'+esc(q.name||'Vagaro')+'</b>'
+        + '<div class="vn-qi-sub">'+esc(q.note||'')+(q.err?' · <span style="color:#e57373">'+esc(q.err)+'</span>':'')+'</div></div>'
+        + vnQBadge(q.status)+'</div>';
+    });
+  }
   html += '</div></div></div></div></div>';
   el.innerHTML = html;
 }
