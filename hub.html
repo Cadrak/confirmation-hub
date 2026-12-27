@@ -2349,7 +2349,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   html.dark .ws-auto-row{border-color:#22323c}
 }
 /* ================================================================
-   0.2.2.9 — Rewrite SMS: full name Solea Brickell Spa + mobile .qr-act wrap fix · Andres F
+   0.2.3.0 — Instant outbound SMS in THREADS (persists across reloads) + up to 6 msgs in Replies · Andres F
    ================================================================ */
 #tl-days-strip,.ds-today-btn{display:none}
 @media(min-width:761px){
@@ -2422,7 +2422,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.9"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.3.0"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.3.0</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6516,7 +6516,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.9';
+var HUB_EXPECTED_SERVER = '0.2.3.0';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8703,11 +8703,11 @@ function rpThread(g){
     if(!list.some(function(x){ return x.d === 'out' && String(x.text).trim() === String(m.text).trim() && Math.abs(Date.parse(x.t) - Date.parse(m.t)) < 600000; })) list.push(m);
   });
   list.sort(function(a,b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
-  return {msgs:list.slice(-3), thread:true};
+  return {msgs:list.slice(-6), thread:true};
 }
 function rpThread0(g){
   var th = g.convId && RPL.threads[g.convId], inc = g.msgs.map(function(m){ return {d:'in', t:m.t, text:m.text, isNew:m.isNew}; });
-  if(!th || !th.msgs || !th.msgs.length) return {msgs:inc.slice(-3), thread:false};
+  if(!th || !th.msgs || !th.msgs.length) return {msgs:inc.slice(-6), thread:false};
   var list = th.msgs.map(function(m){
     var isNew = false;
     if(m.d === 'in') g.msgs.forEach(function(r){
@@ -8720,7 +8720,7 @@ function rpThread0(g){
     if(Date.parse(r.t) > lastT + 30000 && !list.some(function(m){ return m.d === 'in' && String(m.text).trim() === String(r.text).trim() && Math.abs(Date.parse(m.t) - Date.parse(r.t)) < 600000; })) list.push({d:'in', t:r.t, text:r.text, by:'', isNew:r.isNew});
   });
   list.sort(function(a,b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
-  return {msgs:list.slice(-3), thread:true};
+  return {msgs:list.slice(-6), thread:true};
 }
 /* ---------- Calls in the last 3 interactions + GHL transcript (v2.3.23) ---------- */
 var TXC = {}, TXOPEN = {};
@@ -11162,8 +11162,11 @@ function wsQuickSms(phone, name, inputId, btn){
     var res = d && d.results && d.results[0];
     if(res && res.status === 'sent'){
       if(inp) inp.value = '';
+      var grp = (RPL.groups||[]).filter(function(g){ return g.phone === phone; })[0];
+      if(grp){ var rk = rpKey(grp); (RPL.local[rk] = RPL.local[rk] || []).push({ d:'out', t:new Date().toISOString(), text:txt, by:AGENT||'team', isNew:false }); }
       toast('✅ SMS sent to ' + name);
       if(typeof loadReplies === 'function') loadReplies();
+      wsRender();
     } else {
       toast('⚠ ' + ((res && (res.detail || res.status)) || (d && d.error) || 'Could not send'));
     }
