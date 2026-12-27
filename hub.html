@@ -2324,18 +2324,25 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   .ws-cmd-btn:hover{border-color:#1FC8C4;background:#eefbfb}
   .ws-cmd-btn.busy{opacity:.7;pointer-events:none;border-color:#1FC8C4}
   .ws-cmd-btn.ok{background:#e2f5ea;border-color:#7fd0a3;color:#1d6b43}
-  .ws-qbox{display:flex;gap:6px;margin-top:4px}
-  .ws-qbox input{flex:1;min-width:0;border:1px solid #d5e2e5;border-radius:9px;padding:7px 10px;font-size:12.5px;background:#fff;color:var(--dark)}
-  .ws-bub{padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4;background:#eef3f5;color:#1c2b33;max-width:92%}
+  .ws-qbox{display:flex;gap:6px;margin-top:6px;align-items:flex-end}
+  .ws-qbox input,.ws-qbox textarea{flex:1;min-width:0;border:1px solid #d5e2e5;border-radius:9px;padding:7px 10px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--dark);resize:vertical}
+  .ws-foot{padding:10px 14px;border-top:1px solid #edf2f3;flex:0 0 auto;background:#fff}
+  .ws-bub{padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.45;background:#eef3f5;color:#1c2b33;max-width:94%;white-space:pre-wrap;word-break:break-word}
   .ws-bub.out{background:#dcf6f5;color:#0e3e3d;align-self:flex-end}
+  .ws-bub-meta{display:block;font-size:10.5px;opacity:.72;margin-bottom:3px;font-weight:600}
+  .ws-btn.sug{background:#eefbfb;border-color:#89e2df;color:#0b6a68}
+  .ws-btn.sug:hover{background:#dcf6f5}
+  .ws-body .rp-call{margin:0;padding:8px 10px;border-radius:10px;font-size:12px}
+  .ws-body .rp-tx{margin-top:6px;font-size:11.5px;max-height:160px;overflow-y:auto}
   html.dark .ws-card{background:#142129;border-color:#243540}
-  html.dark .ws-hd{border-color:#243540}
+  html.dark .ws-hd,html.dark .ws-foot{border-color:#243540;background:#142129}
   html.dark .ws-hd h3,html.dark .ws-it-top b,html.dark .ws-sr-num b,html.dark .ws-auto-t{color:#e6eff1}
   html.dark .ws-item,html.dark .ws-day,html.dark .ws-sr,html.dark .ws-cmd-btn{background:#192831;border-color:#263844;color:#dce8eb}
   html.dark .ws-item.hi,html.dark .ws-day.cur{background:#183238;border-color:#1FC8C4}
   html.dark .ws-it-txt{color:#b8cbd1}
   html.dark .ws-btn{background:#142129;border-color:#2c404d;color:#dce8eb}
-  html.dark .ws-qbox input{background:#101c22;border-color:#2c404d;color:#e6eff1}
+  html.dark .ws-btn.sug{background:#15363a;border-color:#1FC8C4;color:#7ef2ef}
+  html.dark .ws-qbox input,html.dark .ws-qbox textarea{background:#101c22;border-color:#2c404d;color:#e6eff1}
   html.dark .ws-bub{background:#1e303a;color:#dce8eb}
   html.dark .ws-bub.out{background:#153e42;color:#b8f4f2}
   html.dark .ws-auto-row{border-color:#22323c}
@@ -2372,7 +2379,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.2"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.2</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.3"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.3</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6443,7 +6450,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.2';
+var HUB_EXPECTED_SERVER = '0.2.2.3';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8675,8 +8682,8 @@ function rpTxBody(id){
     + d.lines.map(function(l){ return '<div class="tl"><span class="ts">'+rpDur(l.s)+'</span><span>'+esc(l.text)+'</span></div>'; }).join('');
 }
 function rpTx(id, phone){
-  if(TXOPEN[id]){ delete TXOPEN[id]; renderReplies(); return; }
-  TXOPEN[id] = true; renderReplies();
+  if(TXOPEN[id]){ delete TXOPEN[id]; renderReplies(); if(typeof wsRender==='function') wsRender(); return; }
+  TXOPEN[id] = true; renderReplies(); if(typeof wsRender==='function') wsRender();
   if(TXC[id] && TXC[id].ok) return;
   delete TXC[id];
   fetch(WEBAPP_URL+'?action=transcript&msgId='+encodeURIComponent(id)+'&phone='+encodeURIComponent(phone||'')+kq())
@@ -8689,8 +8696,8 @@ function rpTx(id, phone){
     .catch(function(){ TXC[id] = {ok:false, error:'Connection problem — try again.'}; rpTxShow(id); });
 }
 function rpTxShow(id){
-  var el = document.getElementById('tx-'+id);
-  if(el) el.innerHTML = rpTxBody(id); else renderReplies();
+  var els = document.querySelectorAll('#tx-'+id+', [data-tx="'+id+'"]');
+  if(els.length) els.forEach(function(el){ el.innerHTML = rpTxBody(id); }); else { renderReplies(); if(typeof wsRender==='function') wsRender(); }
 }
 /* ---------- Quick reply (under each thread) ---------- */
 var QR = {};
@@ -10908,7 +10915,7 @@ var WS_TG_CMDS = [
 ];
 var WS_DEF_W = ['replies','attention'];
 var WS_DEF_C = ['enviar_reportes','enviar_reportes_manana','comparar_vagaro','marcar_show_no_show','confirmar_en_vagaro','morning_run_vagaro'];
-var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1 };
+var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1, replyDraft:'' };
 
 function wsGetWidgets(){
   if(MGR || !WS_DEF_W || !WS_WIDGETS) return [];
@@ -11025,27 +11032,75 @@ function wsQuickSms(phone, name, inputId, btn){
     }
   }).catch(function(){ if(btn){ btn.disabled = false; btn.textContent = 'Send'; } toast('⚠ Network error'); });
 }
+function wsDateTime(iso){
+  if(!iso) return '';
+  try{
+    var d = new Date(iso);
+    var dt = d.toLocaleDateString('en-US', { timeZone:'America/New_York', month:'short', day:'numeric' });
+    var tm = d.toLocaleTimeString('en-US', { timeZone:'America/New_York', hour:'numeric', minute:'2-digit' });
+    return dt + ' · ' + tm;
+  }catch(e){ return ''; }
+}
+function wsThreadFull(g){
+  if(!g) return [];
+  var th = g.convId && RPL.threads && RPL.threads[g.convId];
+  var inc = (g.msgs || []).map(function(m){ return { d:'in', t:m.t, text:m.text, by:'', isNew:m.isNew, call:0 }; });
+  var list = [];
+  if(th && th.msgs && th.msgs.length){
+    list = th.msgs.map(function(m){
+      return { d:m.d, t:m.t, text:m.text, by:m.by||'', call:m.call||0, id:m.id||'', dur:m.dur||0, st:m.st||'', ivr:m.ivr||0 };
+    });
+    inc.forEach(function(r){
+      if(!list.some(function(m){ return m.d==='in' && String(m.text||'').trim()===String(r.text||'').trim() && Math.abs(Date.parse(m.t)-Date.parse(r.t))<600000; })) list.push(r);
+    });
+  } else {
+    list = inc.slice();
+  }
+  var loc = (RPL.local && RPL.local[rpKey(g)]) || [];
+  loc.forEach(function(m){
+    if(!list.some(function(x){ return x.d==='out' && String(x.text||'').trim()===String(m.text||'').trim() && Math.abs(Date.parse(x.t)-Date.parse(m.t))<600000; })) list.push(m);
+  });
+  list.sort(function(a,b){ return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; });
+  return list.slice(-25);
+}
+function wsOpenSug(idx, sugId){
+  var g = RPL.groups && RPL.groups[idx]; if(!g) return;
+  var e = g.e || {}, lang = /#ES\b/.test(e.notes||'') ? 'es' : 'en', text = '';
+  try{
+    var sl = QR_SLOT_KINDS[sugId] && RPL.server && RPL.server.openSlots;
+    if(sl && sl[lang] && sl[lang].length >= 3 && firstName(e.client)) text = qrSlotsText(firstName(e.client), lang, sl[lang]);
+    else if(MESSAGES[sugId]) text = e.watch ? fillMessage(MESSAGES[sugId][lang], { client:e.client, slot:e.slot, loc:e.loc }, e.date, lang) : msgFull(sugId, lang, e, e.date);
+  }catch(err){}
+  WS.replyOpen = idx; WS.replyDraft = text;
+  wsRender();
+  setTimeout(function(){ var ta = byId('ws-rp-'+idx); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 30);
+}
 function wsWidgetHtml(id){
   if(id === 'replies'){
     var all = (typeof RPL !== 'undefined' && Array.isArray(RPL.groups)) ? RPL.groups : [];
     var nw = all.map(function(g, i){ return { g:g, i:i }; }).filter(function(x){ return x.g.isNew; });
-    var list = nw.length ? nw : all.slice(0, 3).map(function(g, i){ return { g:g, i:i }; });
+    var list = nw.length ? nw : all.slice(0, 4).map(function(g, i){ return { g:g, i:i }; });
     var body = '';
     if(!list.length) body = '<div class="ws-empty">💬 All caught up — no recent replies.</div>';
     else list.slice(0, 8).forEach(function(x){
       var g = x.g, e = g.e || {}, last = g.msgs[g.msgs.length - 1] || {};
       var when = e.watch ? '📌 Tracked' : (rpDayLbl(e.date) + ' ' + fmtTime(e.slot));
+      var sug = last ? (typeof last.sug === 'string' ? last.sug : rpSuggest(last.text)) : '';
+      var sugBtn = (sug && MESSAGES[sug]) ? '<button class="ws-btn sug" onclick="wsOpenSug('+x.i+',\''+sug+'\')" title="Pre-fill suggested reply">✨ '+esc(MSG_LABEL[sug]||sug)+'</button>' : '';
       body += '<div class="ws-item'+(g.isNew?' hi':'')+'">'
         + '<div class="ws-it-top"><b>'+esc(e.client||g.phone)+'</b><span>'+esc(when)+' · '+rpAgo(last.t)+'</span></div>'
         + '<div class="ws-it-txt">'+esc(last.text||'')+'</div>'
         + '<div class="ws-it-btns">'
-        + '<button class="ws-btn pri" onclick="WS.replyOpen=(WS.replyOpen==='+x.i+'?-1:'+x.i+');wsRender()">Quick reply</button>'
-        + (g.isNew ? '<button class="ws-btn" onclick="rpSeen('+x.i+');setTimeout(wsRender,200)">✓ Seen</button>' : '')
+        + '<button class="ws-btn pri" onclick="WS.replyDraft=\'\';WS.replyOpen=(WS.replyOpen==='+x.i+'?-1:'+x.i+');wsRender()">Quick reply</button>'
+        + sugBtn
+        + (g.isNew ? '<button class="ws-btn ok" onclick="rpSeen('+x.i+');setTimeout(wsRender,200)">✓ Seen</button>' : '<span class="ws-btn" style="opacity:.6;cursor:default">Seen ✓</span>')
         + '<button class="ws-btn" onclick="showTab(\'replies\')">Open</button></div>'
-        + (WS.replyOpen === x.i ? '<div class="ws-qbox"><input id="ws-rp-'+x.i+'" placeholder="Reply to '+esc(e.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'')+'\',\'ws-rp-'+x.i+'\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'')+'\',\'ws-rp-'+x.i+'\',this)">Send</button></div>' : '')
+        + (WS.replyOpen === x.i ? '<div class="ws-qbox"><textarea id="ws-rp-'+x.i+'" rows="3" placeholder="Reply to '+esc(e.client)+'…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',this.nextElementSibling);}">'+esc(WS.replyDraft||'')+'</textarea><button class="ws-btn pri" onclick="wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',this)">Send</button></div>' : '')
         + '</div>';
     });
-    return '<section class="ws-card"><div class="ws-hd"><h3>💬 Replies &amp; Alerts <span class="ws-cnt">'+nw.length+'</span></h3><button class="ws-act" onclick="showTab(\'replies\')">All →</button></div><div class="ws-body">'+body+'</div></section>';
+    return '<section class="ws-card"><div class="ws-hd"><h3>💬 Replies &amp; Alerts <span class="ws-cnt">'+nw.length+'</span></h3>'
+      + (nw.length ? '<button class="ws-act" onclick="rpAllSeen();setTimeout(wsRender,300)" title="Mark all replies seen">✓ Seen all</button>' : '')
+      + '<button class="ws-act" style="margin-left:'+(nw.length?'4px':'auto')+'" onclick="showTab(\'replies\')">All →</button></div><div class="ws-body">'+body+'</div></section>';
   }
   if(id === 'attention'){
     var pend = [], nodep = [], noph = [];
@@ -11093,29 +11148,37 @@ function wsWidgetHtml(id){
       var firstK = Object.keys(rows || {}).filter(function(x){ return rows[x] && !rows[x].blocked && (rows[x].client||'').trim(); })[0];
       if(firstK){ r = rows[firstK]; k = firstK; }
     }
-    var body = '';
+    var body = '', foot = '';
     if(!r) body = '<div class="ws-empty">👤 Click any client on the Day Board to inspect details and send a quick SMS.</div>';
     else {
       var notes = r.notes || '', ph = ((notes.match(/#TEL(\d{10})/)||[])[1]) || '';
       var lang = /#ES/.test(notes) ? 'ES' : 'EN', typ = /#BODY/.test(notes) ? 'Body' : 'Face', dep = /#DEP/.test(notes);
       var plain = notes.replace(TAG_RE, '').trim();
       var grp = ph && typeof RPL !== 'undefined' && Array.isArray(RPL.groups) ? RPL.groups.filter(function(g){ return g.phone === ph; })[0] : null;
-      var msgs = grp ? (rpThread(grp).msgs || []).slice(-3) : [];
+      var msgs = grp ? wsThreadFull(grp) : [];
       body += '<div class="ws-item hi"><div class="ws-it-top"><b>'+esc(r.client)+'</b><span>'+esc(fmtTime(r.slot))+' · '+typ+' · '+lang+'</span></div>'
         + '<div class="ws-it-btns"><span class="ws-btn '+(dep?'ok':'')+'" style="cursor:default">'+(dep?'$25 Paid':'$ Missing')+'</span>'
         + '<span class="ws-btn" style="cursor:default">'+esc(r.status||'Pending')+'</span>'
         + (ph ? '<button class="ws-btn" onclick="openClientCard(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\')">Full card →</button>' : '')
-        + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px">📝 '+esc(plain)+'</div>' : '')+'</div>';
+        + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')+'</div>';
       if(msgs.length){
-        msgs.forEach(function(m){ if(!m.call) body += '<div class="ws-bub'+(m.d==='out'?' out':'')+'">'+esc((m.text||'').slice(0,180))+'</div>'; });
+        msgs.forEach(function(m){
+          if(m.call){
+            var callHtml = rpCallHtml(m, ph).replace('id="tx-', 'data-tx="').replace(rpClock(m.t), wsDateTime(m.t));
+            body += callHtml;
+          } else {
+            var who = m.d === 'out' ? (m.by === 'auto' ? 'Solea · auto' : 'Solea team') : 'Client';
+            body += '<div class="ws-bub'+(m.d==='out'?' out':'')+'"><span class="ws-bub-meta">'+who+' · '+esc(wsDateTime(m.t))+'</span>'+esc(m.text||'')+'</div>';
+          }
+        });
       } else {
-        body += '<div style="font-size:12px;color:var(--gray);padding:4px 2px">No recent SMS messages loaded for this client.</div>';
+        body += '<div style="font-size:12px;color:var(--gray);padding:4px 2px">No recent messages loaded for this client yet.</div>';
       }
       if(ph){
-        body += '<div class="ws-qbox"><input id="ws-ins-sms" placeholder="Quick SMS to '+esc(r.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this)">Send</button></div>';
+        foot = '<div class="ws-foot"><div class="ws-qbox" style="margin:0"><input id="ws-ins-sms" placeholder="Quick SMS to '+esc(r.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this)">Send</button></div></div>';
       }
     }
-    return '<section class="ws-card"><div class="ws-hd"><h3>👤 Client Inspector</h3></div><div class="ws-body">'+body+'</div></section>';
+    return '<section class="ws-card"><div class="ws-hd"><h3>👤 Client Inspector'+(r && msgs && msgs.length ? ' <span class="ws-cnt">'+msgs.length+'</span>' : '')+'</h3></div><div class="ws-body" id="ws-ins-body">'+body+'</div>'+foot+'</section>';
   }
   if(id === 'panorama'){
     if(!WS.auto) wsLoadAuto(false);
