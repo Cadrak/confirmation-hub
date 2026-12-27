@@ -774,7 +774,26 @@ html.dark #settings-modal .set-cards .set-sec{background:transparent}
 .set-txt{width:300px;max-width:100%;border:1px solid #dfeaea;border-radius:10px;padding:7px 10px;font-size:13px}
 .set-sel{border:1px solid #dfeaea;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
 /* 0.1.5.4 — 📱 WhatsApp Bridge & Vagaro Captures (Settings → Reports; never in the manager view) */
-html.mgr .wab-sec,html.mgr #settings-wab{display:none!important}
+html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-vagaro,html.mgr .vn-btn,html.mgr #settings-vn{display:none!important}
+.vn-wrap{max-width:1080px;margin:0 auto;padding:12px 14px 40px}
+.vn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.vn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px}
+@media (max-width:860px){.vn-grid{grid-template-columns:1fr}}
+.vn-card{background:#fff;border:1px solid #dceaea;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+html.dark .vn-card{background:#162229;border-color:#243840}
+.vn-card h3{margin:0 0 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--primary-dark)}
+.vn-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow-y:auto}
+.vn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #e3f0f0;border-radius:10px;cursor:pointer}
+html.dark .vn-row{border-color:#243840}
+.vn-row.sel{border-color:var(--primary);background:rgba(31,200,196,.09)}
+.vn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.vn-chip{border:1px solid #cfe3e2;background:#f4fbfb;color:var(--dark);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.vn-chip:hover{border-color:var(--primary);color:var(--primary-dark)}
+html.dark .vn-chip{background:#1b2c35;border-color:#2e4852;color:#e6f1f1}
+.vn-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.vn-q{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.vn-qi{font-size:12px;padding:6px 8px;border:1px solid #e6f0f0;border-radius:9px}
+html.dark .vn-qi{border-color:#243840}
 .wab-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:#f3f8f8;font-size:13px;font-weight:700;margin-bottom:12px;max-width:100%;box-sizing:border-box}
 .wab-live.on{background:#e6f6ec;color:#1d6b3a}
 .wab-live .wab-ago{font-weight:500;color:var(--gray)}
@@ -2444,6 +2463,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
       <button id="tab-btn-messages" onclick="showTab('messages')" title="Messages"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 8l8 5.5L20 8"/></svg></i><i class="ti">✉️</i><span class="mlbl">Messages</span><span class="tlbl"> Messages</span></button>
       <button id="tab-btn-replies" onclick="showTab('replies')" title="Replies"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 01-11.7 7.1L4 20l1.4-4.5a8 8 0 1115.1-4z"/></svg></i><i class="ti">💬</i><span class="mlbl">Replies</span><span class="tlbl"> Replies</span> <span class="badge-n" id="rp-left" style="display:none"></span></button>
       <button id="tab-btn-leads" onclick="showTab('leads')" title="Lead View"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg></i><i class="ti">🎯</i><span class="mlbl">Leads</span><span class="tlbl"> Lead View</span></button>
+      <button id="tab-btn-vagaro" onclick="showTab('vagaro')" title="Vagaro Notes"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg></i><i class="ti">📝</i><span class="mlbl">Vagaro</span><span class="tlbl"> Vagaro</span></button>
       <!-- phone only: Refresh + Settings move to the bottom bar -->
       <button class="m-only" id="m-settings" onclick="openSettings()" title="Settings" aria-label="Settings"><i class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></i><i class="ti">⚙️</i><span class="mlbl">Settings</span></button>
       <button class="m-only" id="m-refresh" onclick="refreshNow()" title="Refresh" aria-label="Refresh"><i class="ti">🔄</i></button>
@@ -2529,6 +2549,11 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   <!-- ============ 🎯 LEAD VIEW (v2.3.78, read only; managers too, without the sync status) ============ -->
   <div class="tabpane" id="tab-leads">
     <div id="lv-body"></div>
+  </div>
+
+  <!-- ============ 📝 VAGARO NOTES (Fase 1; base para Fase 2 Editar/Reagendar) ============ -->
+  <div class="tabpane" id="tab-vagaro">
+    <div id="vn-body"></div>
   </div>
 
   <!-- ============ MESSAGES ============ -->
@@ -2719,6 +2744,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
       <div class="set-sec wab-sec" data-kw="whatsapp wa bridge vagaro capturas screenshots captura grupo group puente">
         <h3>📱 WhatsApp Bridge &amp; Vagaro Captures</h3>
         <div id="settings-wab"></div>
+        <div id="settings-vn"></div>
       </div>
       <div class="set-sec sys-own" data-kw="reminder recordatorio 8:15 import importar noche night 8:15 pm drive">
         <h3>🌙 8:15 PM import reminder</h3>
@@ -3218,22 +3244,24 @@ function hhmmss(){ var n=miamiNow(); return hhmm()+':'+('0'+n.getSeconds()).slic
 function online(){ return WEBAPP_URL.indexOf('https://') === 0; }
 
 /* 0.1.9.2 — phone header: the name of the screen instead of the app's */
-var H_SCR = {board:'Day Board', timeline:'Timeline', week:'Week', messages:'Messages', replies:'Replies', leads:'Lead View'};
+var H_SCR = {board:'Day Board', timeline:'Timeline', week:'Week', messages:'Messages', replies:'Replies', leads:'Lead View', vagaro:'Vagaro'};
 function hdrScreen(set){ var e = byId('h-scr'); if(e) e.textContent = set ? 'Settings' : H_SCR[TAB] || ''; }
 function showTab(t){
-  if(MGR && t === 'replies') t = 'board';
+  if(MGR && (t === 'replies' || t === 'vagaro')) t = 'board';
   if(t === 'leads' && leadsOff()) t = 'board';
   if(t !== 'board') drwClose();
   TAB = t; localStorage.setItem('solea_hub_tab', t); hdrScreen(false);
-  ['board','timeline','week','messages','replies','leads'].forEach(function(x){
-    document.getElementById('tab-'+x).classList.toggle('active', x===t);
-    document.getElementById('tab-btn-'+x).classList.toggle('active', x===t);
+  ['board','timeline','week','messages','replies','leads','vagaro'].forEach(function(x){
+    var tp = document.getElementById('tab-'+x), tb = document.getElementById('tab-btn-'+x);
+    if(tp) tp.classList.toggle('active', x===t);
+    if(tb) tb.classList.toggle('active', x===t);
   });
   if(t==='messages'){ renderMessages(); renderMsgDay(); }
   if(t==='timeline'){ renderLanes(); renderTlDay(); renderSched(); loadSched(); }
   if(t==='week') openWeek();
   if(t==='replies'){ renderReplies(); loadReplies(); }
   if(t==='leads') lvLoad();
+  if(t==='vagaro' && typeof vnOpen === 'function') vnOpen();
 }
 function setLocation(l){
   LOC_ID = l; localStorage.setItem('solea_hub_loc', l);
@@ -10388,6 +10416,7 @@ function openClientCard(phone, name){ if(MGR) return;
   var body = document.getElementById('cc-body'), nav = document.getElementById('cc-nav');
   body.innerHTML = isMobile() ? mSk(3) : '<div style="padding:14px 2px;color:var(--gray)">Loading history &amp; recent messages…</div>';
   nav.innerHTML = '<button class="btn ghost" onclick="closeClientCard()">Close</button>'
+    + '<button class="btn ghost vn-btn" onclick="closeClientCard();vnJump(bdate(),\'\',\''+esc(name||'').replace(/'/g,'\\\'')+'\',\'\')">📝 Vagaro Note</button>'
     + '<button class="btn dark" onclick="openConv(\''+esc(ph)+'\')">💬 Open in GHL</button>';
   drwOpen('client-modal'); drwPick(ph); document.getElementById('client-modal').classList.add('open');
   if(!online() || !gsKey()){ body.innerHTML = '<div class="srch-err">Online connection required.</div>'; return; }
@@ -11300,6 +11329,7 @@ function wsWidgetHtml(id){
         + '<div class="ws-it-btns"><span class="ws-btn '+(dep?'ok':'')+'" style="cursor:default">'+(dep?'$25 Paid':'$ Missing')+'</span>'
         + '<span class="ws-btn" style="cursor:default">'+esc(r.status||'Pending')+'</span>'
         + (ph ? '<button class="ws-btn" onclick="openClientCard(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\')">Full card →</button>' : '')
+        + (!MGR ? '<button class="ws-btn vn-btn" onclick="vnJump(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\''+esc(notes).replace(/'/g,'\\\'').replace(/\n/g,' ')+'\')">📝 Vagaro Note</button>' : '')
         + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')+'</div>';
       if(msgs.length){
         msgs.forEach(function(m){
@@ -11399,6 +11429,152 @@ var _origRenderReplies = renderReplies;
 renderReplies = function(){ _origRenderReplies.apply(this, arguments); if(typeof wsRender === 'function') wsRender(); };
 wsApplyClass();
 wsRenderSettings();
+
+/* ---------- 0.2.4.0: 📝 Vagaro Notes (Fase 1) ---------- */
+var VN_DEF = [
+  'Confirmed via SMS',
+  'Same day confirmation sent',
+  'Left VM',
+  'Client running late',
+  'Reschedule requested',
+  'No-show, follow-up message sent',
+  'VM SENT, 1st call made, no answer',
+  'VM Unavailable, 1st call made, no answer',
+  '2nd call made, no answer',
+  '3rd call made, no answer'
+];
+var VN = { date:'', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, busy:false, timer:null };
+function vnIsNonNr(notes){ return /\b(NNR|RR|RNR)\b/i.test(String(notes||'').replace(TAG_RE,'')); }
+function vnOpen(){
+  if(MGR) return;
+  if(!VN.date) VN.date = bdate() || todayMiami();
+  vnRender();
+  vnLoadStatus();
+}
+function vnShift(d){
+  VN.date = addDays(VN.date || todayMiami(), d);
+  VN.sel = null; VN.allowNonNr = false;
+  vnRender();
+}
+function vnSetDate(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return;
+  VN.date = d; VN.sel = null; VN.allowNonNr = false;
+  vnRender();
+}
+function vnJump(date, slot, name, notes){
+  if(MGR) return;
+  VN.date = date || todayMiami();
+  VN.sel = { date:VN.date, slot:slot||'', time:slot?fmtTime(slot):'', name:name||'', notes:notes||'', nonNr:vnIsNonNr(notes) };
+  VN.allowNonNr = false;
+  showTab('vagaro');
+}
+function vnDayRows(){
+  var loc = readLocal(VN.date, 'brickell'), map = (VN.date === bdate() && typeof rows === 'object' ? rows : (loc && loc.rows) || {});
+  var out = [];
+  Object.keys(map || {}).forEach(function(k){
+    var r = map[k];
+    if(!r || r.blocked || !(r.client||'').trim()) return;
+    out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', notes:r.notes||'', nonNr:vnIsNonNr(r.notes) });
+  });
+  out.sort(function(a,b){ return a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : a.name.localeCompare(b.name); });
+  return out;
+}
+function vnSelect(idx){
+  var list = vnDayRows(), item = list[idx];
+  if(!item) return;
+  VN.sel = item; VN.allowNonNr = false;
+  vnRender();
+}
+function vnUsePreset(p){
+  VN.text = p;
+  var el = byId('vn-text'); if(el) el.value = p;
+}
+function vnLoadStatus(){
+  if(MGR || !WEBAPP_URL) return;
+  apiGet('vagaro_note_status', {}).then(function(d){
+    if(!d || !d.ok) return;
+    VN.online = !!d.online;
+    if(Array.isArray(d.presets) && d.presets.length) VN.presets = d.presets;
+    VN.queue = Array.isArray(d.queue) ? d.queue : [];
+    if(TAB === 'vagaro') vnRender();
+    vnRenderSettings();
+    clearTimeout(VN.timer);
+    if(TAB === 'vagaro' && VN.queue.some(function(q){ return q.status === 'pending' || q.status === 'taken'; })){
+      VN.timer = setTimeout(vnLoadStatus, 8000);
+    }
+  }).catch(function(){});
+}
+function vnSend(){
+  if(MGR || VN.busy) return;
+  var sel = VN.sel, txtEl = byId('vn-text'), note = String((txtEl ? txtEl.value : VN.text) || '').trim();
+  if(!sel || !sel.name){ toast('Select a client first', true); return; }
+  if(!note){ toast('Write or pick a note first', true); return; }
+  if(sel.nonNr && !VN.allowNonNr){ toast('This appointment is not NR. Check the permission box to continue.', true); return; }
+  VN.busy = true; VN.text = note; vnRender();
+  apiPost({ action:'vagaro_note_add', date:sel.date, time:sel.time, name:sel.name, note:note, allowNonNr:!!VN.allowNonNr }).then(function(d){
+    VN.busy = false;
+    if(!d || !d.ok){
+      toast(d && d.error === 'not_nr' ? 'Blocked: not NR. Check "Permitir aunque no sea NR".' : 'Error: ' + ((d && d.error) || 'failed'), true);
+      vnRender(); return;
+    }
+    VN.text = ''; VN.allowNonNr = false;
+    toast(d.online ? '⏳ Note queued for Vagaro' : '⚠️ wa-bridge offline — queued & Telegram notified');
+    vnLoadStatus();
+  }).catch(function(e){ VN.busy = false; toast('Error: ' + e.message, true); vnRender(); });
+}
+function vnSavePresets(){
+  var ta = byId('vn-presets-ta'); if(!ta || MGR) return;
+  var list = ta.value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+  if(!list.length){ toast('Add at least one preset', true); return; }
+  apiPost({ action:'vagaro_note_presets', presets:list }).then(function(d){
+    if(!d || !d.ok){ toast('Could not save presets', true); return; }
+    VN.presets = d.presets || list;
+    toast('Vagaro presets saved');
+    if(TAB === 'vagaro') vnRender();
+  }).catch(function(e){ toast('Error: ' + e.message, true); });
+}
+function vnRenderSettings(){
+  var el = byId('settings-vn'); if(!el || MGR) return;
+  el.innerHTML = '<div class="set-sec wab-sec"><h3><span class="si">📝</span>Vagaro Note Presets</h3>'
+    + '<p style="font-size:12px;color:var(--gray);margin:0 0 6px">One quick-fill chip per line. Used in the Vagaro tab.</p>'
+    + '<textarea id="vn-presets-ta" rows="6" style="width:100%;border:1px solid #cfe3e2;border-radius:10px;padding:8px;font-size:12.5px">' + esc((VN.presets||VN_DEF).join('\n')) + '</textarea>'
+    + '<div class="set-row" style="margin-top:6px"><button type="button" class="btn primary sm" onclick="vnSavePresets()">Save presets</button></div></div>';
+}
+function vnQBadge(st){
+  if(st === 'done') return '✅ Guardada';
+  if(st === 'error' || st === 'expired') return '❌ Error';
+  return '⏳ En cola';
+}
+function vnRender(){
+  var el = byId('vn-body'); if(!el || MGR) return;
+  var list = vnDayRows(), sel = VN.sel;
+  var dot = VN.online === true ? '#2ecc71' : VN.online === false ? '#e74c3c' : '#95a5a6';
+  var onTxt = VN.online === true ? 'wa-bridge Online' : VN.online === false ? 'wa-bridge Offline' : 'Checking…';
+  var html = '<div class="vn-wrap">'
+    + '<div class="vn-top"><div><h2 style="margin:0;font-size:18px">📝 Vagaro Notes</h2><div style="font-size:12px;color:var(--gray)">Notes → General · Fase 1 (base lista para editar/reagendar en Fase 2)</div></div>'
+    + '<div class="dnav"><button type="button" class="dn-a" onclick="vnShift(-1)">‹</button><input type="date" value="'+esc(VN.date)+'" onchange="vnSetDate(this.value)" style="border:1px solid #cfe3e2;border-radius:8px;padding:4px 8px"><button type="button" class="dn-a" onclick="vnShift(1)">›</button></div></div>'
+    + '<div class="vn-grid"><div><div class="vn-card"><h3>Appointments · '+esc(VN.date)+' ('+list.length+')</h3><div class="vn-list">';
+  if(!list.length) html += '<div style="font-size:12.5px;color:var(--gray);padding:8px">No Brickell appointments loaded for this day. Open it on the Day Board first to sync.</div>';
+  list.forEach(function(r, i){
+    var isSel = sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
+    html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+i+')"><div><b>'+esc(r.name)+'</b><div style="font-size:11.5px;color:var(--gray)">'+esc(r.time)+' · '+esc(r.status)+(r.nonNr?' · <b style="color:#c0392b">No-NR</b>':'')+'</div></div><button type="button" class="btn ghost sm">Nota</button></div>';
+  });
+  html += '</div></div></div><div>'
+    + '<div class="vn-card"><h3>Compose Note</h3>'
+    + (sel ? '<div style="font-size:13px;margin-bottom:6px"><b>'+esc(sel.name)+'</b> · '+esc(sel.date)+(sel.time?' '+esc(sel.time):'')+(sel.nonNr?' · <span style="color:#c0392b;font-weight:700">No-NR</span>':'')+'</div>' : '<div style="font-size:12.5px;color:var(--gray);margin-bottom:6px">Select a client from the list.</div>')
+    + '<div class="vn-chips">' + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('') + '</div>'
+    + '<textarea id="vn-text" rows="3" maxlength="500" placeholder="Write note for Vagaro (Notes → General)…" oninput="VN.text=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:10px;padding:8px;font-size:13px">'+esc(VN.text||'')+'</textarea>'
+    + (sel && sel.nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#c0392b;margin-top:8px;cursor:pointer"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked"> Permitir aunque no sea NR</label>' : '')
+    + '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button type="button" class="btn primary sm" '+(VN.busy?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Sending…':'Send to Vagaro')+'</button></div></div>'
+    + '<div class="vn-card"><h3><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+' <button type="button" class="btn ghost sm" style="float:right;padding:2px 8px;font-size:11px" onclick="vnLoadStatus()">↻</button></h3><div class="vn-q">';
+  if(!VN.queue.length) html += '<div style="font-size:12px;color:var(--gray)">No recent Vagaro notes yet.</div>';
+  VN.queue.slice(0,12).forEach(function(q){
+    html += '<div class="vn-qi"><div style="display:flex;justify-content:space-between;gap:6px"><b>'+esc(q.name||'Vagaro note')+'</b><span>'+vnQBadge(q.status)+'</span></div>'
+      + '<div style="color:var(--gray)">'+esc(q.note||'')+(q.err?' · <span style="color:#c0392b">'+esc(q.err)+'</span>':'')+'</div></div>';
+  });
+  html += '</div></div></div></div></div>';
+  el.innerHTML = html;
+}
 
 authStart();
 
