@@ -1666,8 +1666,9 @@ html.mgr .cp-pend,html.mgr .sys-own{display:none!important}
   .qr-row .btn{max-width:100%}
   .qr-box{display:flex;flex-direction:column;gap:10px;border:0;border-radius:16px;padding:10px;background:#f1f5f6}
   .qr-input{order:0;font-size:16px;min-height:96px;border-radius:14px;padding:11px 13px;background:#fff}
-  .qr-act{order:1;margin:0;flex-wrap:nowrap}
-  .qr-act .btn{min-height:46px;border-radius:14px;padding:0 20px;flex:0 0 auto}
+  .qr-act{order:1;margin:0;flex-wrap:wrap;gap:8px}
+  .qr-act .btn{min-height:42px;border-radius:12px;padding:0 14px;flex:0 1 auto}
+  .qr-act .qr-note{flex:1 0 100%;margin-top:2px}
   .qr-bar{order:2;margin:0;flex-wrap:nowrap}
   .qr-bar .qr-sel{flex:1 1 0;min-width:0;max-width:none;min-height:44px;border-radius:12px;font-size:14px}
   .qr-bar .btn{min-height:44px;padding:0 11px}
@@ -2348,7 +2349,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   html.dark .ws-auto-row{border-color:#22323c}
 }
 /* ================================================================
-   0.2.2.8 — Rewrite SMS: 30s timeout, real clientName (no {{placeholders}}), error detail · Andres F
+   0.2.2.9 — Rewrite SMS: full name Solea Brickell Spa + mobile .qr-act wrap fix · Andres F
    ================================================================ */
 #tl-days-strip,.ds-today-btn{display:none}
 @media(min-width:761px){
@@ -2421,7 +2422,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.8"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.8</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.9"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.9</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6515,7 +6516,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.8';
+var HUB_EXPECTED_SERVER = '0.2.2.9';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
