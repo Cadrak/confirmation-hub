@@ -2348,7 +2348,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   html.dark .ws-auto-row{border-color:#22323c}
 }
 /* ================================================================
-   0.2.2.6 — Desktop Calendar Day-Strip (Day Board, Timeline, Messages) · Andres F
+   0.2.2.7 — Polish Rewrite SMS (rules, header auth, Send lock, Client Inspector & Replies widget) · Andres F
    ================================================================ */
 #tl-days-strip,.ds-today-btn{display:none}
 @media(min-width:761px){
@@ -2421,7 +2421,7 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <div class="hrow">
       <div class="brand">
         <img src="https://assets.cdn.filesafe.space/Jo8wAqjoEpXEZuJq62xM/media/6a7aeebd1eb55bdfc3df8487.png" alt="Solea">
-        <h1 title="Confirmation Hub 0.2.2.6"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.6</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
+        <h1 title="Confirmation Hub 0.2.2.7"><span class="h-app">Confirmation Hub</span><span class="h-scr" id="h-scr"></span> <span class="hver">0.2.2.7</span> <span class="sb-only sb-sub"><span class="sb-own">Hub</span><span class="mgr-only">Manager</span></span><small class="sync"><span class="dot" id="hsync-dot"></span><span id="hsync-txt">local mode</span></small></h1>
       </div>
       <div class="hctl">
         <button class="hsrch" id="m-search" onclick="openSearch()" title="Find a client" aria-label="Find a client">🔍</button>
@@ -6515,7 +6515,7 @@ function closeImport(){ document.getElementById('import-modal').classList.remove
    Texts, normal rooms and default send times live in the Sheet (shared by every device).
    Sending, report schedule and status come from the script; secrets (tokens, keys) are never shown or editable here.
    ================================================================ */
-var HUB_EXPECTED_SERVER = '0.2.2.6';
+var HUB_EXPECTED_SERVER = '0.2.2.7';
 var APPCFG = (function(){ try{ return JSON.parse(localStorage.getItem('solea_appcfg')||'{}'); }catch(e){ return {}; } })();
 var MSG_ORIG = {}, LOC_ORIG = JSON.parse(JSON.stringify(LOCINFO));
 Object.keys(MESSAGES).forEach(function(id){ MSG_ORIG[id] = {en:MESSAGES[id].en, es:MESSAGES[id].es}; });
@@ -8846,7 +8846,7 @@ function rpQrHtml(i){
       + (q.ok?' <span class="qr-note">'+esc(q.ok)+'</span>':'')+'</div>';
   }
   var rs = rpSendReady(e.loc), why = !g.phone ? 'No phone number for this client.' : !rs.ok ? rs.why : /\{DEPOSIT_/.test(q.text) ? 'Add the payment link or Zelle first (Settings → Messages → Spa info).' : /\[[A-Za-z]+\]/.test(q.text) ? 'Fill in the [brackets] first.' : !q.text.trim() ? '' : '';
-  var can = !!g.phone && rs.ok && q.text.trim() && !/\[[A-Za-z]+\]|\{DEPOSIT_/.test(q.text) && !q.busy;
+  var can = !!g.phone && rs.ok && q.text.trim() && !/\[[A-Za-z]+\]|\{DEPOSIT_/.test(q.text) && !q.busy && !q.rwBusy;
   var opts = '<option value="">Template…</option>';
   MSG_SECTIONS.forEach(function(sec){
     opts += '<optgroup label="'+esc(sec.title||sec.name||'')+'">';
@@ -8884,7 +8884,7 @@ function qrLang(i, l){ var q = qrState(i); q.lang = l; if(q.tpl && !q.dirty) qrF
 function qrType(i, v){
   var q = qrState(i); q.text = v; q.dirty = true;
   var rs = rpSendReady(RPL.groups[i].e.loc), b = document.getElementById('qr-send-'+i), rw = document.getElementById('qr-rw-'+i);
-  if(b) b.disabled = !(RPL.groups[i].phone && rs.ok && v.trim() && !/\[[A-Za-z]+\]|\{DEPOSIT_/.test(v) && !q.busy);
+  if(b) b.disabled = !(RPL.groups[i].phone && rs.ok && v.trim() && !/\[[A-Za-z]+\]|\{DEPOSIT_/.test(v) && !q.busy && !q.rwBusy);
   if(rw) rw.disabled = !v.trim() || q.busy || q.rwBusy;
 }
 function qrRewrite(i){
@@ -8916,7 +8916,7 @@ function qrUndo(i){
 }
 function qrSend(i){
   var g = RPL.groups[i], q = qrState(i), e = g.e, text = q.text.trim();
-  if(q.busy || !text) return;
+  if(q.busy || q.rwBusy || !text) return;
   if(q.slotsText && !confirm('Send these 3 openings to '+firstName(e.client)+'?\n\n'+text)) return;   /* 0.1.4.5: suggested openings need a confirm */
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   q.busy = true; q.err = ''; qrPaint(i);
@@ -11108,6 +11108,40 @@ function wsRunTgCmd(cmd, btn){
       if(btn){ btn.classList.remove('busy'); btn.innerHTML = orig; }
     });
 }
+function wsRewriteSms(inputId, lang, btn){
+  var inp = byId(inputId), draft = inp ? inp.value.trim() : '';
+  if(!draft){ toast('Write a message first'); return; }
+  if(!online()){ toast('⚠ Offline mode'); return; }
+  var lastMsg = (inp.dataset && inp.dataset.last) ? inp.dataset.last : '';
+  var undoBtn = byId(inputId + '-undo');
+  if(btn){ btn.disabled = true; btn.textContent = '…'; }
+  var ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var tm = ac ? setTimeout(function(){ ac.abort(); }, 15000) : null;
+  fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, signal:ac ? ac.signal : undefined,
+    body: JSON.stringify({ action:'rewrite', hubKey:gsKey(), draft:draft, lang:lang==='es'?'es':'en', lastMsg:lastMsg }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(tm) clearTimeout(tm);
+      if(btn){ btn.disabled = false; btn.textContent = '✨'; }
+      if(d && d.error === 'key'){ authFail(); return; }
+      if(!d || !d.ok || !d.text){ toast('⚠ No se pudo reescribir (' + ((d && d.error) || 'sin respuesta') + ')'); return; }
+      inp.dataset.prev = inp.value;
+      inp.value = String(d.text).replace(/\*\*/g, '').trim();
+      if(undoBtn) undoBtn.style.display = '';
+      inp.focus();
+    })
+    .catch(function(){
+      if(tm) clearTimeout(tm);
+      if(btn){ btn.disabled = false; btn.textContent = '✨'; }
+      toast('⚠ La reescritura tardó demasiado o falló');
+    });
+}
+function wsUndoRewrite(inputId, btn){
+  var inp = byId(inputId); if(!inp || !inp.dataset.prev) return;
+  inp.value = inp.dataset.prev; inp.dataset.prev = '';
+  if(btn) btn.style.display = 'none';
+  inp.focus();
+}
 function wsQuickSms(phone, name, inputId, btn){
   var inp = byId(inputId), txt = inp ? inp.value.trim() : '';
   if(!txt){ toast('Write a message first'); return; }
@@ -11190,7 +11224,7 @@ function wsWidgetHtml(id){
         + sugBtn
         + (g.isNew ? '<button class="ws-btn ok" onclick="rpSeen('+x.i+');setTimeout(wsRender,200)">✓ Seen</button>' : '<span class="ws-btn" style="opacity:.6;cursor:default">Seen ✓</span>')
         + '<button class="ws-btn" onclick="showTab(\'replies\')">Open</button></div>'
-        + (WS.replyOpen === x.i ? '<div class="ws-qbox"><textarea id="ws-rp-'+x.i+'" rows="3" placeholder="Reply to '+esc(e.client)+'…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',this.nextElementSibling);}">'+esc(WS.replyDraft||'')+'</textarea><button class="ws-btn pri" onclick="wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',this)">Send</button></div>' : '')
+        + (WS.replyOpen === x.i ? '<div class="ws-qbox"><textarea id="ws-rp-'+x.i+'" data-last="'+esc(String(last.text||'').slice(0,600))+'" rows="3" placeholder="Reply to '+esc(e.client)+'…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',byId(\'ws-rp-'+x.i+'-send\'));}">'+esc(WS.replyDraft||'')+'</textarea><button class="ws-btn" onclick="wsRewriteSms(\'ws-rp-'+x.i+'\',\''+(/#ES\b/.test(e.notes||'')?'es':'en')+'\',this)" title="Reescribir con IA">✨</button><button class="ws-btn" id="ws-rp-'+x.i+'-undo" style="display:none" onclick="wsUndoRewrite(\'ws-rp-'+x.i+'\',this)" title="Deshacer reescritura">↩</button><button class="ws-btn pri" id="ws-rp-'+x.i+'-send" onclick="wsQuickSms(\''+esc(g.phone)+'\',\''+esc(e.client||'').replace(/'/g,'\\\'')+'\',\'ws-rp-'+x.i+'\',this)">Send</button></div>' : '')
         + '</div>';
     });
     return '<section class="ws-card"><div class="ws-hd"><h3>💬 Replies &amp; Alerts <span class="ws-cnt">'+nw.length+'</span></h3>'
@@ -11270,7 +11304,8 @@ function wsWidgetHtml(id){
         body += '<div style="font-size:12px;color:var(--gray);padding:4px 2px">No recent messages loaded for this client yet.</div>';
       }
       if(ph){
-        foot = '<div class="ws-foot"><div class="ws-qbox" style="margin:0"><input id="ws-ins-sms" placeholder="Quick SMS to '+esc(r.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this.nextElementSibling)"><button class="ws-btn pri" onclick="wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this)">Send</button></div></div>';
+        var lastIn = ''; for(var mi = msgs.length - 1; mi >= 0; mi--){ if(msgs[mi].d === 'in' && msgs[mi].text){ lastIn = String(msgs[mi].text).slice(0, 600); break; } }
+        foot = '<div class="ws-foot"><div class="ws-qbox" style="margin:0"><input id="ws-ins-sms" data-last="'+esc(lastIn)+'" placeholder="Quick SMS to '+esc(r.client)+'…" onkeydown="if(event.key===\'Enter\')wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',byId(\'ws-ins-send\'))"><button class="ws-btn" onclick="wsRewriteSms(\'ws-ins-sms\',\''+(lang==='ES'?'es':'en')+'\',this)" title="Reescribir con IA">✨</button><button class="ws-btn" id="ws-ins-sms-undo" style="display:none" onclick="wsUndoRewrite(\'ws-ins-sms\',this)" title="Deshacer reescritura">↩</button><button class="ws-btn pri" id="ws-ins-send" onclick="wsQuickSms(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\'ws-ins-sms\',this)">Send</button></div></div>';
       }
     }
     return '<section class="ws-card"><div class="ws-hd"><h3>👤 Client Inspector'+(r && msgs && msgs.length ? ' <span class="ws-cnt">'+msgs.length+'</span>' : '')+'</h3></div><div class="ws-body" id="ws-ins-body">'+body+'</div>'+foot+'</section>';
