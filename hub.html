@@ -3010,6 +3010,11 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
     <label class="rsx-row">🕒 New time <select id="rsx-time" onchange="rsxTime(this.value)"></select>
       <input type="time" id="rsx-custom" step="300" style="display:none" onchange="rsxPreview()" title="Any time, e.g. 1:15 PM"></label>
     <div class="rsx-note" id="rsx-note"></div>
+    <div id="rsx-vag-box" style="display:none;margin:8px 0;font-size:12.5px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rsx-vag" checked onchange="rsxPreview()"> <span id="rsx-vag-lbl">También aplicar en Vagaro</span></label>
+      <div style="margin-top:4px;color:var(--gray)">Notify Customer? <button type="button" id="rsx-notify" class="vn-off-tag" style="cursor:pointer;border:none" onclick="if(RSX){RSX.notify=!RSX.notify;rsxPreview();}">OFF</button></div>
+      <div id="rsx-lipo" style="display:none;color:#e57373;font-weight:700;margin-top:4px"></div>
+    </div>
     <div class="rsx-foot" style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn ghost" onclick="rsxClose()">Cancel</button>
       <button class="btn gold" id="rsx-go" onclick="rsxGo()">Reschedule</button>
@@ -4270,7 +4275,10 @@ function reviewAsk(btn, slot, i){
 var RSX = null;
 function rsxOpen(slot, i){ if(MGR) return;
   var r = rows[slot+'|'+i]; if(!r) return;
-  RSX = {date: bdate(), loc: LOC_ID, slot: slot, idx: +i, client: r.client};
+  RSX = {date: bdate(), loc: LOC_ID, slot: slot, idx: +i, client: r.client, status: r.status || '', notes: r.notes || '', source: r.source || 'Solea', notify: false};
+  var vb = document.getElementById('rsx-vag-box'), vcb = document.getElementById('rsx-vag');
+  if(vb) vb.style.display = (!MGR && LOC_ID === 'brickell') ? '' : 'none';
+  if(vcb) vcb.checked = true;
   document.getElementById('rsx-who').innerHTML = '<b>'+esc(r.client)+'</b><br>Now: '+esc(fmtDate(RSX.date))+' at '+esc(fmtTime(slot))+', '+esc(LOC_NAME[LOC_ID]);
   var d = document.getElementById('rsx-date'); d.min = todayMiami(); d.value = '';
   document.getElementById('rsx-time').innerHTML = '<option value="">Pick a time</option>'
@@ -4294,15 +4302,26 @@ function rsxSlot(){
   var m = /^(\d{1,2}):(\d{2})/.exec(document.getElementById('rsx-custom').value || '');
   return m ? normSlot(m[1]+':'+m[2]) : '';
 }
+function rsxIsBook0(st){ return st === CSR || st === CXSD || st === 'No-show'; }
 function rsxPreview(){
   if(!RSX) return;
   var nd = document.getElementById('rsx-date').value, ns = rsxSlot();
-  var cur = (rows[RSX.slot+'|'+RSX.idx] || {}).status;
+  var cur = (rows[RSX.slot+'|'+RSX.idx] || {}).status || RSX.status || '';
   var old = (cur === 'Rescheduled' || cur === CSR) ? cur : (RSX.date === todayMiami() ? CSR : 'Rescheduled');
   document.getElementById('rsx-note').innerHTML = 'This appointment stays <b>'+esc(old)+'</b>. '
     + (nd && ns ? 'The new one is created on <b>'+esc(fmtDate(nd))+' at '+esc(fmtTime(ns))+'</b> with the same name, phone, language, deposit, Face/Body and source. ' : '')
     + 'Then the “Rescheduled, new day &amp; time” text opens ready to send. Nothing is sent until you click Send.';
-  document.getElementById('rsx-go').disabled = !(nd && ns);
+  var vagOn = !MGR && RSX.loc === 'brickell' && document.getElementById('rsx-vag') && document.getElementById('rsx-vag').checked;
+  var vl = document.getElementById('rsx-vag-lbl'), nb = document.getElementById('rsx-notify'), lp = document.getElementById('rsx-lipo');
+  if(vl) vl.textContent = rsxIsBook0(cur) ? 'También crear cita nueva desde 0 en Vagaro (Consultation + tratamiento +30m)' : 'También reagendar en Vagaro (Consultation + tratamiento +30m)';
+  if(nb){ nb.textContent = RSX.notify ? 'ON' : 'OFF'; nb.style.background = RSX.notify ? '#1fc8c4' : ''; nb.style.color = RSX.notify ? '#0f191f' : ''; }
+  var conf = '';
+  if(vagOn && nd && ns && /#BODY/i.test(RSX.notes || '')){
+    var t24 = vnSlotTo24(ns);
+    if(t24) conf = vnBodyConflict(nd, t24, RSX.client);
+  }
+  if(lp){ lp.style.display = conf ? '' : 'none'; lp.textContent = conf ? ('⚠️ Conflicto Lipo Body: ya hay cita con ' + conf + ' a esa hora.') : ''; }
+  document.getElementById('rsx-go').disabled = !(nd && ns) || !!conf;
 }
 function rsxGo(){
   if(!RSX) return;
@@ -4311,6 +4330,8 @@ function rsxGo(){
   if(nd < todayMiami()){ toast('The new day is in the past'); return; }
   if(!online()){ toast('Offline — try again when connected'); return; }
   var x = RSX, b = document.getElementById('rsx-go'); b.disabled = true; b.textContent = 'Saving…';
+  var vagOn = !MGR && x.loc === 'brickell' && document.getElementById('rsx-vag') && document.getElementById('rsx-vag').checked;
+  var cur = (rows[x.slot+'|'+x.idx] || {}).status || x.status || '', isBook0 = rsxIsBook0(cur), isB = /#BODY/i.test(x.notes || '');
   fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({action:'reschedule', date:x.date, loc:x.loc, slot:x.slot, idx:x.idx, client:x.client, newDate:nd, newSlot:ns, agent:AGENT, dev:devLabel(), hv:hubVer()}))}, 45000)
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -4318,7 +4339,20 @@ function rsxGo(){
       if(d && d.error === 'key'){ authFail(); return; }
       if(!d || !d.ok){ b.disabled = false; toast('⚠ '+((d && d.error) || 'Could not reschedule')); return; }
       rsxClose();
-      toast('↻ '+x.client+' → '+fmtDate(nd)+' at '+fmtTime(ns)+(d.warn ? '. '+d.warn : ''));
+      toast('↻ '+x.client+' → '+fmtDate(nd)+' at '+fmtTime(ns)+(d.warn ? '. '+d.warn : '')+(vagOn ? ' · encolando Vagaro…' : ''));
+      if(vagOn){
+        var req = isBook0 ? {
+          action:'vagaro_book_add', skipHub:true, date:nd, time:fmtTime(ns), name:x.client,
+          phone:((x.notes.match(/#TEL(\d{10})/)||[])[1])||'', service:'', onlyConsultation:false,
+          lang:/#ES/i.test(x.notes)?'ES':'EN', dep:/#DEP/i.test(x.notes), isBody:isB,
+          source:x.source, apptType:vnApptType(x.notes), note:x.notes.replace(TAG_RE,'').trim(),
+          notifyCustomer:!!x.notify, rebookFrom:{ date:x.date, name:x.client }
+        } : {
+          action:'vagaro_reschedule_add', skipHub:true, oldDate:x.date, oldTime:fmtTime(x.slot),
+          name:x.client, newDate:nd, newTime:fmtTime(ns), isBody:isB, notifyCustomer:!!x.notify
+        };
+        apiPost(req).then(function(v){ if(v && !v.ok) toast('⚠️ Vagaro: ' + (v.error || 'no encolado'), true); }).catch(function(){});
+      }
       boardResync(nd === x.date ? [x.date] : [x.date, nd]).then(function(){
         if(TAB === 'week') loadWeek();
         rsxMsg(nd, ns, x.loc, d.idx);
