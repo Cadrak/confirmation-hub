@@ -3868,6 +3868,7 @@ function refreshNow(){
   if(TAB === 'week') loadWeek();                 /* Week: vuelve a leer los 6 días */
   if(TAB === 'timeline') renderLanes();          /* Timeline: recalcula tareas y cutoffs */
   if(TAB === 'replies') loadReplies();
+  if(TAB === 'vagaro' && typeof vnSyncDay === 'function'){ delete VN.synced[VN.date]; vnSyncDay(VN.date); if(VN.newDate){ delete VN.synced[VN.newDate]; vnSyncDay(VN.newDate); } vnLoadStatus(); }
   setTimeout(function(){
     b.innerHTML = refLbl(online() ? 'Up to date' : 'Reloaded (local)');
     b.classList.add('done');
