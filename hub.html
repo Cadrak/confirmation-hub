@@ -11696,7 +11696,7 @@ var VN_DEF = [
   '2nd call made, no answer',
   '3rd call made, no answer'
 ];
-var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, newDate:'', newTime:'', customTime:false, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
+var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, notifyCustomer:false, newDate:'', newTime:'', customTime:false, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
 function vnApptType(notes){
   var m = /\b(NNR|NRN|RNR|RR)\b/i.exec(String(notes||'').replace(TAG_RE,''));
   return m ? m[1].toUpperCase() : 'NR';
@@ -11819,7 +11819,7 @@ function vnReschedule(){
   var isB = vnIsBody(sel.notes);
   if(isB && vnBodyConflict(nd, nt, sel.name)){ toast('Lipo Body conflict: already booked at that time', true); return; }
   VN.busy = true; vnRender();
-  apiPost({ action:'vagaro_reschedule_add', oldDate:sel.date, oldTime:sel.time, name:sel.name, newDate:nd, newTime:nt, isBody:isB }).then(function(d){
+  apiPost({ action:'vagaro_reschedule_add', oldDate:sel.date, oldTime:sel.time, name:sel.name, newDate:nd, newTime:nt, isBody:isB, notifyCustomer:!!VN.notifyCustomer }).then(function(d){
     VN.busy = false;
     if(!d || !d.ok){
       toast(d && d.error === 'lipo_conflict' ? 'Blocked: 2 Lipo Body appointments cannot share the same time.' : 'Error: ' + ((d && d.error) || 'failed'), true);
@@ -12056,7 +12056,7 @@ function vnRender(){
     if(cur24){
       html += '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(nd))+' · '+esc(vnFmt24(cur24))+'</b></span>'
         + '<span>Treatment (+30m) → <b>'+esc(vnAdd30(cur24))+'</b></span>'
-        + '<span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>';
+        + '<span>Notify Customer? <button type="button" class="vn-off-tag" style="cursor:pointer;border:none;'+(VN.notifyCustomer?'background:#1fc8c4;color:#0f191f;font-weight:800':'')+'" onclick="VN.notifyCustomer=!VN.notifyCustomer;vnRender()">'+(VN.notifyCustomer?'ON':'OFF')+'</button></span></div>';
     }
     html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button></div>';
   } else {
