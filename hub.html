@@ -11955,6 +11955,7 @@ function vnRenderDaysStrip(){
 }
 function vnRender(){
   var el = byId('vn-body'); if(!el || MGR) return;
+  var oldList = el.querySelector('.vn-list'), prevScroll = oldList ? oldList.scrollTop : 0;
   if(!VN.date) VN.date = bdate() || todayMiami();
   var all = vnDayRows(), qf = String(VN.q||'').trim().toLowerCase();
   var list = qf ? all.filter(function(r){ return r.name.toLowerCase().indexOf(qf) !== -1 || r.time.toLowerCase().indexOf(qf) !== -1 || r.status.toLowerCase().indexOf(qf) !== -1; }) : all;
@@ -12086,6 +12087,7 @@ function vnRender(){
   }
   html += '</div></div></div></div></div>';
   el.innerHTML = html;
+  var newList = el.querySelector('.vn-list'); if(newList && prevScroll) newList.scrollTop = prevScroll;
 }
 
 authStart();
