@@ -4135,7 +4135,7 @@ function renderBoard(){
       shownRows++;
       /* booked client — read-only, except status + deposit which stay one-click */
       slotRowsHtml += '<div class="drow'+(i>=s.target?' extra':'')+mStCls(r)+(M_CARD[mCardKey(slot+'|'+i)] ? ' mopn' : '')+'" data-k="'+slot+'|'+i+'">'
-        + '<span class="dname" title="Edit in the roster" onclick="openRoster(bdate())">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
+        + '<span class="dname">'+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, slot, i)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -4170,7 +4170,7 @@ function renderBoard(){
       var m = {lang:/#ES/.test(r.notes||'')?'ES':'EN', type:/#BODY/.test(r.notes||'')?'Body':'Face',
                dep:/#DEP/.test(r.notes||''), phone:((r.notes||'').match(/#TEL(\d+)/)||[])[1]||'', lsug:lsugOf(r.notes||''), lock:/#LLOCK/.test(r.notes||''), plain:(r.notes||'').replace(TAG_RE,'').trim()};
       html += '<div class="drow'+mStCls(r)+(M_CARD[mCardKey(r.slot+'|'+r.idx)] ? ' mopn' : '')+'" data-k="'+r.slot+'|'+r.idx+'">'
-        + '<span class="dname" onclick="openRoster(bdate())"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
+        + '<span class="dname"><span class="ogtime">'+fmtTime(r.slot)+'</span> '+replyBadge(m.phone)+newBadge(r)+'<span class="nm">'+esc(r.client)+'</span>'+cinfoBtn(m.phone, r.client)+histBadge(m.phone)+smsFailBadge(m.phone)+dcBadge(m.phone)+fcBadge(r)+linkBadge(r)+'</span>'
         + '<span class="dtag src '+(SRC_CLS[r.source]||'')+'">'+esc(r.source||'—')+'</span>'
         + '<span class="dtag dic">'+dIcons(m)+lsugBadge(m, r.slot, r.idx)+'</span>'
         + '<label class="dep'+(m.dep?' on':'')+'" title="Deposit paid"><input type="checkbox" '+(m.dep?'checked':'')
@@ -4343,7 +4343,7 @@ function rsxMsg(nd, ns, loc, idx){
   loadRoster(nd, {fresh:true}).then(function(list){ if(seq !== msgSeq || msgDate !== nd) return; pick(list); });
 }
 /* ---------- 🎯 Lead View (read only; managers see it without the sync status) ---------- */
-var LV = {busy:false, d:null, agent:'all', per:'week'};
+var LV = {busy:false, d:null, agent:'all', per:'week', from:'', to:''};
 function lvLoad(fresh){
   var box = document.getElementById('lv-body'); if(!box) return;
   if(!LV.d) box.innerHTML = isMobile() ? mSk(4) : '<div style="padding:20px;color:var(--gray)">Loading leads…</div>';
@@ -4360,8 +4360,18 @@ function lvLoad(fresh){
     .then(function(){ LV.busy = false; });
 }
 function lvSet(k, v){ LV[k] = v; lvRender(); }
+function lvSetDate(k, v){
+  var t = (LV.d && LV.d.today) || todayMiami();
+  LV[k] = v;
+  if(!LV.from) LV.from = v || t;
+  if(!LV.to) LV.to = v || t;
+  if(LV.from > LV.to){ if(k === 'from') LV.to = LV.from; else LV.from = LV.to; }
+  LV.per = 'custom';
+  lvRender();
+}
 function lvRange(){
   var t = (LV.d && LV.d.today) || todayMiami();
+  if(LV.per === 'custom' && LV.from && LV.to) return {from: LV.from, to: LV.to, label: LV.from === LV.to ? LV.from : LV.from+' → '+LV.to};
   if(LV.per === '7d') return {from: wsrAdd(t, -6), to: t, label: 'last 7 days'};
   if(LV.per === 'month') return {from: t.slice(0, 8)+'01', to: t, label: 'this month'};
   return {from: wsrMonday(), to: t, label: 'this week'};
@@ -4389,6 +4399,7 @@ function lvRender(){
     + '<button class="btn ghost sm" onclick="lvLoad(1)">↻ Refresh</button>'
     + '<button class="btn ghost sm" onclick="lvSnap()" title="Executive PNG card of this view (KPIs, agents, lost reasons, show-rate insights)">📸 Snapshot</button></div>';
   h += '<div class="lv-fil"><div class="utabs">' + [['week','This week'],['7d','Last 7 days'],['month','This month']].map(function(x){ return '<button type="button" class="'+(LV.per === x[0] ? 'active' : '')+'" aria-pressed="'+(LV.per === x[0])+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>'
+    + '<label class="lv-who"><span>Dates</span><input type="date" aria-label="From date" value="'+esc(P.rg.from)+'" onchange="lvSetDate(\'from\',this.value)"><span style="opacity:.6">–</span><input type="date" aria-label="To date" value="'+esc(P.rg.to)+'" onchange="lvSetDate(\'to\',this.value)"></label>'
     + '<label class="lv-who"><span>Agent</span><select aria-label="Agent" onchange="lvSet(\'agent\',this.value)">' + ['all'].concat(names).map(function(a){ return '<option value="'+esc(a)+'"'+(LV.agent === a ? ' selected' : '')+'>'+(a === 'all' ? 'All' : esc(a))+'</option>'; }).join('') + '</select></label></div>';
   (d.errors || []).forEach(function(e){ h += '<div class="lv-card lv-bad">⚠ '+esc(e)+'</div>'; });
   /* ⚡ speed-to-lead alert (top) */
@@ -10694,7 +10705,9 @@ function nrSet(i, st){
 }
 function renderNoReply(){ if(MGR) return;
   var el = document.getElementById('nr-panel'), badge = document.getElementById('nr-left');
-  if(!el) return;
+  if(el) el.style.display = 'none';
+  if(badge) badge.style.display = 'none';
+  return;
   var L = nrList(), n = L.due.length;
   if(badge){ badge.textContent = n || ''; badge.style.display = n ? '' : 'none'; }
   if(!online() || NR.date !== todayMiami() || (!n && !L.waiting && !L.snoozed)){ el.style.display = 'none'; return; }
@@ -10837,6 +10850,12 @@ function kbMove(d){
   i = i < 0 ? (d > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, i + d));
   KB.k = list[i].getAttribute('data-k'); kbApply();
   try{ list[i].scrollIntoView({block:'nearest'}); }catch(e){}
+  if(typeof WS !== 'undefined' && typeof wsGetWidgets === 'function' && wsGetWidgets().indexOf('inspector') !== -1){
+    clearTimeout(WS.kbTimer);
+    WS.kbTimer = setTimeout(function(){
+      if(KB.k && TAB === 'board'){ WS.selKey = KB.k; WS.vnOpen = false; wsRender(); }
+    }, 500);
+  }
 }
 function kbBusy(){
   var a = document.activeElement, tag = a && a.tagName;
@@ -11222,6 +11241,7 @@ var WS_TG_CMDS = [
   { id:'exportar_vagaro',        lbl:'📥 Exportar Excel' },
   { id:'importar_drive',         lbl:'🔄 Importar Drive' },
   { id:'vagaro_ventas_tracker',  lbl:'💰 Ventas Tracker' },
+  { id:'actualizar_miami',       lbl:'📊 Actualizar Miami Report' },
   { id:'show_rate',              lbl:'📊 Show rate' },
   { id:'preflight',              lbl:'🛫 Pre-flight SMS' },
   { id:'estado',                 lbl:'🩺 Estado sistema' },
@@ -11233,7 +11253,30 @@ var WS_TG_CMDS = [
 ];
 var WS_DEF_W = ['replies','attention'];
 var WS_DEF_C = ['enviar_reportes','enviar_reportes_manana','comparar_vagaro','marcar_show_no_show','confirmar_en_vagaro','morning_run_vagaro'];
-var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1, replyDraft:'' };
+var WS = { selKey:'', auto:null, autoAt:0, autoBusy:false, replyOpen:-1, replyDraft:'', vnOpen:false, vnKey:'', vnText:'', vnAllowNonNr:false, vnBusy:false, kbTimer:null };
+function wsVnToggle(k){
+  if(WS.vnOpen && WS.vnKey === k){ WS.vnOpen = false; }
+  else { WS.vnOpen = true; WS.vnKey = k; WS.vnText = ''; WS.vnAllowNonNr = false; }
+  wsRender();
+  if(WS.vnOpen){ var el = byId('ws-vn-txt'); if(el) el.focus(); }
+}
+function wsVnSend(date, slot, name, nonNr){
+  if(MGR || WS.vnBusy) return;
+  var ta = byId('ws-vn-txt'), note = String((ta ? ta.value : WS.vnText) || '').trim();
+  if(!note){ toast('Write a note first', true); return; }
+  if(nonNr && !WS.vnAllowNonNr){ toast('Check permission for non-NR appointment first', true); return; }
+  WS.vnBusy = true; WS.vnText = note; wsRender();
+  apiPost({ action:'vagaro_note_add', date:date, time:fmtTime(slot||''), name:name, note:note, allowNonNr:!!WS.vnAllowNonNr }).then(function(d){
+    WS.vnBusy = false;
+    if(!d || !d.ok){
+      toast(d && d.error === 'not_nr' ? 'Blocked: not NR. Check permission box.' : 'Error: ' + ((d && d.error) || 'failed'), true);
+      wsRender(); return;
+    }
+    WS.vnOpen = false; WS.vnText = ''; WS.vnAllowNonNr = false;
+    toast(d.online ? '⏳ Note queued for Vagaro' : '⚠️ wa-bridge offline — queued & Telegram notified');
+    wsRender();
+  }).catch(function(e){ WS.vnBusy = false; toast('Error: ' + e.message, true); wsRender(); });
+}
 
 function wsGetWidgets(){
   if(MGR || !WS_DEF_W || !WS_WIDGETS) return [];
@@ -11517,8 +11560,17 @@ function wsWidgetHtml(id){
         + '<div class="ws-it-btns"><span class="ws-btn '+(dep?'ok':'')+'" style="cursor:default">'+(dep?'$25 Paid':'$ Missing')+'</span>'
         + '<span class="ws-btn" style="cursor:default">'+esc(r.status||'Pending')+'</span>'
         + (ph ? '<button class="ws-btn" onclick="openClientCard(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\')">Full card →</button>' : '')
-        + (!MGR ? '<button class="ws-btn vn-btn" onclick="vnJump(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\',\''+esc(notes).replace(/'/g,'\\\'').replace(/\n/g,' ')+'\')">📝 Vagaro Note</button>' : '')
-        + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')+'</div>';
+        + (!MGR ? '<button class="ws-btn vn-btn'+(WS.vnOpen && WS.vnKey === k ? ' pri' : '')+'" onclick="wsVnToggle(\''+esc(k).replace(/'/g,'\\\'')+'\')">📝 Vagaro Note</button>' : '')
+        + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')
+        + (!MGR && WS.vnOpen && WS.vnKey === k ? (function(){
+            var at = typeof vnApptType === 'function' ? vnApptType(notes) : 'NR', nonNr = at !== 'NR';
+            return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,160,170,.2)">'
+              + '<textarea id="ws-vn-txt" rows="2" maxlength="500" placeholder="Nota manual para Vagaro (Notes → General)…" oninput="WS.vnText=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\')wsVnSend(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\','+(nonNr?'true':'false')+')" style="width:100%;border:1px solid #2c404d;border-radius:8px;padding:7px 9px;font-size:12.5px;font-family:inherit;background:transparent;color:inherit;resize:vertical">'+esc(WS.vnText||'')+'</textarea>'
+              + (nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#e57373;margin-top:5px;cursor:pointer"><input type="checkbox" '+(WS.vnAllowNonNr?'checked':'')+' onchange="WS.vnAllowNonNr=this.checked;wsRender()"> Permitir aunque sea '+esc(at)+' (no NR)</label>' : '')
+              + '<div class="ws-it-btns" style="margin-top:6px"><button type="button" class="ws-btn pri" '+(WS.vnBusy?'disabled':'')+' onclick="wsVnSend(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\','+(nonNr?'true':'false')+')">'+(WS.vnBusy?'Sending…':'Send to Vagaro')+'</button>'
+              + '<button type="button" class="ws-btn" onclick="WS.vnOpen=false;wsRender()">Cancel</button></div></div>';
+          })() : '')
+        + '</div>';
       if(msgs.length){
         msgs.forEach(function(m){
           if(m.call){
@@ -11610,7 +11662,8 @@ document.addEventListener('click', function(e){
   if(TAB !== 'board' || MGR || !e.target.closest) return;
   var row = e.target.closest('#board .drow[data-k]');
   if(!row || e.target.closest('button,select,input,label,a')) return;
-  WS.selKey = row.getAttribute('data-k') || '';
+  var nk = row.getAttribute('data-k') || '';
+  if(WS.selKey !== nk){ WS.selKey = nk; WS.vnOpen = false; }
   if(wsGetWidgets().indexOf('inspector') !== -1) wsRender();
 });
 var _origRenderReplies = renderReplies;
