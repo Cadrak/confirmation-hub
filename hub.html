@@ -10644,8 +10644,9 @@ function openClientCard(phone, name){ if(MGR) return;
             + '<span class="srch-d">'+esc(fmtDate(a.date))+(a.date===todayMiami()?' <span class="srch-today">today</span>':'')+'</span>'
             + '<span class="srch-t">'+esc(fmtTime(a.slot))+'</span>'
             + '<span class="srch-s '+cls+'">'+esc(a.status||'Pending')+'</span>'
-            + '<span class="srch-m">'+(a.dep?'$ · ':'')+esc(a.type)+(a.source?' · '+esc(a.source):'')+(a.plain?' · '+esc(a.plain):'')+'</span>'
-            + '</div>';
+            + '<span class="srch-m">'+(a.dep?'$ · ':'')+esc(a.type)+(a.source?' · '+esc(a.source):'')+(a.plain?' · '+esc(a.plain):'')
+            + (!MGR && vnCanRebook(a.status) ? ' <button type="button" class="btn ghost sm vn-btn" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="event.stopPropagation();vnStartRebook({name:\''+esc(name||'').replace(/'/g,'\\\'')+'\',phone:\''+esc(ph)+'\',date:\''+esc(a.date)+'\',status:\''+esc(a.status)+'\',source:\''+esc(a.source||'')+'\',dep:'+!!a.dep+',isBody:'+/body/i.test(a.type||'')+',es:'+/es|spanish/i.test(a.plain||'')+',notes:\''+esc(a.plain||'').replace(/'/g,'\\\'').replace(/\n/g,' ')+'\'})">🔄 Rebook</button>' : '')
+            + '</span></div>';
         }).join('');
       }
       h += '<div class="cc-sec">Recent GHL messages (cached)</div>';
@@ -11146,7 +11147,9 @@ function renderSearch(){
         + '<span class="srch-t">'+fmtTime(r.slot)+'</span>'
         + '<span class="srch-s '+(ST_CLS[r.status]||'st-none')+'">'+esc(r.status||'pending')+'</span>'
         + '<span class="srch-m">'+esc(LOC_NAME[r.loc]||r.loc)+' · '+esc(r.source||'—')+' · '+(r.body?'Body':'Face')+(r.es?' · ES':'')+(r.dep?' · $':'')
-        + (r.to ? ' · ➡️ moved to '+srchLink(r.to) : '') + (r.from ? ' · ↩️ from '+srchLink(r.from) : '') + (r.notes ? ' · <i>'+esc(r.notes)+'</i>' : '') + '</span></div>';
+        + (r.to ? ' · ➡️ moved to '+srchLink(r.to) : '') + (r.from ? ' · ↩️ from '+srchLink(r.from) : '') + (r.notes ? ' · <i>'+esc(r.notes)+'</i>' : '')
+        + (!MGR && r.loc === 'brickell' && vnCanRebook(r.status) ? ' <button type="button" class="btn ghost sm vn-btn" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="event.stopPropagation();vnStartRebook({name:\''+esc(g.name).replace(/'/g,'\\\'')+'\',phone:\''+esc(g.phone||'')+'\',date:\''+esc(r.date)+'\',status:\''+esc(r.status)+'\',source:\''+esc(r.source||'')+'\',dep:'+!!r.dep+',isBody:'+!!r.body+',es:'+!!r.es+',notes:\''+esc(r.notes||'').replace(/'/g,'\\\'').replace(/\n/g,' ')+'\'})">🔄 Rebook</button>' : '')
+        + '</span></div>';
     });
     html += '</div>';
     var sent = (d.sent||[]).filter(function(x){ return g.phone && x.phone === g.phone; }).slice(0, 12);
@@ -11562,6 +11565,7 @@ function wsWidgetHtml(id){
         + '<span class="ws-btn" style="cursor:default">'+esc(r.status||'Pending')+'</span>'
         + (ph ? '<button class="ws-btn" onclick="openClientCard(\''+ph+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\')">Full card →</button>' : '')
         + (!MGR ? '<button class="ws-btn vn-btn'+(WS.vnOpen && WS.vnKey === k ? ' pri' : '')+'" onclick="wsVnToggle(\''+esc(k).replace(/'/g,'\\\'')+'\')">📝 Vagaro Note</button>' : '')
+        + (!MGR && vnCanRebook(r.status) ? '<button class="ws-btn vn-btn" onclick="vnStartRebook({name:\''+esc(r.client).replace(/'/g,'\\\'')+'\',phone:\''+esc(ph)+'\',date:\''+esc(bdate())+'\',status:\''+esc(r.status)+'\',source:\''+esc(r.source||'')+'\',dep:'+!!dep+',isBody:'+(typ==='Body')+',es:'+(lang==='ES')+',notes:\''+esc(notes).replace(/'/g,'\\\'').replace(/\n/g,' ')+'\'})">🔄 Rebook</button>' : '')
         + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')
         + (!MGR && WS.vnOpen && WS.vnKey === k ? (function(){
             var at = typeof vnApptType === 'function' ? vnApptType(notes) : 'NR', nonNr = at !== 'NR';
@@ -11697,7 +11701,57 @@ var VN_DEF = [
   '2nd call made, no answer',
   '3rd call made, no answer'
 ];
-var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, notifyCustomer:false, newDate:'', newTime:'', customTime:false, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
+var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, notifyCustomer:false, newDate:'', newTime:'', customTime:false, book:null, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
+function vnCanRebook(st){ return st === 'No-show' || st === 'Canceled' || st === CXSD || st === CSR || st === 'Rescheduled'; }
+function vnBookInit(seed){
+  var s = seed || {}, notes = String(s.notes || '');
+  var plain = notes.replace(TAG_RE, '').replace(/\s+/g, ' ').trim();
+  return {
+    name: s.name || '', phone: s.phone || '', date: s.newDate || addDays(todayMiami(), 1), time: '',
+    service: s.service || '', onlyConsultation: false,
+    lang: (s.es || /#ES/i.test(notes)) ? 'ES' : 'EN',
+    dep: !!(s.dep || /#DEP/i.test(notes)),
+    isBody: !!(s.isBody || /#BODY/i.test(notes)),
+    source: s.source || 'Solea',
+    apptType: vnApptType(notes),
+    note: plain,
+    notifyCustomer: false,
+    rebookFrom: s.date ? { date: s.date, name: s.name || '', status: s.status || '' } : null
+  };
+}
+function vnStartRebook(seed){
+  if(MGR) return;
+  try{ closeSearch(); }catch(e){}
+  try{ closeClientCard(); }catch(e){}
+  VN.book = vnBookInit(seed);
+  VN.mode = 'book';
+  VN.customTime = false;
+  showTab('vagaro');
+  vnSyncDay(VN.book.date);
+}
+function vnBookSend(){
+  if(MGR || VN.busy) return;
+  var b = VN.book || vnBookInit();
+  if(!String(b.name||'').trim() || String(b.name||'').trim().split(/\s+/).length < 2){ toast('Enter first and last name', true); return; }
+  if(!b.date || !b.time){ toast('Pick date and time', true); return; }
+  if(!b.rebookFrom && !b.onlyConsultation && !String(b.service||'').trim()){ toast('Select or enter the treatment service (or check Solo Consultation)', true); return; }
+  var isB = !!b.isBody || /\b(lipo\s*body|body)\b/i.test(b.service || '');
+  if(isB && vnBodyConflict(b.date, b.time, b.name)){ toast('Lipo Body conflict: already booked at that time', true); return; }
+  VN.busy = true; vnRender();
+  apiPost({
+    action:'vagaro_book_add', date:b.date, time:vnFmt24(b.time), name:b.name.trim(), phone:b.phone,
+    service:b.service, onlyConsultation:!!b.onlyConsultation, lang:b.lang, dep:!!b.dep, isBody:isB,
+    source:b.source, apptType:b.apptType, note:b.note, notifyCustomer:!!b.notifyCustomer, rebookFrom:b.rebookFrom
+  }).then(function(d){
+    VN.busy = false;
+    if(!d || !d.ok){
+      toast(d && d.error === 'lipo_conflict' ? 'Blocked: 2 Lipo Body appointments cannot share the same time.' : 'Error: ' + ((d && d.error) || 'failed'), true);
+      vnRender(); return;
+    }
+    toast(d.online ? (b.rebookFrom ? '⏳ Rebook queued (Hub updated)' : '⏳ Appointment queued (Hub updated)') : '⚠️ wa-bridge offline — queued & Telegram notified');
+    vnLoadStatus();
+  }).catch(function(e){ VN.busy = false; toast('Error: ' + e.message, true); vnRender(); });
+}
 function vnApptType(notes){
   var m = /\b(NNR|NRN|RNR|RR)\b/i.exec(String(notes||'').replace(TAG_RE,''));
   return m ? m[1].toUpperCase() : 'NR';
@@ -11769,11 +11823,15 @@ function vnBodyConflict(date, time24, name){
   return (st && st.bodyName) ? st.bodyName : '';
 }
 function vnSetMode(m){
-  VN.mode = (m === 'resched' || m === 'cancel') ? m : 'note';
+  VN.mode = (m === 'resched' || m === 'cancel' || m === 'book') ? m : 'note';
   VN.allowNonNr = false;
   if(VN.mode === 'resched'){
     if(!VN.newDate) VN.newDate = VN.date || todayMiami();
     vnSyncDay(VN.newDate);
+  }
+  if(VN.mode === 'book'){
+    if(!VN.book) VN.book = vnBookInit({ newDate: VN.date || addDays(todayMiami(), 1) });
+    vnSyncDay(VN.book.date);
   }
   vnRender();
 }
@@ -11972,7 +12030,7 @@ function vnRender(){
     + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Notas · Reagendar (+30 min) · Cancelar</p></div>'
     + '<div class="vn-hctl">'
     + '<span class="vn-live '+liveCls+'"><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+'</span>'
-    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="'+(VN.mode==='note'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="'+(VN.mode==='cancel'?'active':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button></div>'
+    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="'+(VN.mode==='note'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="'+(VN.mode==='cancel'?'active':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='book')+'" class="'+(VN.mode==='book'?'active':'')+'" onclick="vnSetMode(\'book\')">Crear</button></div>'
     + '</div></div>'
     + vnRenderDaysStrip()
     + '<div class="vn-grid">'
@@ -12004,7 +12062,58 @@ function vnRender(){
     : '<div class="vn-selbox empty">Selecciona una cita de la lista de la izquierda para continuar.</div>';
 
   html += '<div class="vn-col">';
-  if(VN.mode === 'cancel'){
+  if(VN.mode === 'book'){
+    var b = VN.book || (VN.book = vnBookInit({ newDate: VN.date || addDays(todayMiami(), 1) }));
+    var bIsB = !!b.isBody || /\b(lipo\s*body|body)\b/i.test(b.service || '');
+    var bConf = (bIsB && b.date && b.time) ? vnBodyConflict(b.date, b.time, b.name) : '';
+    var t0b = todayMiami(), bDates = [
+      { d:t0b, lbl:'Hoy ('+(+t0b.slice(8))+')' },
+      { d:wsrAdd(t0b,1), lbl:'Mañana ('+(+wsrAdd(t0b,1).slice(8))+')' },
+      { d:wsrAdd(t0b,2), lbl:wkShortDay(wsrAdd(t0b,2))+' '+(+wsrAdd(t0b,2).slice(8)) },
+      { d:wsrAdd(t0b,5), lbl:wkShortDay(wsrAdd(t0b,5))+' '+(+wsrAdd(t0b,5).slice(8)) }
+    ];
+    if(!bDates.some(function(x){ return x.d === b.date; })) bDates.push({ d:b.date, lbl:wkShortDay(b.date)+' '+(+b.date.slice(8)) });
+    var bStats = vnSlotStats(b.date, b.name), bGrid = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
+    var b24 = b.time || '', bCust = !!(b24 && !bGrid.some(function(s){ return vnSlotTo24(s) === b24; }));
+
+    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>'+(b.rebookFrom ? '🔄 Rebook (clonado desde 0)' : '➕ Crear cita en Vagaro + Hub')+'</h3>'
+      + (b.rebookFrom ? '<button type="button" class="btn ghost sm" onclick="VN.book=vnBookInit({newDate:VN.date});vnRender()">Nueva en blanco</button>' : '')+'</div>';
+    if(b.rebookFrom){
+      html += '<div class="vn-selbox"><div><div class="vn-sn">'+esc(b.name)+' · '+esc(fmtPhone(b.phone))+'</div>'
+        + '<div class="vn-sm">Clonando cita de '+esc(fmtDate(b.rebookFrom.date))+' ('+esc(b.rebookFrom.status)+') · Tratamiento se leerá de Vagaro</div></div>'
+        + '<div class="vn-row-r"><span class="vn-pill '+(b.dep?'st-ok':'st-pend')+'">'+(b.dep?'$ Paid':'No dep')+'</span><span class="vn-pill '+(bIsB?'type-body':'type-face')+'">'+(bIsB?'Body':'Face')+'</span><span class="vn-pill nr">'+esc(b.lang)+'</span></div></div>';
+    }
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<label style="font-size:11.5px;color:var(--gray)">Nombre y apellido<input type="text" value="'+esc(b.name)+'" onchange="VN.book.name=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label>'
+      + '<label style="font-size:11.5px;color:var(--gray)">Teléfono<input type="text" value="'+esc(b.phone)+'" onchange="VN.book.phone=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label></div>'
+      + '<span class="vn-lbl">Fecha</span><div class="vn-qdates">'
+      + bDates.map(function(x){ return '<button type="button" class="vn-qd'+(x.d===b.date?' on':'')+'" onclick="VN.book.date=\''+x.d+'\';vnSyncDay(\''+x.d+'\');vnRender()">'+esc(x.lbl)+'</button>'; }).join('')
+      + '<label class="vn-dcal" title="Elegir otra fecha">'+mSvg('day')+'<input type="date" value="'+esc(b.date)+'" onclick="mPick(this,event)" onchange="if(this.value){VN.book.date=this.value;vnSyncDay(this.value);vnRender();}"></label></div>'
+      + '<span class="vn-lbl">Hora (Consultation)</span><div class="vn-slots">';
+    bGrid.forEach(function(s){
+      var s24 = vnSlotTo24(s), st = bStats[s] || { count:0, bodyName:'' }, hasBody = !!st.bodyName, isConf = bIsB && hasBody, isOn = b24 === s24;
+      html += '<button type="button" class="vn-slot'+(isOn?' on':'')+(isConf?' conflict':'')+'" '+(isConf?'disabled title="Conflicto Lipo Body: '+esc(st.bodyName)+'"':'')+' onclick="VN.book.time=\''+s24+'\';VN.customTime=false;vnRender()">'
+        + '<b>'+esc(fmtTime(s))+'</b>' + (hasBody ? '<span class="vn-sbody">Body</span>' : '<small>'+st.count+(st.count===1?' cita':' citas')+'</small>') + '</button>';
+    });
+    html += '<button type="button" class="vn-slot custom'+(VN.customTime||bCust?' on':'')+'" onclick="vnToggleCustomTime()">'+svgClk+'<span>'+(bCust ? esc(vnFmt24(b24)) : 'Hora custom…')+'</span></button></div>';
+    if(VN.customTime || bCust){
+      html += '<div class="vn-custom-bar"><span style="font-size:12px;font-weight:700;color:var(--gray)">Hora personalizada:</span><input id="vn-custom-time" type="time" step="900" value="'+esc(b24)+'" onchange="VN.book.time=this.value;vnRender()"></div>';
+    }
+    html += '<div style="display:grid;grid-template-columns:1fr 110px 95px;gap:8px;margin-top:8px">'
+      + '<label style="font-size:11.5px;color:var(--gray)">Tratamiento '+(b.rebookFrom?'(auto de Vagaro o escribe otro)':'')+'<input type="text" list="vn-svc-list" placeholder="'+(b.rebookFrom?'Auto desde Vagaro':'Double-chin $59 / Lipo Body…')+'" value="'+esc(b.service)+'" '+(b.onlyConsultation?'disabled':'')+' onchange="VN.book.service=this.value;vnRender()" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label>'
+      + '<label style="font-size:11.5px;color:var(--gray)">Tipo<select onchange="VN.book.apptType=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px;margin-top:2px">'+['NR','RNR','RR','NNR'].map(function(t){ return '<option '+(b.apptType===t?'selected':'')+'>'+t+'</option>'; }).join('')+'</select></label>'
+      + '<label style="font-size:11.5px;color:var(--gray)">Idioma<select onchange="VN.book.lang=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px;margin-top:2px"><option '+(b.lang==='EN'?'selected':'')+'>EN</option><option '+(b.lang==='ES'?'selected':'')+'>ES</option></select></label></div>'
+      + '<datalist id="vn-svc-list"><option value="Double-chin $59"><option value="Lipo Body"><option value="Facial"><option value="HIFU"></datalist>'
+      + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px">'
+      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(b.onlyConsultation?'checked':'')+' onchange="VN.book.onlyConsultation=this.checked;vnRender()"> Solo Consultation</label>'
+      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(b.dep?'checked':'')+' onchange="VN.book.dep=this.checked"> $25 Paid</label>'
+      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(bIsB?'checked':'')+' onchange="VN.book.isBody=this.checked;vnRender()"> Lipo Body (#BODY)</label>'
+      + '<input type="text" placeholder="Source (Solea…)" value="'+esc(b.source)+'" onchange="VN.book.source=this.value" style="border:1px solid #cfe3e2;border-radius:8px;padding:3px 7px;width:110px;font-size:12px"></div>'
+      + '<input type="text" placeholder="Nota de cita (Appointment Note)…" value="'+esc(b.note)+'" onchange="VN.book.note=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;font-size:12.5px;margin-bottom:8px">'
+      + (bConf ? '<div class="vn-warn">Conflicto Lipo Body: ya hay cita con '+esc(bConf)+' a las '+esc(vnFmt24(b24))+'.</div>' : '')
+      + (b24 ? '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(b.date))+' · '+esc(vnFmt24(b24))+'</b></span><span>'+(b.onlyConsultation?'Solo Consultation':'Treatment (+30m) → <b>'+esc(vnAdd30(b24))+'</b> (FTV 1/2)')+'</span><span>Notify Customer? <button type="button" class="vn-off-tag" style="cursor:pointer;border:none;'+(b.notifyCustomer?'background:#1fc8c4;color:#0f191f;font-weight:800':'')+'" onclick="VN.book.notifyCustomer=!VN.book.notifyCustomer;vnRender()">'+(b.notifyCustomer?'ON':'OFF')+'</button></span></div>' : '')
+      + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'🔄 Confirmar Rebook en Vagaro + Hub':'➕ Crear cita en Vagaro + Hub'))+'</button></div>';
+  } else if(VN.mode === 'cancel'){
     var hubSt = (sel && sel.date === todayMiami()) ? 'Canceled same day' : 'Canceled';
     html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Cancelar en Vagaro + Hub</h3></div>'
       + selBox
