@@ -775,58 +775,83 @@ html.dark #settings-modal .set-cards .set-sec{background:transparent}
 .set-sel{border:1px solid #dfeaea;border-radius:10px;padding:6px 8px;font-size:13px;background:#fff}
 /* 0.1.5.4 — 📱 WhatsApp Bridge & Vagaro Captures (Settings → Reports; never in the manager view) */
 html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-vagaro,html.mgr .vn-btn,html.mgr #settings-vn{display:none!important}
-.vn-wrap{width:100%;padding:16px 0 44px}
+.vn-wrap{width:100%;max-width:1220px;margin:0 auto;padding:16px 0 40px}
 .vn-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .vn-title h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em;color:var(--dark);line-height:1.15}
 .vn-title p{margin:3px 0 0;font-size:12.5px;color:var(--gray)}
 .vn-hctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.vn-live{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #d7e5e7;background:#f3f8f9;color:var(--gray)}
+.vn-live{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #d7e5e7;background:#f3f8f9;color:var(--gray)}
 .vn-live.on{background:#e7f6ee;border-color:#9bd9b8;color:#1b6a40}
 .vn-live.off{background:#fdeeee;border-color:#f0b2b2;color:#a03131}
 .vn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto}
-.vn-seg{display:inline-flex;padding:3px;border-radius:11px;background:#eef5f6;border:1px solid #d7e5e7;gap:2px}
-.vn-seg button{border:0;background:transparent;color:var(--gray);padding:7px 14px;border-radius:8px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
-.vn-seg button:hover:not(.active){color:var(--dark)}
-.vn-seg button.active{background:var(--primary);color:#0f191f}
-.vn-seg button.danger.active{background:#d64545;color:#fff}
-.vn-days{display:flex;align-items:center;gap:6px;width:100%;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:5px 7px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
-.vn-days .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:10px}
+.vn-newbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 15px;border-radius:10px;border:1px solid var(--primary);background:var(--primary);color:#0f191f;font:800 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.vn-newbtn:hover{background:#18b4b0;border-color:#18b4b0}
+.vn-newbtn.on{background:transparent;color:var(--primary-dark)}
+.vn-days{display:flex;align-items:center;gap:6px;width:100%;max-width:660px;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:5px 7px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
+.vn-days .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:10px}
 .vn-days .ds-row::-webkit-scrollbar{display:none}
-.vn-days .ds{flex:1 0 76px;min-width:68px;scroll-snap-align:start;height:54px;padding:0 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .12s,border-color .12s,color .12s;position:relative}
+.vn-days .ds{flex:1 0 64px;min-width:56px;scroll-snap-align:start;height:52px;padding:0 4px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--dark);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .12s,border-color .12s,color .12s}
 .vn-days .ds:hover:not(.on){background:#eef5f6}
 .vn-days .ds small{font-size:10.5px;font-weight:600;color:var(--gray);line-height:1.1}
-.vn-days .ds b{font-size:16px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.vn-days .ds b{font-size:15.5px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 .vn-days .ds i{font-style:normal;font-size:10px;font-weight:700;line-height:12px;min-height:12px;color:#0e8583;font-variant-numeric:tabular-nums}
 .vn-days .ds.today b{color:#0e8583}
 .vn-days .ds.on{background:var(--primary);border-color:var(--primary)}
 .vn-days .ds.on,.vn-days .ds.on b,.vn-days .ds.on small,.vn-days .ds.on i{color:#0f191f}
-.vn-days .ds-cal{position:relative;flex:0 0 44px;height:54px;border-radius:10px;background:#f3f7f8;border:1px solid #e4ecee;display:flex;align-items:center;justify-content:center;color:var(--dark);cursor:pointer;transition:background .12s}
+.vn-days .ds-cal{position:relative;flex:0 0 42px;height:52px;border-radius:10px;background:#f3f7f8;border:1px solid #e4ecee;display:flex;align-items:center;justify-content:center;color:var(--dark);cursor:pointer;transition:background .12s}
 .vn-days .ds-cal:hover{background:#e4f0f2}
 .vn-days .ds-cal svg{width:18px;height:18px;pointer-events:none}
 .vn-days .ds-cal input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;border:0;cursor:pointer}
 .vn-days .ds-cal input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;opacity:0;cursor:pointer}
-.vn-today{height:54px;padding:0 14px;border-radius:10px;border:1px solid #cfe3e2;background:#f1fbfb;color:#0b6a68;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .12s}
+.vn-today{height:52px;padding:0 13px;border-radius:10px;border:1px solid #cfe3e2;background:#f1fbfb;color:#0b6a68;font:700 12px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background .12s}
 .vn-today:hover{background:#dcf6f5}
 .vn-today.hide{display:none}
-.vn-grid{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(380px,1.08fr);gap:16px;align-items:start}
-@media (max-width:1180px){.vn-grid{grid-template-columns:1fr}}
-.vn-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.vn-grid{display:grid;grid-template-columns:minmax(330px,.39fr) minmax(0,.61fr);gap:16px;align-items:stretch}
+@media (max-width:1120px){.vn-grid{grid-template-columns:1fr}}
+.vn-col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .vn-card{background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
+.vn-list-card{display:flex;flex-direction:column;height:100%;padding:14px 14px 10px}
+.vn-detail-card{display:flex;flex-direction:column;height:100%;padding:0;overflow:hidden}
+.vn-detail-main{flex:1 1 auto;padding:18px 20px 16px;display:flex;flex-direction:column}
 .vn-chd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .vn-chd h3{margin:0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--gray)}
 .vn-cnt{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:#eef5f6;color:var(--gray);font-variant-numeric:tabular-nums}
-.vn-srch{position:relative;margin-bottom:12px}
+.vn-srch{position:relative;margin-bottom:10px}
 .vn-srch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--gray);pointer-events:none}
-.vn-srch input{width:100%;height:38px;padding:0 12px 0 34px;border:1px solid #dce6e8;border-radius:10px;background:#f8fbfb;color:var(--dark);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,background .15s}
+.vn-srch input{width:100%;height:36px;padding:0 12px 0 34px;border:1px solid #dce6e8;border-radius:10px;background:#f8fbfb;color:var(--dark);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,background .15s}
 .vn-srch input:focus{border-color:var(--primary);background:#fff}
-.vn-list{display:flex;flex-direction:column;gap:8px;max-height:540px;overflow-y:auto;padding-right:2px}
-.vn-row{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding:11px 13px;border:1px solid #e4ecee;border-radius:11px;background:#f9fcfc;cursor:pointer;transition:border-color .14s,background .14s}
-.vn-row:hover{border-color:#b9d8d9;background:#f1f9f9}
-.vn-row.sel{border-color:var(--primary);background:rgba(31,200,196,.10)}
-.vn-row-l{display:flex;align-items:center;gap:12px;min-width:210px;flex:1 1 220px}
-.vn-tm{flex:0 0 72px;font-size:12.5px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
-.vn-nm{font-size:14px;font-weight:700;color:var(--dark);line-height:1.25;word-break:normal;overflow-wrap:break-word}
-.vn-row-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto;margin-left:auto}
+.vn-list{display:flex;flex-direction:column;gap:2px;max-height:540px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#c6d7da transparent}
+.vn-list::-webkit-scrollbar,.vn-q::-webkit-scrollbar{width:6px}
+.vn-list::-webkit-scrollbar-track,.vn-q::-webkit-scrollbar-track{background:transparent}
+.vn-list::-webkit-scrollbar-thumb,.vn-q::-webkit-scrollbar-thumb{background:#c6d7da;border-radius:999px}
+.vn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 10px;border:1px solid transparent;border-bottom-color:#ecf2f3;border-radius:0;background:transparent;cursor:pointer;transition:background .12s,border-color .12s,border-radius .12s}
+.vn-row:last-child{border-bottom-color:transparent}
+.vn-row:hover{background:#f2f9f9;border-radius:10px;border-bottom-color:transparent}
+.vn-row.sel{background:rgba(31,200,196,.12);border-color:rgba(31,200,196,.5);border-radius:10px}
+.vn-row-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.vn-tm{flex:0 0 64px;font-size:12px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vn-nm{font-size:13.5px;font-weight:700;color:var(--dark);line-height:1.25;word-break:normal;overflow-wrap:break-word}
+.vn-row-r{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.vn-cli-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.vn-cli-nm{font-size:19px;font-weight:800;color:var(--dark);line-height:1.2;letter-spacing:-.01em}
+.vn-cli-meta{font-size:12.5px;color:var(--gray);margin-top:3px;font-variant-numeric:tabular-nums}
+.vn-tabs{display:flex;align-items:center;gap:6px;border-bottom:1px solid #e4ecee;margin-bottom:16px}
+.vn-tab{position:relative;border:0;background:transparent;color:var(--gray);padding:8px 14px 10px;font:700 13px 'Montserrat',sans-serif;cursor:pointer;transition:color .14s}
+.vn-tab:hover{color:var(--dark)}
+.vn-tab.on{color:#0b7c7a}
+.vn-tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:var(--primary)}
+.vn-tab.danger{color:#b94a4a}
+.vn-tab.danger.on{color:#c93838}
+.vn-tab.danger.on::after{background:#d64545}
+.vn-act-foot{margin-top:auto;border-top:1px solid #e4ecee;background:#f7fbfb;padding:10px 18px}
+.vn-act-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vn-act-last{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 220px;font-size:12px;color:var(--gray)}
+.vn-act-last b{color:var(--dark);white-space:nowrap}
+.vn-act-last span.vn-act-msg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn-act-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.vn-hist-btn{height:28px;padding:0 10px;border-radius:8px;border:1px solid #d5e5e7;background:#fff;color:var(--dark);font:700 11.5px 'Montserrat',sans-serif;cursor:pointer;transition:border-color .12s}
+.vn-hist-btn:hover{border-color:var(--primary)}
+.vn-q-pop{margin-top:10px;padding-top:10px;border-top:1px solid #e4ecee}
 .vn-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border:1px solid transparent}
 .vn-pill.st-ok{background:#e7f6ee;border-color:#b2e2c8;color:#1d6d43}
 .vn-pill.st-vm{background:#fff4df;border-color:#f0cf8b;color:#935d0c}
@@ -916,15 +941,29 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-ref:hover{border-color:var(--primary);color:var(--dark)}
 .vn-ref svg{width:14px;height:14px}
 /* Dark mode tokens aligned with Solea Confirmation Hub (#142129 / #192831 / #243540 / #1FC8C4) */
-html.dark .vn-title h2,html.dark .vn-nm,html.dark .vn-selbox .vn-sn,html.dark .vn-sum b,html.dark .vn-qi-txt b{color:#e6eff1}
-html.dark .vn-title p,html.dark .vn-chd h3,html.dark .vn-tm,html.dark .vn-lbl,html.dark .vn-selbox .vn-sm,html.dark .vn-cap,html.dark .vn-sum,html.dark .vn-qi-sub,html.dark .vn-qempty,html.dark .vn-tcnt{color:#8fa6ae}
+html.dark .vn-title h2,html.dark .vn-nm,html.dark .vn-cli-nm,html.dark .vn-selbox .vn-sn,html.dark .vn-sum b,html.dark .vn-qi-txt b,html.dark .vn-act-last b{color:#e6eff1}
+html.dark .vn-title p,html.dark .vn-chd h3,html.dark .vn-tm,html.dark .vn-cli-meta,html.dark .vn-lbl,html.dark .vn-selbox .vn-sm,html.dark .vn-cap,html.dark .vn-sum,html.dark .vn-qi-sub,html.dark .vn-qempty,html.dark .vn-tcnt,html.dark .vn-act-last{color:#8fa6ae}
 html.dark .vn-card,html.dark .vn-days{background:#142129;border-color:#243540}
+html.dark .vn-newbtn.on{color:#5be2de;border-color:#1fc8c4}
+html.dark .vn-tabs{border-bottom-color:#243540}
+html.dark .vn-tab{color:#8fa6ae}
+html.dark .vn-tab:hover{color:#e6eff1}
+html.dark .vn-tab.on{color:#5be2de}
+html.dark .vn-tab.danger{color:#e68a8a}
+html.dark .vn-tab.danger.on{color:#ff9494}
+html.dark .vn-list{scrollbar-color:#2c424f transparent}
+html.dark .vn-list::-webkit-scrollbar-thumb,html.dark .vn-q::-webkit-scrollbar-thumb{background:#2c424f}
+html.dark .vn-row{background:transparent;border-color:transparent;border-bottom-color:#1f313b;color:#dce8eb}
+html.dark .vn-row:last-child{border-bottom-color:transparent}
+html.dark .vn-row:hover{background:#1b2c36;border-bottom-color:transparent}
+html.dark .vn-row.sel{background:rgba(31,200,196,.12);border-color:rgba(31,200,196,.48)}
+html.dark .vn-act-foot{background:#101c22;border-top-color:#243540}
+html.dark .vn-hist-btn{background:#192831;border-color:#263844;color:#dce8eb}
+html.dark .vn-hist-btn:hover{border-color:#1fc8c4}
+html.dark .vn-q-pop{border-top-color:#243540}
 html.dark .vn-live{background:#142129;border-color:#263844;color:#8fa6ae}
 html.dark .vn-live.on{background:#122c23;border-color:#215943;color:#6ce3a8}
 html.dark .vn-live.off{background:#2d191c;border-color:#632c31;color:#f59898}
-html.dark .vn-seg{background:#142129;border-color:#263844}
-html.dark .vn-seg button{color:#8fa6ae}
-html.dark .vn-seg button:hover:not(.active){color:#e6eff1}
 html.dark .vn-days .ds{color:#dce8eb}
 html.dark .vn-days .ds:hover:not(.on){background:#1e303a}
 html.dark .vn-days .ds small{color:#8fa6ae}
@@ -942,10 +981,8 @@ html.dark .vn-tchip.on{background:#1fc8c4;border-color:#1fc8c4;color:#0f191f}
 html.dark .vn-tchip.body.on{background:#8b57c7;border-color:#8b57c7;color:#fff}
 html.dark .vn-tchip.dep.on{background:#2ea86b;border-color:#2ea86b;color:#fff}
 html.dark .vn-sum .vn-ntf.on{background:#1fc8c4;color:#0f191f}
-@media (max-width:1180px){.vn-grid.book-first .vn-col-act{order:-1}}
-html.dark .vn-row,html.dark .vn-selbox,html.dark .vn-slot,html.dark .vn-qi,html.dark .vn-qd,html.dark .vn-dcal,html.dark .vn-chip,html.dark .vn-custom-bar,html.dark .vn-ref{background:#192831;border-color:#263844;color:#dce8eb}
-html.dark .vn-row:hover{border-color:#35505e;background:#1d2f3a}
-html.dark .vn-row.sel{border-color:#1fc8c4;background:rgba(31,200,196,.11)}
+@media (max-width:1120px){.vn-grid.book-first .vn-col-act{order:-1}}
+html.dark .vn-selbox,html.dark .vn-slot,html.dark .vn-qi,html.dark .vn-qd,html.dark .vn-dcal,html.dark .vn-chip,html.dark .vn-custom-bar,html.dark .vn-ref{background:#192831;border-color:#263844;color:#dce8eb}
 html.dark .vn-slot:hover:not(:disabled):not(.on),html.dark .vn-qd:hover:not(.on),html.dark .vn-dcal:hover,html.dark .vn-chip:hover,html.dark .vn-ref:hover{border-color:#1fc8c4;background:#1e343d;color:#e6eff1}
 html.dark .vn-slot small{color:#8fa6ae}
 html.dark .vn-slot .vn-sbody{background:#342815;color:#f3be61;border-color:#61481f}
@@ -967,31 +1004,36 @@ html.dark .vn-pill.non-nr{background:#331a1d;border-color:#632e34;color:#f59898}
 html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
 @media (max-width:760px){
   .vn-wrap{padding:8px 0 28px}
-  .vn-head{margin-bottom:12px;gap:8px}
+  .vn-head{margin-bottom:10px;gap:8px}
   .vn-title{display:none}
-  .vn-hctl{width:100%;flex-direction:column;align-items:stretch;gap:8px}
-  .vn-live{align-self:flex-start;height:30px;padding:0 10px;font-size:11.5px}
-  .vn-seg{width:100%;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;gap:3px}
-  .vn-seg button{padding:9px 4px;font-size:11.5px;min-height:38px;overflow:hidden;text-overflow:ellipsis}
-  .vn-days{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 12px;gap:6px}
+  .vn-hctl{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+  .vn-live{height:34px;padding:0 11px;font-size:11.5px}
+  .vn-newbtn{height:36px;padding:0 13px;font-size:12px}
+  .vn-days{max-width:none;background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 12px;gap:6px}
   html.dark .vn-days{background:transparent;border-color:transparent}
-  .vn-days .ds{flex:0 0 calc((100% - 24px)/7);min-width:44px;height:62px;padding:0 2px;border-radius:14px}
+  .vn-days .ds{flex:0 0 calc((100% - 24px)/7);min-width:44px;height:60px;padding:0 2px;border-radius:14px}
   .vn-days .ds b{font-size:17px}
-  .vn-days .ds-cal{flex:0 0 44px;height:62px;border-radius:14px}
-  .vn-today{height:62px;padding:0 11px;border-radius:14px;font-size:12px}
+  .vn-days .ds-cal{flex:0 0 44px;height:60px;border-radius:14px}
+  .vn-today{height:60px;padding:0 11px;border-radius:14px;font-size:12px}
   .vn-grid{gap:12px}
   .vn-col{gap:12px}
-  .vn-card{padding:14px;border-radius:16px}
+  .vn-card,.vn-list-card{padding:13px 14px;border-radius:16px}
+  .vn-detail-card{padding:0;border-radius:16px}
+  .vn-detail-main{padding:14px 14px 12px}
+  .vn-act-foot{padding:10px 14px}
+  .vn-cli-nm{font-size:17px}
+  .vn-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-bottom:14px}
+  .vn-tab{text-align:center;padding:9px 4px 10px;font-size:12.5px}
   .vn-srch input,.vn-ta,.vn-in,.vn-custom-bar input[type=time]{font-size:16px}
   .vn-srch input,.vn-in{height:42px}
   .vn-frow{grid-template-columns:1fr;gap:10px}
   .vn-frow-3{grid-template-columns:1fr 1fr;gap:10px}
   .vn-frow-3 > :last-child{grid-column:1 / -1}
   .vn-tchip{height:38px;padding:0 13px;font-size:12.5px}
-  .vn-list{max-height:340px}
-  .vn-row{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border-radius:12px}
+  .vn-list{max-height:280px}
+  .vn-row{flex-direction:column;align-items:flex-start;gap:5px;padding:10px 8px}
   .vn-row-l{flex:0 0 auto;width:100%;min-width:0;gap:10px}
-  .vn-tm{flex:0 0 68px;font-size:12.5px}
+  .vn-tm{flex:0 0 64px;font-size:12px}
   .vn-nm{font-size:14.5px}
   .vn-row-r{flex:0 0 auto;width:100%;justify-content:flex-start;margin-left:0}
   .vn-selbox{padding:12px;border-radius:12px}
@@ -11767,7 +11809,7 @@ var VN_DEF = [
   '2nd call made, no answer',
   '3rd call made, no answer'
 ];
-var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], sel:null, text:'', allowNonNr:false, notifyCustomer:false, newDate:'', newTime:'', customTime:false, book:null, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
+var VN = { date:'', mode:'note', online:null, presets:VN_DEF.slice(), queue:[], qOpen:false, sel:null, text:'', allowNonNr:false, notifyCustomer:false, newDate:'', newTime:'', customTime:false, book:null, q:'', loadingDate:'', synced:{}, busy:false, timer:null };
 function vnCanRebook(st){ return st === 'No-show' || st === 'Canceled' || st === CXSD || st === CSR || st === 'Rescheduled'; }
 function vnBookInit(seed){
   var s = seed || {}, notes = String(s.notes || '');
@@ -11984,7 +12026,8 @@ function vnDayRows(){
   Object.keys(map || {}).forEach(function(k){
     var r = map[k];
     if(!r || r.blocked || !(r.client||'').trim()) return;
-    out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', notes:r.notes||'', apptType:vnApptType(r.notes), nonNr:vnIsNonNr(r.notes) });
+    var n = r.notes || '', ph = ((n.match(/#TEL(\d{10})/)||[])[1]) || '';
+    out.push({ key:k, date:VN.date, slot:r.slot||'', time:fmtTime(r.slot||''), name:String(r.client).trim(), status:r.status||'Pending', source:r.source||'', phone:ph, lang:/#ES/.test(n)?'ES':'EN', dep:/#DEP/.test(n), notes:n, apptType:vnApptType(n), nonNr:vnIsNonNr(n) });
   });
   out.sort(function(a,b){ return slotMins(a.slot||'0:00') - slotMins(b.slot||'0:00') || a.name.localeCompare(b.name); });
   return out;
@@ -11993,6 +12036,7 @@ function vnSelect(key){
   var list = vnDayRows(), item = list.find(function(x){ return x.key === key; });
   if(!item) return;
   VN.sel = item; VN.allowNonNr = false;
+  if(VN.mode === 'book') VN.mode = 'note';
   vnRender();
   if(isMobile()){
     var act = byId('vn-action-card');
@@ -12084,6 +12128,7 @@ function vnRender(){
   if(!VN.date) VN.date = bdate() || todayMiami();
   var all = vnDayRows(), qf = String(VN.q||'').trim().toLowerCase();
   var list = qf ? all.filter(function(r){ return r.name.toLowerCase().indexOf(qf) !== -1 || r.time.toLowerCase().indexOf(qf) !== -1 || r.status.toLowerCase().indexOf(qf) !== -1; }) : all;
+  if(VN.mode !== 'book' && (!VN.sel || VN.sel.date !== VN.date) && all.length) VN.sel = all[0];
   var sel = VN.sel;
   var liveCls = VN.online === true ? 'on' : VN.online === false ? 'off' : '';
   var dot = VN.online === true ? '#2ecc71' : VN.online === false ? '#e74c3c' : '#95a5a6';
@@ -12093,14 +12138,14 @@ function vnRender(){
   var svgRef = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 
   var html = '<div class="vn-wrap">'
-    + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Notas · Reagendar (+30 min) · Cancelar · Crear</p></div>'
+    + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Gestiona notas, reagendados, cancelaciones y citas nuevas</p></div>'
     + '<div class="vn-hctl">'
     + '<span class="vn-live '+liveCls+'"><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+'</span>'
-    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="'+(VN.mode==='note'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="danger '+(VN.mode==='cancel'?'active':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='book')+'" class="'+(VN.mode==='book'?'active':'')+'" onclick="vnSetMode(\'book\')">Crear</button></div>'
+    + '<button type="button" class="vn-newbtn'+(VN.mode==='book'?' on':'')+'" onclick="vnSetMode(\''+(VN.mode==='book'?'note':'book')+'\')">'+(VN.mode==='book'?'← Volver a citas':'+ Nueva cita')+'</button>'
     + '</div></div>'
     + (VN.mode === 'book' ? '' : vnRenderDaysStrip())
     + '<div class="vn-grid'+(VN.mode === 'book' ? ' book-first' : '')+'">'
-    + '<div class="vn-col"><div class="vn-card"><div class="vn-chd"><h3>Citas · '+esc(fmtDate(VN.date))+'</h3>'
+    + '<div class="vn-col"><div class="vn-card vn-list-card"><div class="vn-chd"><h3>Citas · '+esc(fmtDate(VN.date))+'</h3>'
     + '<span class="vn-cnt">'+(VN.loadingDate === VN.date ? 'Sincronizando…' : all.length + (all.length === 1 ? ' cita' : ' citas'))+'</span></div>'
     + '<div class="vn-srch">'+svgSrch+'<input id="vn-q" type="text" value="'+esc(VN.q||'')+'" placeholder="Buscar cliente…" oninput="vnSearch(this.value)"></div>'
     + '<div class="vn-list">';
@@ -12109,7 +12154,7 @@ function vnRender(){
     html += '<div class="vn-qempty">'+(VN.loadingDate === VN.date ? 'Cargando citas de Brickell…' : qf ? 'Sin resultados para "'+esc(VN.q)+'".' : 'No hay citas de Brickell registradas para este día.')+'</div>';
   }
   list.forEach(function(r){
-    var isSel = sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
+    var isSel = VN.mode !== 'book' && sel && sel.name === r.name && sel.date === r.date && sel.slot === r.slot;
     var isB = vnIsBody(r.notes);
     html += '<div class="vn-row'+(isSel?' sel':'')+'" onclick="vnSelect('+esc(JSON.stringify(r.key))+')">'
       + '<div class="vn-row-l"><span class="vn-tm">'+esc(r.time)+'</span><span class="vn-nm">'+esc(r.name)+'</span></div>'
@@ -12120,14 +12165,21 @@ function vnRender(){
   });
   html += '</div></div></div>';
 
-  /* Right column: action card + recent activity */
-  var selBox = sel
-    ? '<div class="vn-selbox"><div><div class="vn-sn">'+esc(sel.name)+'</div><div class="vn-sm">Actual: '+esc(fmtDate(sel.date))+(sel.time?' · '+esc(sel.time):'')+'</div></div>'
+  /* Right column: unified detail card with contextual tabs + pinned collapsible activity strip */
+  var cliHeader = sel
+    ? '<div class="vn-cli-hd"><div><div class="vn-cli-nm">'+esc(sel.name)+'</div>'
+      + '<div class="vn-cli-meta">'+esc(fmtDate(sel.date))+(sel.time?' · '+esc(sel.time):'')+(sel.phone?' · '+esc(fmtPhone(sel.phone)):'')+(sel.lang?' · '+esc(sel.lang):'')+(sel.source?' · '+esc(sel.source):'')+'</div></div>'
       + '<div class="vn-row-r">'+(sel.status?vnStatusPill(sel.status):'')+'<span class="vn-pill '+(vnIsBody(sel.notes)?'type-body':'type-face')+'">'+(vnIsBody(sel.notes)?'Body':'Face')+'</span>'
-      + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+esc(sel.apptType||vnApptType(sel.notes))+'</span></div></div>'
-    : '<div class="vn-selbox empty">Selecciona una cita de la lista de la izquierda para continuar.</div>';
+      + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+esc(sel.apptType||vnApptType(sel.notes))+'</span>'
+      + (sel.dep ? '<span class="vn-pill st-ok">$25 Paid</span>' : '')+'</div></div>'
+    : '<div class="vn-selbox empty">No hay citas cargadas para este día. Selecciona otro día o pulsa + Nueva cita.</div>';
 
-  html += '<div class="vn-col vn-col-act">';
+  var cliTabs = '<div class="vn-tabs" role="tablist">'
+    + '<button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="vn-tab'+(VN.mode==='note'?' on':'')+'" onclick="vnSetMode(\'note\')">Nota</button>'
+    + '<button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="vn-tab'+(VN.mode==='resched'?' on':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button>'
+    + '<button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="vn-tab danger'+(VN.mode==='cancel'?' on':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button></div>';
+
+  html += '<div class="vn-col vn-col-act"><div class="vn-card vn-detail-card" id="vn-action-card"><div class="vn-detail-main">';
   if(VN.mode === 'book'){
     var b = VN.book || (VN.book = vnBookInit({ newDate: VN.date || addDays(todayMiami(), 1) }));
     var bIsB = !!b.isBody || /\b(lipo\s*body|body)\b/i.test(b.service || '');
@@ -12142,7 +12194,7 @@ function vnRender(){
     var bStats = vnSlotStats(b.date, b.name), bGrid = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
     var b24 = b.time || '', bCust = !!(b24 && !bGrid.some(function(s){ return vnSlotTo24(s) === b24; }));
 
-    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>'+(b.rebookFrom ? 'Rebook en Vagaro + Hub' : 'Crear cita en Vagaro + Hub')+'</h3>'
+    html += '<div class="vn-chd"><h3>'+(b.rebookFrom ? 'Rebook en Vagaro + Hub' : 'Crear cita en Vagaro + Hub')+'</h3>'
       + (b.rebookFrom ? '<button type="button" class="btn ghost sm" onclick="VN.book=vnBookInit({newDate:VN.date});vnRender()">Nueva en blanco</button>' : '')+'</div>';
     if(b.rebookFrom){
       html += '<div class="vn-selbox"><div><div class="vn-sn">'+esc(b.name)+' · '+esc(fmtPhone(b.phone))+'</div>'
@@ -12179,14 +12231,13 @@ function vnRender(){
       + '<label class="vn-field"><span>Nota de cita (Appointment Note)</span><input class="vn-in" type="text" placeholder="Opcional…" value="'+esc(b.note)+'" onchange="VN.book.note=this.value"></label>'
       + (bConf ? '<div class="vn-warn">Conflicto Lipo Body: ya hay cita con '+esc(bConf)+' a las '+esc(vnFmt24(b24))+'.</div>' : '')
       + (b24 ? '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(b.date))+' · '+esc(vnFmt24(b24))+'</b></span><span>'+(b.onlyConsultation?'Solo Consultation':'Treatment (+30m) → <b>'+esc(vnAdd30(b24))+'</b> (FTV 1/2)')+'</span><span>Notify Customer? <button type="button" class="vn-off-tag vn-ntf'+(b.notifyCustomer?' on':'')+'" onclick="VN.book.notifyCustomer=!VN.book.notifyCustomer;vnRender()">'+(b.notifyCustomer?'ON':'OFF')+'</button></span></div>' : '')
-      + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'Confirmar Rebook en Vagaro + Hub':'Crear cita en Vagaro + Hub'))+'</button></div>';
+      + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'Confirmar Rebook en Vagaro + Hub':'Crear cita en Vagaro + Hub'))+'</button>';
   } else if(VN.mode === 'cancel'){
     var hubSt = (sel && sel.date === todayMiami()) ? 'Canceled same day' : 'Canceled';
-    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Cancelar en Vagaro + Hub</h3></div>'
-      + selBox
+    html += cliHeader + cliTabs
       + (sel ? '<div class="vn-sum"><span>Vagaro → <b>Cancela Consultation + tratamiento del día</b></span><span>Hub ROSTER → <b>'+esc(hubSt)+'</b></span><span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>' : '')
       + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir cancelar aunque esta cita sea '+esc(sel.apptType||vnApptType(sel.notes))+' (no NR)</label>' : '')
-      + '<button type="button" class="vn-cta danger" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':'Cancelar en Vagaro + Hub')+'</button></div>';
+      + '<button type="button" class="vn-cta danger" style="margin-top:8px" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':'Cancelar en Vagaro + Hub')+'</button>';
   } else if(VN.mode === 'resched'){
     var nd = VN.newDate || VN.date || todayMiami();
     var isB = !!(sel && vnIsBody(sel.notes));
@@ -12202,10 +12253,8 @@ function vnRender(){
     var gridSlots = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
     var cur24 = VN.newTime || '', isCustomSelected = !!(cur24 && !gridSlots.some(function(s){ return vnSlotTo24(s) === cur24; }));
 
-    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Reagendar en Vagaro + Hub</h3>'
-      + (VN.loadingDate === nd ? '<span class="vn-cnt">Sincronizando fecha…</span>' : '')+'</div>'
-      + selBox
-      + '<span class="vn-lbl">Nueva fecha</span><div class="vn-qdates">'
+    html += cliHeader + cliTabs
+      + '<span class="vn-lbl">Nueva fecha'+(VN.loadingDate === nd ? ' · Sincronizando…' : '')+'</span><div class="vn-qdates">'
       + qDates.map(function(x){ return '<button type="button" class="vn-qd'+(x.d===nd?' on':'')+'" onclick="vnSetNewDate(\''+x.d+'\')">'+esc(x.lbl)+'</button>'; }).join('')
       + '<label class="vn-dcal" title="Elegir otra fecha" aria-label="Elegir otra fecha">'+mSvg('day')
       + '<input type="date" value="'+esc(nd)+'" onclick="mPick(this,event)" onchange="if(this.value)vnSetNewDate(this.value)"></label></div>'
@@ -12235,32 +12284,38 @@ function vnRender(){
         + '<span>Treatment (+30m) → <b>'+esc(vnAdd30(cur24))+'</b></span>'
         + '<span>Notify Customer? <button type="button" class="vn-off-tag vn-ntf'+(VN.notifyCustomer?' on':'')+'" onclick="VN.notifyCustomer=!VN.notifyCustomer;vnRender()">'+(VN.notifyCustomer?'ON':'OFF')+'</button></span></div>';
     }
-    html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button></div>';
+    html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button>';
   } else {
     var curTxt = String(VN.text || '');
-    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Agregar nota en Vagaro</h3></div>'
-      + selBox
+    html += cliHeader + cliTabs
       + '<span class="vn-lbl">Presets rápidos</span><div class="vn-chips">'
       + (VN.presets||VN_DEF).map(function(p){ return '<button type="button" class="vn-chip'+(curTxt.trim()===p?' on':'')+'" onclick="vnUsePreset('+esc(JSON.stringify(p))+')">'+esc(p)+'</button>'; }).join('')
       + '</div><div class="vn-ta-wrap">'
-      + '<textarea id="vn-text" class="vn-ta" rows="3" maxlength="500" placeholder="Escribe la nota para Vagaro (Notes → General)…" oninput="VN.text=this.value;var c=byId(\'vn-tcnt\');if(c)c.textContent=this.value.length+\' / 500\'">'+esc(curTxt)+'</textarea>'
+      + '<textarea id="vn-text" class="vn-ta" rows="4" maxlength="500" placeholder="Escribe la nota para Vagaro (Notes → General)…" oninput="VN.text=this.value;var c=byId(\'vn-tcnt\');if(c)c.textContent=this.value.length+\' / 500\'">'+esc(curTxt)+'</textarea>'
       + '<span class="vn-tcnt" id="vn-tcnt">'+curTxt.length+' / 500</span></div>'
       + '<div class="vn-cap">Se guarda en Vagaro → Notes → General</div>'
       + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir nota aunque esta cita sea '+esc(sel.apptType||vnApptType(sel.notes))+' (no NR)</label>' : '')
       + '<div class="vn-actrow"><button type="button" class="vn-cta" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnSend()">'+(VN.busy?'Enviando…':'Enviar nota a Vagaro')+'</button>'
-      + '<button type="button" class="btn ghost sm" onclick="VN.text=\'\';vnRender()">Limpiar</button></div></div>';
+      + '<button type="button" class="btn ghost sm" onclick="VN.text=\'\';vnRender()">Limpiar</button></div>';
   }
+  html += '</div>';
 
-  html += '<div class="vn-card"><div class="vn-chd"><h3>Actividad reciente</h3>'
-    + '<button type="button" class="vn-ref" title="Actualizar estado" aria-label="Actualizar estado" onclick="vnLoadStatus()">'+svgRef+'</button></div><div class="vn-q">';
-  if(!VN.queue.length){
-    html += '<div class="vn-qempty">Aquí verás en vivo cada nota o reagendado enviado a Vagaro.</div>';
-  } else {
+  /* Pinned collapsible Recent Activity strip */
+  var lastQ = VN.queue && VN.queue.length ? VN.queue[0] : null;
+  html += '<div class="vn-act-foot"><div class="vn-act-bar"><div class="vn-act-last">'
+    + (lastQ ? '<b>Actividad:</b><span class="vn-act-msg">'+esc(lastQ.name||'Vagaro')+' · '+esc(lastQ.note||'')+'</span>'+vnQBadge(lastQ.status) : '<span>Actividad reciente: sin envíos todavía.</span>')
+    + '</div><div class="vn-act-btns">'
+    + (VN.queue.length ? '<button type="button" class="vn-hist-btn" onclick="VN.qOpen=!VN.qOpen;vnRender()">Historial ('+VN.queue.length+') '+(VN.qOpen?'▴':'▾')+'</button>' : '')
+    + '<button type="button" class="vn-ref" title="Actualizar estado" aria-label="Actualizar estado" onclick="vnLoadStatus()">'+svgRef+'</button>'
+    + '</div></div>';
+  if(VN.qOpen && VN.queue.length){
+    html += '<div class="vn-q-pop"><div class="vn-q">';
     VN.queue.slice(0,12).forEach(function(q){
       html += '<div class="vn-qi"><div class="vn-qi-txt"><b>'+esc(q.name||'Vagaro')+'</b>'
         + '<div class="vn-qi-sub">'+esc(q.note||'')+(q.err?' · <span style="color:#e57373">'+esc(q.err)+'</span>':'')+'</div></div>'
         + vnQBadge(q.status)+'</div>';
     });
+    html += '</div></div>';
   }
   html += '</div></div></div></div></div>';
   el.innerHTML = html;
