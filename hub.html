@@ -4490,27 +4490,27 @@ function lvRedistHtml(names, today){
   if(!LVR.date) LVR.date = today;
   names.forEach(function(n){ if(typeof LVR.to[n] !== 'boolean') LVR.to[n] = (n !== LVR.from); });
   var dests = names.filter(function(n){ return n !== LVR.from; });
-  var h = '<details class="lv-card" style="margin:8px 0 12px;padding:10px 14px"'+(LVR.open?' open':'')+' ontoggle="LVR.open=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">🔁 Redistribuir leads (agente ausente)</summary>';
+  var h = '<details class="lv-card" style="margin:8px 0 12px;padding:10px 14px"'+(LVR.open?' open':'')+' ontoggle="LVR.open=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">🔁 Redistribute leads (agent off)</summary>';
   h += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:13px">';
-  h += '<label class="lv-who"><span>De</span><select onchange="LVR.from=this.value;LVR.res=null;lvRender()">'+names.map(function(n){return '<option value="'+esc(n)+'"'+(LVR.from===n?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>';
-  h += '<label class="lv-who"><span>Fecha</span><input type="date" value="'+esc(LVR.date)+'" onchange="LVR.date=this.value;LVR.res=null"></label>';
-  h += '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox"'+(LVR.incCont?' checked':'')+' onchange="LVR.incCont=this.checked;LVR.res=null"> Incluir Contacting</label>';
+  h += '<label class="lv-who"><span>From</span><select onchange="LVR.from=this.value;LVR.res=null;lvRender()">'+names.map(function(n){return '<option value="'+esc(n)+'"'+(LVR.from===n?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>';
+  h += '<label class="lv-who"><span>Date</span><input type="date" value="'+esc(LVR.date)+'" onchange="LVR.date=this.value;LVR.res=null"></label>';
+  h += '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox"'+(LVR.incCont?' checked':'')+' onchange="LVR.incCont=this.checked;LVR.res=null"> Include Contacting</label>';
   h += '<span style="color:var(--gray)">→</span>';
   dests.forEach(function(n){ h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"'+(LVR.to[n]?' checked':'')+' onchange="LVR.to[\''+esc(n)+'\']=this.checked;LVR.res=null"> '+esc(n)+'</label>'; });
-  h += '<button type="button" class="btn ghost sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'preview\')">Vista previa</button>';
+  h += '<button type="button" class="btn ghost sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'preview\')">Preview</button>';
   h += '</div>';
   if(LVR.res){
     var r = LVR.res;
     if(!r.ok) h += '<div style="margin-top:8px;color:#a03636;font-size:13px">⚠ '+esc(r.error||'Error')+'</div>';
-    else if(!r.items.length) h += '<div style="margin-top:8px;color:var(--gray);font-size:13px">No hay leads de '+esc(r.from)+' en '+esc(r.date)+' para redistribuir.</div>';
+    else if(!r.items.length) h += '<div style="margin-top:8px;color:var(--gray);font-size:13px">No leads for '+esc(r.from)+' on '+esc(r.date)+' to redistribute.</div>';
     else if(r.mode === 'apply'){
-      h += '<div style="margin-top:8px;color:#0f766e;font-size:13px"><b>✅ Listo:</b> '+r.moved+'/'+r.items.length+' leads movidas en GHL'+(r.failed && r.failed.length ? ' · ⚠ Fallaron: '+esc(r.failed.join(', ')) : '')+'</div>';
+      h += '<div style="margin-top:8px;color:#0f766e;font-size:13px"><b>✅ Done:</b> '+r.moved+'/'+r.items.length+' leads moved in GHL'+(r.failed && r.failed.length ? ' · ⚠ Failed: '+esc(r.failed.join(', ')) : '')+'</div>';
     } else {
       var sum = Object.keys(r.counts).map(function(k){ return esc(k)+': '+r.counts[k]; }).join(' · ');
       h += '<div style="margin-top:8px;font-size:13px"><b>'+r.items.length+' leads</b> → '+sum+'</div>';
       h += '<div style="margin-top:6px;max-height:140px;overflow:auto;font-size:12.5px;border-top:1px solid #eef3f3;padding-top:6px">'
         + r.items.map(function(it){ return '<div>'+esc(it.name)+' <span style="color:var(--gray)">('+esc(it.stage)+')</span> → <b>'+esc(it.to)+'</b></div>'; }).join('') + '</div>';
-      h += '<div style="margin-top:8px"><button type="button" class="btn sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'apply\')">Confirmar redistribución ('+r.items.length+')</button></div>';
+      h += '<div style="margin-top:8px"><button type="button" class="btn sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'apply\')">Confirm redistribution ('+r.items.length+')</button></div>';
     }
   }
   return h + '</details>';
@@ -4518,7 +4518,7 @@ function lvRedistHtml(names, today){
 function lvRedistRun(mode){
   if(LVR.busy) return;
   var toAgents = Object.keys(LVR.to).filter(function(n){ return LVR.to[n] && n !== LVR.from; });
-  if(!toAgents.length){ toast('Elige al menos un agente destino'); return; }
+  if(!toAgents.length){ toast('Pick at least one destination agent'); return; }
   LVR.busy = true; lvRender();
   fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({
     action:'lead_redistribute', hubKey:HUB_KEY, mode:mode, fromAgent:LVR.from, date:LVR.date, includeContacting:LVR.incCont, toAgents:toAgents
