@@ -4483,48 +4483,68 @@ function lvSetDate(k, v){
   LV.per = 'custom';
   lvRender();
 }
-var LVR = {open:false, from:'', date:'', incCont:false, to:{}, busy:false, res:null};
-function lvRedistHtml(names, today){
+var LVR = {from:'', date:'', incCont:false, to:{}, busy:false, res:null};
+function lvRedistHtml(names, today, rule){
   if(!names || names.length < 2) return '';
   if(!LVR.from) LVR.from = names[0];
   if(!LVR.date) LVR.date = today;
   names.forEach(function(n){ if(typeof LVR.to[n] !== 'boolean') LVR.to[n] = (n !== LVR.from); });
   var dests = names.filter(function(n){ return n !== LVR.from; });
-  var h = '<details class="lv-card" style="margin:8px 0 12px;padding:10px 14px"'+(LVR.open?' open':'')+' ontoggle="LVR.open=this.open"><summary style="cursor:pointer;font-weight:600;font-size:13.5px">🔁 Redistribute leads (agent off)</summary>';
-  h += '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:13px">';
+  var movedN = (rule && rule.moved) ? rule.moved.length : 0;
+  var active = !!(rule && rule.active);
+  var h = '<div class="lv-card lv-keep"><h3>🔁 Redistribute leads <span class="lv-sub">'
+    + (active ? 'Active all day · '+esc(rule.from)+' → '+esc((rule.toAgents||[]).join(', ')) : 'All-day redirect for an agent off')
+    + '</span></h3>';
+  if(active || movedN > 0){
+    h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:'+(active?'#e6f5f2':'#f4f7f7')+';font-size:12.5px">';
+    h += '<span style="flex:1;min-width:160px">'+(active ? '<b>Active until 11:59 PM</b> ('+esc(rule.date)+')' : 'Paused ('+esc(rule.date)+')')+' · <b>'+movedN+'</b> moved</span>';
+    if(active) h += '<button type="button" class="btn ghost sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'cancel\')">Cancel</button>';
+    if(movedN > 0) h += '<button type="button" class="btn ghost sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'undo\')">Undo ('+movedN+')</button>';
+    h += '</div>';
+  }
+  h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px">';
   h += '<label class="lv-who"><span>From</span><select onchange="LVR.from=this.value;LVR.res=null;lvRender()">'+names.map(function(n){return '<option value="'+esc(n)+'"'+(LVR.from===n?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>';
   h += '<label class="lv-who"><span>Date</span><input type="date" value="'+esc(LVR.date)+'" onchange="LVR.date=this.value;LVR.res=null"></label>';
-  h += '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox"'+(LVR.incCont?' checked':'')+' onchange="LVR.incCont=this.checked;LVR.res=null"> Include Contacting</label>';
+  h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"'+(LVR.incCont?' checked':'')+' onchange="LVR.incCont=this.checked;LVR.res=null"> Include Contacting</label>';
   h += '<span style="color:var(--gray)">→</span>';
   dests.forEach(function(n){ h += '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox"'+(LVR.to[n]?' checked':'')+' onchange="LVR.to[\''+esc(n)+'\']=this.checked;LVR.res=null"> '+esc(n)+'</label>'; });
   h += '<button type="button" class="btn ghost sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'preview\')">Preview</button>';
   h += '</div>';
   if(LVR.res){
     var r = LVR.res;
-    if(!r.ok) h += '<div style="margin-top:8px;color:#a03636;font-size:13px">⚠ '+esc(r.error||'Error')+'</div>';
-    else if(!r.items.length) h += '<div style="margin-top:8px;color:var(--gray);font-size:13px">No leads for '+esc(r.from)+' on '+esc(r.date)+' to redistribute.</div>';
-    else if(r.mode === 'apply'){
-      h += '<div style="margin-top:8px;color:#0f766e;font-size:13px"><b>✅ Done:</b> '+r.moved+'/'+r.items.length+' leads moved in GHL'+(r.failed && r.failed.length ? ' · ⚠ Failed: '+esc(r.failed.join(', ')) : '')+'</div>';
+    if(!r.ok) h += '<div style="margin-top:8px;color:#a03636;font-size:12.5px">⚠ '+esc(r.error||'Error')+'</div>';
+    else if(r.mode === 'cancel') h += '<div style="margin-top:8px;color:var(--gray);font-size:12.5px">Auto-redirect paused.</div>';
+    else if(r.mode === 'undo') h += '<div style="margin-top:8px;color:#0f766e;font-size:12.5px"><b>↩ Reverted:</b> '+r.reverted+' leads restored'+(r.failed && r.failed.length ? ' · ⚠ Failed: '+esc(r.failed.join(', ')) : '')+'</div>';
+    else if(r.mode === 'apply') h += '<div style="margin-top:8px;color:#0f766e;font-size:12.5px"><b>✅ Active all day:</b> '+r.moved+' moved now, new leads today redirect every 5 min'+(r.failed && r.failed.length ? ' · ⚠ Failed: '+esc(r.failed.join(', ')) : '')+'</div>';
+    else if(!r.items.length){
+      h += '<div style="margin-top:8px;color:var(--gray);font-size:12.5px">No leads found yet for '+esc(r.from)+' on '+esc(r.date)+'.</div>';
+      h += '<div style="margin-top:8px"><button type="button" class="btn sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'apply\')">Activate all-day redirect</button></div>';
     } else {
       var sum = Object.keys(r.counts).map(function(k){ return esc(k)+': '+r.counts[k]; }).join(' · ');
-      h += '<div style="margin-top:8px;font-size:13px"><b>'+r.items.length+' leads</b> → '+sum+'</div>';
-      h += '<div style="margin-top:6px;max-height:140px;overflow:auto;font-size:12.5px;border-top:1px solid #eef3f3;padding-top:6px">'
+      h += '<div style="margin-top:8px;font-size:12.5px"><b>'+r.items.length+' leads</b> → '+sum+'</div>';
+      h += '<div style="margin-top:6px;max-height:130px;overflow:auto;font-size:12px;border-top:1px solid #eef3f3;padding-top:6px">'
         + r.items.map(function(it){ return '<div>'+esc(it.name)+' <span style="color:var(--gray)">('+esc(it.stage)+')</span> → <b>'+esc(it.to)+'</b></div>'; }).join('') + '</div>';
-      h += '<div style="margin-top:8px"><button type="button" class="btn sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'apply\')">Confirm redistribution ('+r.items.length+')</button></div>';
+      h += '<div style="margin-top:8px"><button type="button" class="btn sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'apply\')">Move ('+r.items.length+') &amp; stay active all day</button></div>';
     }
   }
-  return h + '</details>';
+  return h + '</div>';
 }
 function lvRedistRun(mode){
   if(LVR.busy) return;
-  var toAgents = Object.keys(LVR.to).filter(function(n){ return LVR.to[n] && n !== LVR.from; });
-  if(!toAgents.length){ toast('Pick at least one destination agent'); return; }
+  var body = {action:'lead_redistribute', hubKey:HUB_KEY, mode:mode};
+  if(mode === 'preview' || mode === 'apply'){
+    var toAgents = Object.keys(LVR.to).filter(function(n){ return LVR.to[n] && n !== LVR.from; });
+    if(!toAgents.length){ toast('Pick at least one destination agent'); return; }
+    body.fromAgent = LVR.from; body.date = LVR.date; body.includeContacting = LVR.incCont; body.toAgents = toAgents;
+  }
   LVR.busy = true; lvRender();
-  fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({
-    action:'lead_redistribute', hubKey:HUB_KEY, mode:mode, fromAgent:LVR.from, date:LVR.date, includeContacting:LVR.incCont, toAgents:toAgents
-  })}, 90000)
+  fetchT(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}, 90000)
     .then(function(r){ return r.json(); })
-    .then(function(d){ LVR.res = d; LVR.busy = false; if(mode==='apply' && d && d.ok) lvLoad(1); else lvRender(); })
+    .then(function(d){
+      LVR.res = d; LVR.busy = false;
+      if(d && d.ok && d.rule && LV.d) LV.d.redistRule = d.rule;
+      if((mode==='apply' || mode==='undo') && d && d.ok) lvLoad(1); else lvRender();
+    })
     .catch(function(e){ LVR.res = {ok:false, error:String(e.message||e)}; LVR.busy = false; lvRender(); });
 }
 function lvRange(){
@@ -4559,7 +4579,6 @@ function lvRender(){
   h += '<div class="lv-fil"><div class="utabs">' + [['week','This week'],['7d','Last 7 days'],['month','This month']].map(function(x){ return '<button type="button" class="'+(LV.per === x[0] ? 'active' : '')+'" aria-pressed="'+(LV.per === x[0])+'" onclick="lvSet(\'per\',\''+x[0]+'\')">'+x[1]+'</button>'; }).join('') + '</div>'
     + '<label class="lv-who"><span>Dates</span><input type="date" aria-label="From date" value="'+esc(P.rg.from)+'" onchange="lvSetDate(\'from\',this.value)"><span style="opacity:.6">–</span><input type="date" aria-label="To date" value="'+esc(P.rg.to)+'" onchange="lvSetDate(\'to\',this.value)"></label>'
     + '<label class="lv-who"><span>Agent</span><select aria-label="Agent" onchange="lvSet(\'agent\',this.value)">' + ['all'].concat(names).map(function(a){ return '<option value="'+esc(a)+'"'+(LV.agent === a ? ' selected' : '')+'>'+(a === 'all' ? 'All' : esc(a))+'</option>'; }).join('') + '</select></label></div>';
-  h += lvRedistHtml(names, d.today || todayMiami());
   (d.errors || []).forEach(function(e){ h += '<div class="lv-card lv-bad">⚠ '+esc(e)+'</div>'; });
   /* ⚡ speed-to-lead alert (top) */
   var sp = (d.speed || []).filter(function(x){ return lvAgOk(x.a); });
@@ -4576,7 +4595,7 @@ function lvRender(){
     + '<div class="lv-kpi"><b>'+depNow+'</b><span>Deposit pending · now</span></div>'
     + '<div class="lv-kpi"><b>'+P.tot.b+'</b><span>Booked · '+P.rg.label+'</span></div>'
     + '<div class="lv-kpi"><b>'+P.tot.s+'</b><span>Showed · '+P.rg.label+'</span></div></div>';
-  h += '<div class="lv-grid">';
+  h += '<div class="lv-grid">' + lvRedistHtml(names, d.today || todayMiami(), d.redistRule || null);
   /* 💰 deposit chaser */
   var dep = (d.dep || []).filter(function(x){ return lvAgOk(x.a); });
   h += '<div class="lv-card lv-keep"><h3>💰 Deposit chaser <span class="lv-sub">'+dep.length+' waiting, longest first</span></h3>';
