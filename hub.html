@@ -1637,15 +1637,16 @@ html.mgr .rtool{display:none!important}
 .lvr-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lvr-chip{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:999px;border:1px solid #d5e5e7;background:#f5fafa;color:var(--dark);font:700 12px 'Montserrat',sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
 .lvr-chip:hover{border-color:var(--primary)}
-.lvr-chip.on{background:var(--primary);border-color:var(--primary);color:#0f191f}
-.lvr-chip.opt.on{background:#e3f5f4;border-color:var(--primary);color:#0b6a68}
+.lvr-chip.on{background:#dff6f5;border-color:#12a8a5;color:#0b6a68}
+.lvr-prev{margin-left:auto;height:34px;padding:0 16px;border-radius:9px;border:0;background:var(--primary);color:#0f191f;font:800 12.5px 'Montserrat',sans-serif;cursor:pointer;transition:background .12s,opacity .12s}
+.lvr-prev:hover:not(:disabled){background:#18b4b0}
+.lvr-prev:disabled{opacity:.5;cursor:not-allowed}
 .lvr-stat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;padding:9px 12px;border-radius:10px;background:#f3f8f9;border:1px solid #dce8ea;font-size:12.5px}
 .lvr-stat.on{background:#e6f6ee;border-color:#9bd9b8;color:#1b6a40}
 .lvr-list{margin-top:6px;max-height:140px;overflow:auto;font-size:12px;border-top:1px solid #e6efef;padding-top:6px;display:flex;flex-direction:column;gap:4px}
 html.dark .lvr-chip{background:#192831;border-color:#263844;color:#dce8eb}
 html.dark .lvr-chip:hover{border-color:#1fc8c4}
-html.dark .lvr-chip.on{background:#1fc8c4;border-color:#1fc8c4;color:#0f191f}
-html.dark .lvr-chip.opt.on{background:rgba(31,200,196,.18);border-color:#1fc8c4;color:#7ef2ef}
+html.dark .lvr-chip.on{background:rgba(31,200,196,.16);border-color:#1fc8c4;color:#7ef2ef}
 html.dark .lvr-stat{background:#101c22;border-color:#243540;color:#dce8eb}
 html.dark .lvr-stat.on{background:#122c23;border-color:#215943;color:#6ce3a8}
 html.dark .lvr-list{border-top-color:#243540}
@@ -4529,7 +4530,7 @@ function lvRedistHtml(names, today, rule){
   h += '<div class="lvr-chips"><button type="button" class="lvr-chip opt'+(LVR.incCont?' on':'')+'" aria-pressed="'+!!LVR.incCont+'" onclick="LVR.incCont=!LVR.incCont;LVR.res=null;lvRender()">'+(LVR.incCont?'✓ ':'')+'Include Contacting</button>';
   h += '<span style="color:var(--gray);font-weight:700">→</span>';
   dests.forEach(function(n){ h += '<button type="button" class="lvr-chip'+(LVR.to[n]?' on':'')+'" aria-pressed="'+!!LVR.to[n]+'" onclick="LVR.to[\''+esc(n)+'\']=!LVR.to[\''+esc(n)+'\'];LVR.res=null;lvRender()">'+(LVR.to[n]?'✓ ':'')+esc(n)+'</button>'; });
-  h += '</div><button type="button" class="btn primary sm"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'preview\')">'+(LVR.busy?'Loading…':'Preview')+'</button>';
+  h += '</div><button type="button" class="lvr-prev"'+(LVR.busy?' disabled':'')+' onclick="lvRedistRun(\'preview\')">'+(LVR.busy?'Loading…':'Preview →')+'</button>';
   h += '</div>';
   if(LVR.res){
     var r = LVR.res;
