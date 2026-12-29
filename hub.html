@@ -2478,7 +2478,7 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
   #print-sheet tr.op td{color:#777;font-weight:400}
 }
 /* === 0.1.9.5: Lead View filters on one line, calmer Messages, source and type as text, five text sizes (12 13 14 16 24) === */
-.lv-fil{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:1px solid #dfe8ea;margin:0 0 14px}
+.lv-fil{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-bottom:1px solid #dfe8ea;margin:0 0 14px}
 .lv-who{display:flex;align-items:center;gap:6px;height:44px;color:#5f7077;font-size:13px;white-space:nowrap}
 .lv-who select{height:36px;max-width:150px;border:0;border-radius:8px;background-color:transparent;color:#1c2b33;font:600 14px 'Montserrat',sans-serif;cursor:pointer}
 .lv-who select:hover{background-color:#eaf1f2}
@@ -2502,11 +2502,14 @@ html.dark:not(#x):not(#y) #tab-timeline .now-tag{color:#6fe0dc!important}
 :is(#tab-board,#tab-replies,#tab-leads,#tab-messages) :is(.slot-head .time,.rp-top b,.lv-top h2,.lv-card h3,.lv-alert h3,.section-title,.section-title .m-em){font-size:16px}
 #tab-leads :is(.lv-kpi b,.lv-mini b){font-size:24px}
 @media(max-width:760px){
-  .lv-fil{margin:4px 0 12px}
-  .lv-fil .utabs{gap:14px}
+  .lv-fil{margin:4px 0 12px;flex-wrap:wrap;align-items:center;gap:6px 8px;padding-bottom:8px}
+  .lv-fil .utabs{flex:1 1 100%;gap:14px;border-bottom:1px solid rgba(128,160,170,.22)}
   .lv-fil .utabs button{font-size:13px}
+  .lv-who{height:38px;flex:0 1 auto}
+  .lv-who:last-child{margin-left:auto}
+  .lv-who input[type=date]{height:34px;padding:4px 8px;font-size:13px;max-width:128px}
   .lv-who span{display:none}
-  .lv-who select{height:44px;max-width:104px;font-size:16px}
+  .lv-who select{height:38px;max-width:104px;font-size:15px}
   #tab-board .drow .dtag.src{font-size:12px}
   #tab-board .drow .mic{font-size:13px}
   #tab-board .mh-t span{font-size:12px}
