@@ -2565,6 +2565,8 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   #board .drow .dnote{font-size:13.5px}
   #board .drow select{font-size:13.5px;padding:8px 10px}
   html.ws-on:not(.mgr) #tab-board.active{display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:28px;align-items:start}
+  html.ws-on:not(.mgr) #tab-board.active .mrun{float:none;width:max-content;justify-self:start}
+  html.ws-on:not(.mgr) #tab-board.active .mr-list{left:0;right:auto}
   html.ws-on:not(.mgr) #tab-board.active > :not(#ws-panel){grid-column:1;min-width:0}
   html.ws-on:not(.mgr) #ws-panel{display:flex;grid-column:2;grid-row:1 / span 20;position:sticky;top:20px;height:calc(100vh - 40px);flex-direction:column;gap:14px;min-width:0}
   html.ws-on:not(.mgr) body:has(.modal-bg.drawer.open) #ws-panel{display:none}
