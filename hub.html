@@ -2631,6 +2631,10 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   .ws-cmd-btn:hover{border-color:#1FC8C4;background:#eefbfb}
   .ws-cmd-btn.busy{opacity:.7;pointer-events:none;border-color:#1FC8C4}
   .ws-cmd-btn.ok{background:#e2f5ea;border-color:#7fd0a3;color:#1d6b43}
+  .ws-cmd-tip{font-size:12px;line-height:1.4;color:var(--gray);min-height:54px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .ws-cmd-tip.on{color:var(--dark);border-left:3px solid #1FC8C4;padding-left:11px}
+  .ws-cmd-tip b{font:700 12px/1.2 'Montserrat',sans-serif;color:var(--dark)}
+  .ws-cmd-tip span{color:#4b626c}
   .ws-qbox{display:flex;gap:6px;margin-top:6px;align-items:flex-end}
   .ws-qbox input,.ws-qbox textarea{flex:1;min-width:0;border:1px solid #d5e2e5;border-radius:9px;padding:7px 10px;font-size:12.5px;font-family:inherit;background:#fff;color:var(--dark);resize:vertical}
   .ws-foot{padding:10px 14px;border-top:1px solid #edf2f3;flex:0 0 auto;background:#fff}
@@ -2653,6 +2657,9 @@ html.dark .ws-cmd-chk:has(input:checked){background:rgba(31,200,196,.18);border-
   html.dark .ws-bub{background:#1e303a;color:#dce8eb}
   html.dark .ws-bub.out{background:#153e42;color:#b8f4f2}
   html.dark .ws-auto-row{border-color:#22323c}
+  html.dark .ws-cmd-tip{color:#8fa6b0}
+  html.dark .ws-cmd-tip.on b{color:#e6eff1}
+  html.dark .ws-cmd-tip span{color:#b8cbd1}
 }
 /* ================================================================
    0.2.3.0 — Instant outbound SMS in THREADS (persists across reloads) + up to 6 msgs in Replies · Andres F
@@ -11434,25 +11441,25 @@ var WS_WIDGETS = [
   { id:'telegram',    ico:'🚀', name:'Telegram Commands',      desc:'1-click buttons to trigger bot commands in Telegram' }
 ];
 var WS_TG_CMDS = [
-  { id:'enviar_reportes',        lbl:'📦 Reportes hoy → WA' },
-  { id:'enviar_reportes_manana', lbl:'📦 Reportes mañana → WA' },
-  { id:'comparar_vagaro',        lbl:'🔎 Vagaro check' },
-  { id:'marcar_show_no_show',    lbl:'🏁 Show / No-show' },
-  { id:'confirmar_en_vagaro',    lbl:'✅ Confirmar Vagaro' },
-  { id:'completar_notas',        lbl:'✨ Completar notas' },
-  { id:'morning_run_vagaro',     lbl:'🌅 Morning Run' },
-  { id:'exportar_vagaro',        lbl:'📥 Exportar Excel' },
-  { id:'importar_drive',         lbl:'🔄 Importar Drive' },
-  { id:'vagaro_ventas_tracker',  lbl:'💰 Ventas Tracker' },
-  { id:'actualizar_miami',       lbl:'📊 Actualizar Miami Report' },
-  { id:'show_rate',              lbl:'📊 Show rate' },
-  { id:'preflight',              lbl:'🛫 Pre-flight SMS' },
-  { id:'estado',                 lbl:'🩺 Estado sistema' },
-  { id:'test_wa',                lbl:'🧪 Probar WA Bridge' },
-  { id:'hoy',                    lbl:'📋 /hoy Telegram' },
-  { id:'silencio',               lbl:'🔕 /silencio' },
-  { id:'feriado',                lbl:'🗓️ /feriado' },
-  { id:'finde',                  lbl:'📅 /finde' }
+  { id:'enviar_reportes',        lbl:'📦 Reportes hoy → WA',       desc:'Genera el reporte del Hub + foto del calendario de Vagaro de hoy listos en Telegram para enviar a WhatsApp.' },
+  { id:'enviar_reportes_manana', lbl:'📦 Reportes mañana → WA',    desc:'Genera el reporte del Hub + foto del calendario de Vagaro de mañana listos en Telegram para enviar a WhatsApp.' },
+  { id:'comparar_vagaro',        lbl:'🔎 Vagaro check',            desc:'Compara el Hub con Vagaro (hoy y mañana), detecta citas faltantes o movidas y completa notas de las nuevas.' },
+  { id:'marcar_show_no_show',    lbl:'🏁 Show / No-show',          desc:'Revisa en Vagaro qué citas Confirmed de hoy ya fueron Checked in/out o No-show y actualiza el Hub.' },
+  { id:'confirmar_en_vagaro',    lbl:'✅ Confirmar Vagaro',        desc:'Pasa a Confirmed en Vagaro (con nota) las citas NR que ya están Confirmed en el Hub y siguen Accepted allá.' },
+  { id:'completar_notas',        lbl:'✨ Completar notas',         desc:'Lee las notas de Vagaro y rellena Face/Body, depósito, Source y Front Desk (No confirmation required) en el Hub.' },
+  { id:'morning_run_vagaro',     lbl:'🌅 Morning Run',             desc:'Rutina completa de la mañana: exporta Vagaro a Drive, actualiza el Hub, completa notas y revisa citas de Front Desk.' },
+  { id:'exportar_vagaro',        lbl:'📥 Exportar Excel',          desc:'Exporta de Vagaro los Excel de citas y clientes de Consultation FTV y los guarda en Drive para el Hub.' },
+  { id:'importar_drive',         lbl:'🔄 Importar Drive',          desc:'Fuerza la importación inmediata de los Excel de Vagaro que ya están en Drive hacia el Hub.' },
+  { id:'vagaro_ventas_tracker',  lbl:'💰 Ventas Tracker',          desc:'Exporta ventas de Vagaro (> $100 dinero nuevo), actualiza SALES y cruza ingresos en el Lead Tracker.' },
+  { id:'actualizar_miami',       lbl:'📊 Actualizar Miami Report', desc:'Fuerza una sincronización completa del Miami - Solea SPA Report (GHL + Hub + Front Desk) en los próximos 5 min.' },
+  { id:'show_rate',              lbl:'📊 Show rate',               desc:'Calcula y envía por Telegram el reporte semanal de show rate de Brickell (solo citas NR).' },
+  { id:'preflight',              lbl:'🛫 Pre-flight SMS',          desc:'Revisa si el Hub está listo para los SMS automáticos (importación, GHL, idiomas y cola).' },
+  { id:'estado',                 lbl:'🩺 Estado sistema',          desc:'Muestra el estado actual del Hub, GHL, wa-bridge, envíos automáticos y ScriptProperties.' },
+  { id:'test_wa',                lbl:'🧪 Probar WA Bridge',        desc:'Verifica que wa-bridge en tu PC esté conectado a WhatsApp y respondiendo.' },
+  { id:'hoy',                    lbl:'📋 /hoy Telegram',           desc:'Envía a Telegram el resumen en vivo de todas las automatizaciones programadas para hoy.' },
+  { id:'silencio',               lbl:'🔕 /silencio',               desc:'Activa o desactiva el modo silencio para pausar notificaciones automáticas del bot.' },
+  { id:'feriado',                lbl:'🗓️ /feriado',                desc:'Marca o quita un día feriado para pausar SMS y automatizaciones en esa fecha.' },
+  { id:'finde',                  lbl:'📅 /finde',                  desc:'Activa o desactiva el trabajo en fin de semana (sábado/domingo) para envíos y reportes.' }
 ];
 var WS_DEF_W = ['replies','attention'];
 var WS_DEF_C = ['enviar_reportes','enviar_reportes_manana','comparar_vagaro','marcar_show_no_show','confirmar_en_vagaro','morning_run_vagaro'];
@@ -11539,7 +11546,7 @@ function wsRenderSettings(){
     + '<div class="set-note">Choose which commands appear inside the Telegram Commands widget.</div><div class="ws-cmd-grid">';
   WS_TG_CMDS.forEach(function(c){
     var on = cmds.indexOf(c.id) !== -1;
-    html += '<label class="ws-cmd-chk"><input type="checkbox" '+(on?'checked':'')+' onchange="wsToggleCmd(\''+c.id+'\')">'+esc(c.lbl)+'</label>';
+    html += '<label class="ws-cmd-chk" title="'+esc(c.desc||'')+'"><input type="checkbox" '+(on?'checked':'')+' onchange="wsToggleCmd(\''+c.id+'\')">'+esc(c.lbl)+'</label>';
   });
   html += '</div></div>';
   el.innerHTML = html;
@@ -11848,12 +11855,20 @@ function wsWidgetHtml(id){
     var sel = wsGetCmds(), list = WS_TG_CMDS.filter(function(c){ return sel.indexOf(c.id) !== -1; });
     var body = !list.length
       ? '<div class="ws-empty">🚀 No commands selected.<br>Pick them in Settings → Wide Screen Panel.</div>'
-      : '<div class="ws-cmds">' + list.map(function(c){
-          return '<button type="button" class="ws-cmd-btn" onclick="wsRunTgCmd(\''+c.id+'\',this)">'+esc(c.lbl)+'</button>';
+      : '<div class="ws-cmds" onmouseleave="wsCmdTip(\'\')">' + list.map(function(c){
+          return '<button type="button" class="ws-cmd-btn" title="'+esc(c.desc||'')+'" onmouseenter="wsCmdTip(\''+c.id+'\')" onfocus="wsCmdTip(\''+c.id+'\')" onblur="wsCmdTip(\'\')" onclick="wsRunTgCmd(\''+c.id+'\',this)">'+esc(c.lbl)+'</button>';
         }).join('') + '</div>';
-    return '<section class="ws-card"><div class="ws-hd"><h3>🚀 Telegram Commands</h3><button class="ws-act" onclick="openSettings()">⚙ Edit</button></div><div class="ws-body">'+body+'</div></section>';
+    var foot = list.length ? '<div class="ws-foot ws-cmd-tip" id="ws-cmd-tip">Pasa el mouse por un comando para ver qué hace.</div>' : '';
+    return '<section class="ws-card"><div class="ws-hd"><h3>🚀 Telegram Commands</h3><button class="ws-act" onclick="openSettings()">⚙ Edit</button></div><div class="ws-body">'+body+'</div>'+foot+'</section>';
   }
   return '';
+}
+function wsCmdTip(id){
+  var el = byId('ws-cmd-tip'); if(!el) return;
+  var c = id ? WS_TG_CMDS.filter(function(x){ return x.id === id; })[0] : null;
+  if(!c){ el.className = 'ws-foot ws-cmd-tip'; el.innerHTML = 'Pasa el mouse por un comando para ver qué hace.'; return; }
+  el.className = 'ws-foot ws-cmd-tip on';
+  el.innerHTML = '<b>'+esc(c.lbl)+'</b><span>'+esc(c.desc||'')+'</span>';
 }
 function wsRender(){
   try{
