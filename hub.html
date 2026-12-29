@@ -785,9 +785,10 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-live.off{background:#fdeeee;border-color:#f0b2b2;color:#a03131}
 .vn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto}
 .vn-seg{display:inline-flex;padding:3px;border-radius:11px;background:#eef5f6;border:1px solid #d7e5e7;gap:2px}
-.vn-seg button{border:0;background:transparent;color:var(--gray);padding:6px 14px;border-radius:8px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.vn-seg button{border:0;background:transparent;color:var(--gray);padding:7px 14px;border-radius:8px;font:700 12.5px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .vn-seg button:hover:not(.active){color:var(--dark)}
 .vn-seg button.active{background:var(--primary);color:#0f191f}
+.vn-seg button.danger.active{background:#d64545;color:#fff}
 .vn-days{display:flex;align-items:center;gap:6px;width:100%;background:#fff;border:1px solid #e4ecee;border-radius:14px;padding:5px 7px;margin-bottom:16px;box-shadow:0 1px 3px rgba(15,25,31,.04)}
 .vn-days .ds-row{flex:1 1 auto;min-width:0;display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:10px}
 .vn-days .ds-row::-webkit-scrollbar{display:none}
@@ -869,11 +870,30 @@ html.mgr .wab-sec,html.mgr #settings-wab,html.mgr #tab-btn-vagaro,html.mgr #tab-
 .vn-custom-bar input[type=time]{height:36px;padding:0 10px;border-radius:8px;border:1px solid #cfe3e2;background:#fff;color:var(--dark);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .vn-sum{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f3f8f9;border:1px solid #dce8ea;font-size:12px;color:var(--gray);margin-bottom:12px;font-variant-numeric:tabular-nums}
 .vn-sum b{color:var(--dark)}
-.vn-sum .vn-off-tag{display:inline-flex;padding:2px 7px;border-radius:6px;background:#e4eef0;color:var(--dark);font-weight:800;font-size:10.5px}
+.vn-sum .vn-off-tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;background:#e4eef0;color:var(--dark);font-weight:800;font-size:10.5px;border:0}
+.vn-sum .vn-ntf{cursor:pointer;transition:background .12s,color .12s}
+.vn-sum .vn-ntf:hover{filter:brightness(.95)}
+.vn-sum .vn-ntf.on{background:var(--primary);color:#0f191f}
 .vn-warn{padding:9px 12px;border-radius:10px;background:#fdecea;border:1px solid #f0b5b0;color:#a53030;font-size:12.5px;font-weight:700;margin-bottom:12px}
 .vn-cta{width:100%;height:42px;border:0;border-radius:10px;background:var(--primary);color:#0f191f;font:800 13.5px 'Montserrat',sans-serif;cursor:pointer;transition:background .15s,opacity .15s}
 .vn-cta:hover:not(:disabled){background:#18b4b0}
+.vn-cta.danger{background:#d64545;color:#fff}
+.vn-cta.danger:hover:not(:disabled){background:#be3535}
 .vn-cta:disabled{opacity:.48;cursor:not-allowed}
+.vn-frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.vn-frow-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.vn-field{display:flex;flex-direction:column;gap:5px;min-width:0;margin-bottom:12px}
+.vn-frow .vn-field,.vn-frow-3 .vn-field{margin-bottom:0}
+.vn-field > span{font-size:11.5px;font-weight:700;color:var(--gray)}
+.vn-in{width:100%;height:38px;padding:0 11px;border:1px solid #d5e5e7;border-radius:10px;background:#f9fcfc;color:var(--dark);font-size:13px;font-family:inherit;outline:none;transition:border-color .15s,background .15s}
+.vn-in:focus{border-color:var(--primary);background:#fff}
+.vn-in:disabled{opacity:.5;cursor:not-allowed}
+.vn-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.vn-tchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid #d5e5e7;background:#f5fafa;color:var(--dark);font:700 12px 'Montserrat',sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.vn-tchip:hover{border-color:var(--primary)}
+.vn-tchip.on{background:var(--primary);border-color:var(--primary);color:#0f191f}
+.vn-tchip.body.on{background:#7e4bb8;border-color:#7e4bb8;color:#fff}
+.vn-tchip.dep.on{background:#2d9d63;border-color:#2d9d63;color:#fff}
 .vn-actrow{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
 .vn-actrow .vn-cta{width:auto;flex:1 1 180px}
 .vn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
@@ -913,8 +933,16 @@ html.dark .vn-days .ds.on,html.dark .vn-days .ds.on b,html.dark .vn-days .ds.on 
 html.dark .vn-days .ds-cal,html.dark .vn-today{background:#192831;border-color:#263844;color:#dce8eb}
 html.dark .vn-days .ds-cal:hover,html.dark .vn-today:hover{background:#223642;border-color:#35505e}
 html.dark .vn-cnt{background:#192831;color:#9fb6bd;border:1px solid #263844}
-html.dark .vn-srch input,html.dark .vn-ta,html.dark .vn-custom-bar input[type=time]{background:#101c22;border-color:#263844;color:#e6eff1}
-html.dark .vn-srch input:focus,html.dark .vn-ta:focus{border-color:#1fc8c4;background:#0f1a20}
+html.dark .vn-srch input,html.dark .vn-ta,html.dark .vn-in,html.dark .vn-custom-bar input[type=time]{background:#101c22;border-color:#263844;color:#e6eff1}
+html.dark .vn-srch input:focus,html.dark .vn-ta:focus,html.dark .vn-in:focus{border-color:#1fc8c4;background:#0f1a20}
+html.dark .vn-field > span{color:#8fa6ae}
+html.dark .vn-tchip{background:#192831;border-color:#263844;color:#dce8eb}
+html.dark .vn-tchip:hover{border-color:#1fc8c4}
+html.dark .vn-tchip.on{background:#1fc8c4;border-color:#1fc8c4;color:#0f191f}
+html.dark .vn-tchip.body.on{background:#8b57c7;border-color:#8b57c7;color:#fff}
+html.dark .vn-tchip.dep.on{background:#2ea86b;border-color:#2ea86b;color:#fff}
+html.dark .vn-sum .vn-ntf.on{background:#1fc8c4;color:#0f191f}
+@media (max-width:1180px){.vn-grid.book-first .vn-col-act{order:-1}}
 html.dark .vn-row,html.dark .vn-selbox,html.dark .vn-slot,html.dark .vn-qi,html.dark .vn-qd,html.dark .vn-dcal,html.dark .vn-chip,html.dark .vn-custom-bar,html.dark .vn-ref{background:#192831;border-color:#263844;color:#dce8eb}
 html.dark .vn-row:hover{border-color:#35505e;background:#1d2f3a}
 html.dark .vn-row.sel{border-color:#1fc8c4;background:rgba(31,200,196,.11)}
@@ -939,12 +967,12 @@ html.dark .vn-pill.non-nr{background:#331a1d;border-color:#632e34;color:#f59898}
 html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
 @media (max-width:760px){
   .vn-wrap{padding:8px 0 28px}
-  .vn-head{margin-bottom:10px;gap:8px}
+  .vn-head{margin-bottom:12px;gap:8px}
   .vn-title{display:none}
-  .vn-hctl{width:100%;justify-content:space-between;gap:8px}
-  .vn-live{height:32px;padding:0 10px;font-size:11.5px}
-  .vn-seg{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;max-width:220px}
-  .vn-seg button{padding:8px 10px;font-size:12.5px}
+  .vn-hctl{width:100%;flex-direction:column;align-items:stretch;gap:8px}
+  .vn-live{align-self:flex-start;height:30px;padding:0 10px;font-size:11.5px}
+  .vn-seg{width:100%;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;gap:3px}
+  .vn-seg button{padding:9px 4px;font-size:11.5px;min-height:38px;overflow:hidden;text-overflow:ellipsis}
   .vn-days{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 12px;gap:6px}
   html.dark .vn-days{background:transparent;border-color:transparent}
   .vn-days .ds{flex:0 0 calc((100% - 24px)/7);min-width:44px;height:62px;padding:0 2px;border-radius:14px}
@@ -954,14 +982,18 @@ html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
   .vn-grid{gap:12px}
   .vn-col{gap:12px}
   .vn-card{padding:14px;border-radius:16px}
-  .vn-srch input,.vn-ta,.vn-custom-bar input[type=time]{font-size:16px}
-  .vn-srch input{height:42px}
-  .vn-list{max-height:360px}
+  .vn-srch input,.vn-ta,.vn-in,.vn-custom-bar input[type=time]{font-size:16px}
+  .vn-srch input,.vn-in{height:42px}
+  .vn-frow{grid-template-columns:1fr;gap:10px}
+  .vn-frow-3{grid-template-columns:1fr 1fr;gap:10px}
+  .vn-frow-3 > :last-child{grid-column:1 / -1}
+  .vn-tchip{height:38px;padding:0 13px;font-size:12.5px}
+  .vn-list{max-height:340px}
   .vn-row{flex-direction:column;align-items:flex-start;gap:7px;padding:12px 13px;border-radius:13px}
-  .vn-row-l{width:100%;gap:10px}
+  .vn-row-l{width:100%;min-width:0;gap:10px}
   .vn-tm{flex:0 0 68px;font-size:12.5px}
   .vn-nm{font-size:15px}
-  .vn-row-r{width:100%;justify-content:flex-start}
+  .vn-row-r{width:100%;justify-content:flex-start;margin-left:0}
   .vn-selbox{padding:12px;border-radius:12px}
   .vn-qdates{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .vn-qdates::-webkit-scrollbar{display:none}
@@ -970,7 +1002,7 @@ html.dark .vn-pill.nr{background:#133135;border-color:#1f5c61;color:#72ece8}
   .vn-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .vn-slot{min-height:58px;border-radius:12px}
   .vn-custom-bar input[type=time]{height:42px}
-  .vn-sum{flex-direction:column;align-items:flex-start;gap:5px;font-size:12.5px}
+  .vn-sum{flex-direction:column;align-items:flex-start;gap:6px;font-size:12.5px}
   .vn-chip{padding:7px 12px;font-size:12.5px}
   .vn-cta{height:46px;font-size:14px;border-radius:12px}
   .vn-actrow .btn{height:46px;padding:0 16px;border-radius:12px}
@@ -12061,13 +12093,13 @@ function vnRender(){
   var svgRef = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
 
   var html = '<div class="vn-wrap">'
-    + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Notas · Reagendar (+30 min) · Cancelar</p></div>'
+    + '<div class="vn-head"><div class="vn-title"><h2>Vagaro</h2><p>Notas · Reagendar (+30 min) · Cancelar · Crear</p></div>'
     + '<div class="vn-hctl">'
     + '<span class="vn-live '+liveCls+'"><span class="vn-dot" style="background:'+dot+'"></span>'+onTxt+'</span>'
-    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="'+(VN.mode==='note'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="'+(VN.mode==='cancel'?'active':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='book')+'" class="'+(VN.mode==='book'?'active':'')+'" onclick="vnSetMode(\'book\')">Crear</button></div>'
+    + '<div class="vn-seg" role="tablist"><button type="button" role="tab" aria-selected="'+(VN.mode==='note')+'" class="'+(VN.mode==='note'?'active':'')+'" onclick="vnSetMode(\'note\')">Notas</button><button type="button" role="tab" aria-selected="'+(VN.mode==='resched')+'" class="'+(VN.mode==='resched'?'active':'')+'" onclick="vnSetMode(\'resched\')">Reagendar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='cancel')+'" class="danger '+(VN.mode==='cancel'?'active':'')+'" onclick="vnSetMode(\'cancel\')">Cancelar</button><button type="button" role="tab" aria-selected="'+(VN.mode==='book')+'" class="'+(VN.mode==='book'?'active':'')+'" onclick="vnSetMode(\'book\')">Crear</button></div>'
     + '</div></div>'
-    + vnRenderDaysStrip()
-    + '<div class="vn-grid">'
+    + (VN.mode === 'book' ? '' : vnRenderDaysStrip())
+    + '<div class="vn-grid'+(VN.mode === 'book' ? ' book-first' : '')+'">'
     + '<div class="vn-col"><div class="vn-card"><div class="vn-chd"><h3>Citas · '+esc(fmtDate(VN.date))+'</h3>'
     + '<span class="vn-cnt">'+(VN.loadingDate === VN.date ? 'Sincronizando…' : all.length + (all.length === 1 ? ' cita' : ' citas'))+'</span></div>'
     + '<div class="vn-srch">'+svgSrch+'<input id="vn-q" type="text" value="'+esc(VN.q||'')+'" placeholder="Buscar cliente…" oninput="vnSearch(this.value)"></div>'
@@ -12095,7 +12127,7 @@ function vnRender(){
       + '<span class="vn-pill '+(sel.nonNr?'non-nr':'nr')+'">'+esc(sel.apptType||vnApptType(sel.notes))+'</span></div></div>'
     : '<div class="vn-selbox empty">Selecciona una cita de la lista de la izquierda para continuar.</div>';
 
-  html += '<div class="vn-col">';
+  html += '<div class="vn-col vn-col-act">';
   if(VN.mode === 'book'){
     var b = VN.book || (VN.book = vnBookInit({ newDate: VN.date || addDays(todayMiami(), 1) }));
     var bIsB = !!b.isBody || /\b(lipo\s*body|body)\b/i.test(b.service || '');
@@ -12110,19 +12142,19 @@ function vnRender(){
     var bStats = vnSlotStats(b.date, b.name), bGrid = SLOTS.brickell || ['10:30','11:30','12:30','2:30','3:30','4:30','5:30'];
     var b24 = b.time || '', bCust = !!(b24 && !bGrid.some(function(s){ return vnSlotTo24(s) === b24; }));
 
-    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>'+(b.rebookFrom ? '🔄 Rebook (clonado desde 0)' : '➕ Crear cita en Vagaro + Hub')+'</h3>'
+    html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>'+(b.rebookFrom ? 'Rebook en Vagaro + Hub' : 'Crear cita en Vagaro + Hub')+'</h3>'
       + (b.rebookFrom ? '<button type="button" class="btn ghost sm" onclick="VN.book=vnBookInit({newDate:VN.date});vnRender()">Nueva en blanco</button>' : '')+'</div>';
     if(b.rebookFrom){
       html += '<div class="vn-selbox"><div><div class="vn-sn">'+esc(b.name)+' · '+esc(fmtPhone(b.phone))+'</div>'
         + '<div class="vn-sm">Clonando cita de '+esc(fmtDate(b.rebookFrom.date))+' ('+esc(b.rebookFrom.status)+') · Tratamiento se leerá de Vagaro</div></div>'
         + '<div class="vn-row-r"><span class="vn-pill '+(b.dep?'st-ok':'st-pend')+'">'+(b.dep?'$ Paid':'No dep')+'</span><span class="vn-pill '+(bIsB?'type-body':'type-face')+'">'+(bIsB?'Body':'Face')+'</span><span class="vn-pill nr">'+esc(b.lang)+'</span></div></div>';
     }
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-      + '<label style="font-size:11.5px;color:var(--gray)">Nombre y apellido<input type="text" value="'+esc(b.name)+'" onchange="VN.book.name=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label>'
-      + '<label style="font-size:11.5px;color:var(--gray)">Teléfono<input type="text" value="'+esc(b.phone)+'" onchange="VN.book.phone=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label></div>'
+    html += '<div class="vn-frow">'
+      + '<label class="vn-field"><span>Nombre y apellido</span><input class="vn-in" type="text" placeholder="Ej. Ana Perez" value="'+esc(b.name)+'" onchange="VN.book.name=this.value"></label>'
+      + '<label class="vn-field"><span>Teléfono</span><input class="vn-in" type="tel" placeholder="(305) 555-0100" value="'+esc(b.phone)+'" onchange="VN.book.phone=this.value"></label></div>'
       + '<span class="vn-lbl">Fecha</span><div class="vn-qdates">'
       + bDates.map(function(x){ return '<button type="button" class="vn-qd'+(x.d===b.date?' on':'')+'" onclick="VN.book.date=\''+x.d+'\';vnSyncDay(\''+x.d+'\');vnRender()">'+esc(x.lbl)+'</button>'; }).join('')
-      + '<label class="vn-dcal" title="Elegir otra fecha">'+mSvg('day')+'<input type="date" value="'+esc(b.date)+'" onclick="mPick(this,event)" onchange="if(this.value){VN.book.date=this.value;vnSyncDay(this.value);vnRender();}"></label></div>'
+      + '<label class="vn-dcal" title="Elegir otra fecha" aria-label="Elegir otra fecha">'+mSvg('day')+'<input type="date" value="'+esc(b.date)+'" onclick="mPick(this,event)" onchange="if(this.value){VN.book.date=this.value;vnSyncDay(this.value);vnRender();}"></label></div>'
       + '<span class="vn-lbl">Hora (Consultation)</span><div class="vn-slots">';
     bGrid.forEach(function(s){
       var s24 = vnSlotTo24(s), st = bStats[s] || { count:0, bodyName:'' }, hasBody = !!st.bodyName, isConf = bIsB && hasBody, isOn = b24 === s24;
@@ -12133,27 +12165,28 @@ function vnRender(){
     if(VN.customTime || bCust){
       html += '<div class="vn-custom-bar"><span style="font-size:12px;font-weight:700;color:var(--gray)">Hora personalizada:</span><input id="vn-custom-time" type="time" step="900" value="'+esc(b24)+'" onchange="VN.book.time=this.value;vnRender()"></div>';
     }
-    html += '<div style="display:grid;grid-template-columns:1fr 110px 95px;gap:8px;margin-top:8px">'
-      + '<label style="font-size:11.5px;color:var(--gray)">Tratamiento '+(b.rebookFrom?'(auto de Vagaro o escribe otro)':'')+'<input type="text" list="vn-svc-list" placeholder="'+(b.rebookFrom?'Auto desde Vagaro':'Double-chin $59 / Lipo Body…')+'" value="'+esc(b.service)+'" '+(b.onlyConsultation?'disabled':'')+' onchange="VN.book.service=this.value;vnRender()" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;margin-top:2px"></label>'
-      + '<label style="font-size:11.5px;color:var(--gray)">Tipo<select onchange="VN.book.apptType=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px;margin-top:2px">'+['NR','RNR','RR','NNR'].map(function(t){ return '<option '+(b.apptType===t?'selected':'')+'>'+t+'</option>'; }).join('')+'</select></label>'
-      + '<label style="font-size:11.5px;color:var(--gray)">Idioma<select onchange="VN.book.lang=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px;margin-top:2px"><option '+(b.lang==='EN'?'selected':'')+'>EN</option><option '+(b.lang==='ES'?'selected':'')+'>ES</option></select></label></div>'
+    html += '<label class="vn-field"><span>Tratamiento '+(b.rebookFrom?'(auto de Vagaro o escribe otro)':'')+'</span>'
+      + '<input class="vn-in" type="text" list="vn-svc-list" placeholder="'+(b.rebookFrom?'Auto desde Vagaro':'Double-chin $59 / Lipo Body / Facial…')+'" value="'+esc(b.service)+'" '+(b.onlyConsultation?'disabled':'')+' onchange="VN.book.service=this.value;vnRender()"></label>'
       + '<datalist id="vn-svc-list"><option value="Double-chin $59"><option value="Lipo Body"><option value="Facial"><option value="HIFU"></datalist>'
-      + '<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:12px">'
-      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(b.onlyConsultation?'checked':'')+' onchange="VN.book.onlyConsultation=this.checked;vnRender()"> Solo Consultation</label>'
-      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(b.dep?'checked':'')+' onchange="VN.book.dep=this.checked"> $25 Paid</label>'
-      + '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" '+(bIsB?'checked':'')+' onchange="VN.book.isBody=this.checked;vnRender()"> Lipo Body (#BODY)</label>'
-      + '<input type="text" placeholder="Source (Solea…)" value="'+esc(b.source)+'" onchange="VN.book.source=this.value" style="border:1px solid #cfe3e2;border-radius:8px;padding:3px 7px;width:110px;font-size:12px"></div>'
-      + '<input type="text" placeholder="Nota de cita (Appointment Note)…" value="'+esc(b.note)+'" onchange="VN.book.note=this.value" style="width:100%;border:1px solid #cfe3e2;border-radius:8px;padding:6px 8px;font-size:12.5px;margin-bottom:8px">'
+      + '<div class="vn-frow-3">'
+      + '<label class="vn-field"><span>Tipo</span><select class="vn-in" onchange="VN.book.apptType=this.value">'+['NR','RNR','RR','NNR'].map(function(t){ return '<option '+(b.apptType===t?'selected':'')+'>'+t+'</option>'; }).join('')+'</select></label>'
+      + '<label class="vn-field"><span>Idioma</span><select class="vn-in" onchange="VN.book.lang=this.value"><option '+(b.lang==='EN'?'selected':'')+'>EN</option><option '+(b.lang==='ES'?'selected':'')+'>ES</option></select></label>'
+      + '<label class="vn-field"><span>Source</span><input class="vn-in" type="text" placeholder="Solea" value="'+esc(b.source)+'" onchange="VN.book.source=this.value"></label></div>'
+      + '<div class="vn-toggles">'
+      + '<button type="button" class="vn-tchip'+(b.onlyConsultation?' on':'')+'" aria-pressed="'+!!b.onlyConsultation+'" onclick="VN.book.onlyConsultation=!VN.book.onlyConsultation;vnRender()">Solo Consultation</button>'
+      + '<button type="button" class="vn-tchip dep'+(b.dep?' on':'')+'" aria-pressed="'+!!b.dep+'" onclick="VN.book.dep=!VN.book.dep;vnRender()">$25 Paid</button>'
+      + '<button type="button" class="vn-tchip body'+(bIsB?' on':'')+'" aria-pressed="'+!!bIsB+'" onclick="VN.book.isBody=!VN.book.isBody;vnRender()">Lipo Body</button></div>'
+      + '<label class="vn-field"><span>Nota de cita (Appointment Note)</span><input class="vn-in" type="text" placeholder="Opcional…" value="'+esc(b.note)+'" onchange="VN.book.note=this.value"></label>'
       + (bConf ? '<div class="vn-warn">Conflicto Lipo Body: ya hay cita con '+esc(bConf)+' a las '+esc(vnFmt24(b24))+'.</div>' : '')
-      + (b24 ? '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(b.date))+' · '+esc(vnFmt24(b24))+'</b></span><span>'+(b.onlyConsultation?'Solo Consultation':'Treatment (+30m) → <b>'+esc(vnAdd30(b24))+'</b> (FTV 1/2)')+'</span><span>Notify Customer? <button type="button" class="vn-off-tag" style="cursor:pointer;border:none;'+(b.notifyCustomer?'background:#1fc8c4;color:#0f191f;font-weight:800':'')+'" onclick="VN.book.notifyCustomer=!VN.book.notifyCustomer;vnRender()">'+(b.notifyCustomer?'ON':'OFF')+'</button></span></div>' : '')
-      + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'🔄 Confirmar Rebook en Vagaro + Hub':'➕ Crear cita en Vagaro + Hub'))+'</button></div>';
+      + (b24 ? '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(b.date))+' · '+esc(vnFmt24(b24))+'</b></span><span>'+(b.onlyConsultation?'Solo Consultation':'Treatment (+30m) → <b>'+esc(vnAdd30(b24))+'</b> (FTV 1/2)')+'</span><span>Notify Customer? <button type="button" class="vn-off-tag vn-ntf'+(b.notifyCustomer?' on':'')+'" onclick="VN.book.notifyCustomer=!VN.book.notifyCustomer;vnRender()">'+(b.notifyCustomer?'ON':'OFF')+'</button></span></div>' : '')
+      + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'Confirmar Rebook en Vagaro + Hub':'Crear cita en Vagaro + Hub'))+'</button></div>';
   } else if(VN.mode === 'cancel'){
     var hubSt = (sel && sel.date === todayMiami()) ? 'Canceled same day' : 'Canceled';
     html += '<div class="vn-card" id="vn-action-card"><div class="vn-chd"><h3>Cancelar en Vagaro + Hub</h3></div>'
       + selBox
       + (sel ? '<div class="vn-sum"><span>Vagaro → <b>Cancela Consultation + tratamiento del día</b></span><span>Hub ROSTER → <b>'+esc(hubSt)+'</b></span><span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>' : '')
       + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir cancelar aunque esta cita sea '+esc(sel.apptType||vnApptType(sel.notes))+' (no NR)</label>' : '')
-      + '<button type="button" class="vn-cta" style="background:#c0392b" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':'Cancelar en Vagaro + Hub')+'</button></div>';
+      + '<button type="button" class="vn-cta danger" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':'Cancelar en Vagaro + Hub')+'</button></div>';
   } else if(VN.mode === 'resched'){
     var nd = VN.newDate || VN.date || todayMiami();
     var isB = !!(sel && vnIsBody(sel.notes));
@@ -12200,7 +12233,7 @@ function vnRender(){
     if(cur24){
       html += '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(nd))+' · '+esc(vnFmt24(cur24))+'</b></span>'
         + '<span>Treatment (+30m) → <b>'+esc(vnAdd30(cur24))+'</b></span>'
-        + '<span>Notify Customer? <button type="button" class="vn-off-tag" style="cursor:pointer;border:none;'+(VN.notifyCustomer?'background:#1fc8c4;color:#0f191f;font-weight:800':'')+'" onclick="VN.notifyCustomer=!VN.notifyCustomer;vnRender()">'+(VN.notifyCustomer?'ON':'OFF')+'</button></span></div>';
+        + '<span>Notify Customer? <button type="button" class="vn-off-tag vn-ntf'+(VN.notifyCustomer?' on':'')+'" onclick="VN.notifyCustomer=!VN.notifyCustomer;vnRender()">'+(VN.notifyCustomer?'ON':'OFF')+'</button></span></div>';
     }
     html += '<button type="button" class="vn-cta" '+((VN.busy || !sel || !cur24 || conf)?'disabled':'')+' onclick="vnReschedule()">'+(VN.busy?'Enviando…':'Reagendar en Vagaro + Hub')+'</button></div>';
   } else {
