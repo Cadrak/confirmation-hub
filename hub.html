@@ -4381,7 +4381,7 @@ function rsxSlot(){
   var m = /^(\d{1,2}):(\d{2})/.exec(document.getElementById('rsx-custom').value || '');
   return m ? normSlot(m[1]+':'+m[2]) : '';
 }
-function rsxIsBook0(st){ return st === CSR || st === CXSD || st === 'No-show'; }
+function rsxIsBook0(st){ return st === CSR || st === CXSD || st === 'No-show' || /^(canceled\s+same\s+day|resched\w*\.?\s+same\s+day|no[-\s]?show)/i.test(String(st || '').trim()); }
 function rsxPreview(){
   if(!RSX) return;
   var nd = document.getElementById('rsx-date').value, ns = rsxSlot();
