@@ -11746,7 +11746,11 @@ function wsWidgetHtml(id){
         + '</div>'+(plain ? '<div class="ws-it-txt" style="margin-top:4px;-webkit-line-clamp:3">📝 '+esc(plain)+'</div>' : '')
         + (!MGR && WS.vnOpen && WS.vnKey === k ? (function(){
             var at = typeof vnApptType === 'function' ? vnApptType(notes) : 'NR', nonNr = at !== 'NR';
+            var vnCur = String(WS.vnText || '').trim();
             return '<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(128,160,170,.2)">'
+              + '<div class="vn-chips" style="margin-bottom:8px">'
+              + ((typeof VN !== 'undefined' && VN.presets) || (typeof VN_DEF !== 'undefined' ? VN_DEF : [])).map(function(p){ return '<button type="button" class="vn-chip'+(vnCur===p?' on':'')+'" style="font-size:11.5px;padding:4px 9px" onclick="WS.vnText='+esc(JSON.stringify(p))+';wsRender()">'+esc(p)+'</button>'; }).join('')
+              + '</div>'
               + '<textarea id="ws-vn-txt" rows="2" maxlength="500" placeholder="Nota manual para Vagaro (Notes → General)…" oninput="WS.vnText=this.value" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\')wsVnSend(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\','+(nonNr?'true':'false')+')" style="width:100%;border:1px solid #2c404d;border-radius:8px;padding:7px 9px;font-size:12.5px;font-family:inherit;background:transparent;color:inherit;resize:vertical">'+esc(WS.vnText||'')+'</textarea>'
               + (nonNr ? '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#e57373;margin-top:5px;cursor:pointer"><input type="checkbox" '+(WS.vnAllowNonNr?'checked':'')+' onchange="WS.vnAllowNonNr=this.checked;wsRender()"> Permitir aunque sea '+esc(at)+' (no NR)</label>' : '')
               + '<div class="ws-it-btns" style="margin-top:6px"><button type="button" class="ws-btn pri" '+(WS.vnBusy?'disabled':'')+' onclick="wsVnSend(\''+esc(bdate())+'\',\''+esc(r.slot||'')+'\',\''+esc(r.client).replace(/'/g,'\\\'')+'\','+(nonNr?'true':'false')+')">'+(WS.vnBusy?'Sending…':'Send to Vagaro')+'</button>'
