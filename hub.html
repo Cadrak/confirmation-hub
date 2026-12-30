@@ -12058,17 +12058,19 @@ function vnCancel(){
   var sel = VN.sel;
   if(!sel || !sel.name){ toast('Select a client first', true); return; }
   if(sel.nonNr && !VN.allowNonNr){ toast('This appointment is not NR. Check the permission box to continue.', true); return; }
-  var hubSt = sel.date === todayMiami() ? 'Canceled same day' : 'Canceled';
-  if(!confirm('¿Cancelar en Vagaro todas las citas de ' + sel.name + ' el ' + fmtDate(sel.date) + ' y marcar el Hub como "' + hubSt + '"?')) return;
+  var sameDay = sel.date === todayMiami();
+  var hubSt = sameDay ? (VN.cancelKind === 'resched' ? 'Rescheduled same day' : 'Canceled same day') : 'Canceled';
+  var vAct = sameDay ? 'marcar No-Show en Vagaro' : 'cancelar en Vagaro';
+  if(!confirm('¿' + vAct.charAt(0).toUpperCase() + vAct.slice(1) + ' todas las citas de ' + sel.name + ' el ' + fmtDate(sel.date) + ' y marcar el Hub como "' + hubSt + '"?')) return;
   VN.busy = true; vnRender();
-  apiPost({ action:'vagaro_cancel_add', date:sel.date, time:sel.time, name:sel.name, allowNonNr:!!VN.allowNonNr }).then(function(d){
+  apiPost({ action:'vagaro_cancel_add', date:sel.date, time:sel.time, name:sel.name, allowNonNr:!!VN.allowNonNr, hubStatus:hubSt }).then(function(d){
     VN.busy = false;
     if(!d || !d.ok){
       toast(d && d.error === 'not_nr' ? 'Blocked: not NR. Check "Permitir aunque no sea NR".' : 'Error: ' + ((d && d.error) || 'failed'), true);
       vnRender(); return;
     }
-    VN.allowNonNr = false;
-    toast(d.online ? '⏳ Cancel queued (Hub → ' + (d.hubStatus || hubSt) + ')' : '⚠️ wa-bridge offline — queued & Telegram notified');
+    VN.allowNonNr = false; VN.cancelKind = 'cancel';
+    toast(d.online ? '⏳ Queued (Hub → ' + (d.hubStatus || hubSt) + ')' : '⚠️ wa-bridge offline — queued & Telegram notified');
     vnLoadStatus();
   }).catch(function(e){ VN.busy = false; toast('Error: ' + e.message, true); vnRender(); });
 }
@@ -12344,11 +12346,17 @@ function vnRender(){
       + (b24 ? '<div class="vn-sum"><span>Consultation → <b>'+esc(fmtDate(b.date))+' · '+esc(vnFmt24(b24))+'</b></span><span>'+(b.onlyConsultation?'Solo Consultation':'Treatment (+30m) → <b>'+esc(vnAdd30(b24))+'</b> (FTV 1/2)')+'</span><span>Notify Customer? <button type="button" class="vn-off-tag vn-ntf'+(b.notifyCustomer?' on':'')+'" onclick="VN.book.notifyCustomer=!VN.book.notifyCustomer;vnRender()">'+(b.notifyCustomer?'ON':'OFF')+'</button></span></div>' : '')
       + '<button type="button" class="vn-cta" '+((VN.busy || !b.date || !b24 || bConf)?'disabled':'')+' onclick="vnBookSend()">'+(VN.busy?'Enviando…':(b.rebookFrom?'Confirmar Rebook en Vagaro + Hub':'Crear cita en Vagaro + Hub'))+'</button>';
   } else if(VN.mode === 'cancel'){
-    var hubSt = (sel && sel.date === todayMiami()) ? 'Canceled same day' : 'Canceled';
+    var sameDay = !!(sel && sel.date === todayMiami());
+    var isReschedSD = sameDay && VN.cancelKind === 'resched';
+    var hubSt = sameDay ? (isReschedSD ? 'Rescheduled same day' : 'Canceled same day') : 'Canceled';
     html += cliHeader + cliTabs
-      + (sel ? '<div class="vn-sum"><span>Vagaro → <b>Cancela Consultation + tratamiento del día</b></span><span>Hub ROSTER → <b>'+esc(hubSt)+'</b></span><span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>' : '')
+      + (sameDay ? '<div class="vn-toggles" style="margin-bottom:8px">'
+        + '<button type="button" class="vn-tchip'+(!isReschedSD?' on':'')+'" aria-pressed="'+!isReschedSD+'" onclick="VN.cancelKind=\'cancel\';vnRender()">Cancel same day</button>'
+        + '<button type="button" class="vn-tchip'+(isReschedSD?' on':'')+'" aria-pressed="'+isReschedSD+'" onclick="VN.cancelKind=\'resched\';vnRender()">Reschedule same day</button>'
+        + '</div>' : '')
+      + (sel ? '<div class="vn-sum"><span>Vagaro → <b>'+(sameDay?'Marca No-Show (Consultation + tratamiento del día)':'Cancela Consultation + tratamiento del día')+'</b></span><span>Hub ROSTER → <b>'+esc(hubSt)+'</b></span><span>Notify Customer? <span class="vn-off-tag">OFF</span></span></div>' : '')
       + (sel && sel.nonNr ? '<label class="vn-nonnr-chk"><input type="checkbox" '+(VN.allowNonNr?'checked':'')+' onchange="VN.allowNonNr=this.checked;vnRender()"> Permitir cancelar aunque esta cita sea '+esc(sel.apptType||vnApptType(sel.notes))+' (no NR)</label>' : '')
-      + '<button type="button" class="vn-cta danger" style="margin-top:8px" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':'Cancelar en Vagaro + Hub')+'</button>';
+      + '<button type="button" class="vn-cta danger" style="margin-top:8px" '+((VN.busy || !sel || (sel.nonNr && !VN.allowNonNr))?'disabled':'')+' onclick="vnCancel()">'+(VN.busy?'Enviando…':(sameDay?'Marcar No-Show en Vagaro + Hub':'Cancelar en Vagaro + Hub'))+'</button>';
   } else if(VN.mode === 'resched'){
     var nd = VN.newDate || VN.date || todayMiami();
     var isB = !!(sel && vnIsBody(sel.notes));
