@@ -9301,10 +9301,44 @@ function rpQrHtml(i){
     + '<button class="btn sm ghost" id="qr-rw-'+i+'" '+(!q.text.trim()||q.busy||q.rwBusy?'disabled':'')+' onclick="qrRewrite('+i+')">'+(q.rwBusy?'Reescribiendo…':'✨ Reescribir')+'</button>'
     + (q.prevText?'<button class="btn sm ghost" id="qr-undo-'+i+'" onclick="qrUndo('+i+')">↩ Deshacer</button>':'')
     + '<span class="qr-note" id="qr-note-'+i+'">'+(why||('To ☎ '+fmtPhone(g.phone)+' through GHL'))+'</span></div>'
+    + (q.dup?'<div class="qr-warn" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:180px">⚠ El equipo ya respondió ('+esc(rpClock(q.dup.t))+'): “'+esc(String(q.dup.text||'').slice(0,180))+'”</span><button class="btn sm ghost" onclick="qrSend('+i+',true)">Enviar igual</button></div>':'')
     + (q.err?'<div class="qr-warn">'+esc(q.err)+'</div>':'') + '</div>';
 }
 function qrPaint(i){ var el = document.getElementById('qr-'+i); if(el) el.innerHTML = rpQrHtml(i); }
-function qrToggle(i){ var q = qrState(i); q.open = !q.open; q.err = ''; q.ok = ''; qrPaint(i); if(q.open){ var t = document.getElementById('qr-ta-'+i); if(t) t.focus(); } }
+function rpApplyLiveThread(convId, phone, msgs){
+  if(!Array.isArray(msgs) || !msgs.length) return;
+  RPL.threads = RPL.threads || {};
+  if(convId) RPL.threads[convId] = { updated:new Date().toISOString(), msgs:msgs };
+  (RPL.groups||[]).forEach(function(g){
+    if((convId && g.convId === convId) || (phone && g.phone === phone)){
+      if(convId && !g.convId) g.convId = convId;
+      if(g.convId) RPL.threads[g.convId] = { updated:new Date().toISOString(), msgs:msgs };
+    }
+  });
+}
+function rpRefreshLive(convId, phone, qrIdx){
+  if(!online() || (!convId && !phone)) return;
+  apiGet('thread_live', { convId:convId||'', phone:phone||'' }).then(function(d){
+    if(!d || !d.ok || !Array.isArray(d.msgs) || !d.msgs.length) return;
+    rpApplyLiveThread(d.convId || convId, phone, d.msgs);
+    var lastSms = null;
+    for(var j = d.msgs.length - 1; j >= 0; j--){ if(!d.msgs[j].call){ lastSms = d.msgs[j]; break; } }
+    var teamReplied = lastSms && lastSms.d === 'out' && lastSms.by === 'team' && (Date.now() - (Date.parse(lastSms.t)||0)) < 2 * 3600e3;
+    if(typeof qrIdx === 'number' && RPL.groups[qrIdx]){
+      var q = qrState(qrIdx);
+      q.dup = teamReplied ? { text:lastSms.text, t:lastSms.t } : null;
+    }
+    var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+    if(!typing){
+      renderReplies();
+      if(typeof wsRender === 'function') wsRender();
+    } else if(teamReplied){
+      if(typeof qrIdx === 'number') qrPaint(qrIdx);
+      toast('⚠ El equipo ya respondió ('+rpClock(lastSms.t)+'): '+String(lastSms.text||'').slice(0,90));
+    }
+  }).catch(function(){});
+}
+function qrToggle(i){ var q = qrState(i), g = RPL.groups[i]; q.open = !q.open; q.err = ''; q.ok = ''; q.dup = null; qrPaint(i); if(q.open){ var t = document.getElementById('qr-ta-'+i); if(t) t.focus(); if(g) rpRefreshLive(g.convId, g.phone, i); } }
 function qrFill(i){
   var g = RPL.groups[i], q = qrState(i), m = MESSAGES[q.tpl]; if(!m) return;
   var sl = q.slots && QR_SLOT_KINDS[q.tpl] && RPL.server && RPL.server.openSlots;     /* 0.1.4.5: 3 real openings (server) */
@@ -9354,14 +9388,14 @@ function qrUndo(i){
   var q = qrState(i); if(!q.prevText) return;
   q.text = q.prevText; q.prevText = ''; q.err = ''; qrPaint(i);
 }
-function qrSend(i){
+function qrSend(i, force){
   var g = RPL.groups[i], q = qrState(i), e = g.e, text = q.text.trim();
   if(q.busy || q.rwBusy || !text) return;
-  if(q.slotsText && !confirm('Send these 3 openings to '+firstName(e.client)+'?\n\n'+text)) return;   /* 0.1.4.5: suggested openings need a confirm */
+  if(q.slotsText && !force && !confirm('Send these 3 openings to '+firstName(e.client)+'?\n\n'+text)) return;   /* 0.1.4.5: suggested openings need a confirm */
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  q.busy = true; q.err = ''; qrPaint(i);
+  q.busy = true; q.err = ''; if(force) q.dup = null; qrPaint(i);
   var qloc = e.watch ? ((RPL.server.sendLocs||[])[0] || 'brickell') : e.loc;
-  var payload = {action:'send', hubKey:gsKey(), date:todayMiami(), agent:AGENT, items:[{key:e.watch ? 'w|'+g.phone : e.loc+'|'+e.slot+'|'+e.idx, loc:qloc, phone:g.phone, name:e.client, msgId:'quick', text:text}]};
+  var payload = {action:'send', hubKey:gsKey(), date:todayMiami(), agent:AGENT, items:[{key:e.watch ? 'w|'+g.phone : e.loc+'|'+e.slot+'|'+e.idx, loc:qloc, phone:g.phone, name:e.client, convId:g.convId||'', msgId:'quick', text:text, force:!!force}]};
   fetch(WEBAPP_URL, {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)})
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -9372,9 +9406,17 @@ function qrSend(i){
         qrPaint(i); return;
       }
       var res = (d.results||[])[0] || {status:'unknown'};
+      if(res.status === 'already_replied'){
+        rpApplyLiveThread(res.convId || g.convId, g.phone, res.msgs);
+        q.dup = { text:res.replyText || '', t:res.replyAt || new Date().toISOString() };
+        toast('⚠ Envío frenado: el equipo ya respondió a '+e.client);
+        renderReplies();
+        if(typeof wsRender === 'function') wsRender();
+        return;
+      }
       if(res.status === 'sent'){
         var k = rpKey(g); (RPL.local[k] = RPL.local[k] || []).push({d:'out', t:new Date().toISOString(), text:text, by:AGENT||'agent', isNew:false});
-        q.text = ''; q.tpl = ''; q.dirty = false; q.open = false; q.ok = '✓ Sent '+hh12();
+        q.text = ''; q.tpl = ''; q.dirty = false; q.open = false; q.dup = null; q.ok = '✓ Sent '+hh12();
         rpSeen(i); toast('Reply sent to '+e.client);
         setTimeout(loadReplies, 4000);
         renderReplies();
@@ -11620,16 +11662,28 @@ function wsUndoRewrite(inputId, btn){
   if(btn) btn.style.display = 'none';
   inp.focus();
 }
-function wsQuickSms(phone, name, inputId, btn){
+function wsQuickSms(phone, name, inputId, btn, force){
   var inp = byId(inputId), txt = inp ? inp.value.trim() : '';
   if(!txt){ toast('Write a message first'); return; }
   if(!online()){ toast('⚠ Offline mode'); return; }
+  var grp0 = (RPL.groups||[]).filter(function(g){ return g.phone === phone; })[0];
   if(btn){ btn.disabled = true; btn.textContent = '…'; }
   fetch(WEBAPP_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(withKey({
-    action:'send', date:bdate(), agent:AGENT, items:[{ loc:LOC_ID, phone:phone, name:name, msgId:'quick', text:txt }]
+    action:'send', date:bdate(), agent:AGENT, items:[{ loc:LOC_ID, phone:phone, name:name, convId:grp0 ? (grp0.convId||'') : '', msgId:'quick', text:txt, force:!!force }]
   })) }).then(function(r){ return r.json(); }).then(function(d){
     if(btn){ btn.disabled = false; btn.textContent = 'Send'; }
     var res = d && d.results && d.results[0];
+    if(res && res.status === 'already_replied'){
+      rpApplyLiveThread(res.convId || (grp0 && grp0.convId), phone, res.msgs);
+      if(confirm('⚠ El equipo ya respondió (' + rpClock(res.replyAt || new Date().toISOString()) + '):\n\n“' + String(res.replyText || '').slice(0, 300) + '”\n\n¿Enviar tu mensaje de todos modos?')){
+        wsQuickSms(phone, name, inputId, btn, true);
+      } else {
+        toast('Envío cancelado — el equipo ya respondió');
+        if(typeof renderReplies === 'function') renderReplies();
+        wsRender();
+      }
+      return;
+    }
     if(res && res.status === 'sent'){
       if(inp) inp.value = '';
       var grp = (RPL.groups||[]).filter(function(g){ return g.phone === phone; })[0];
@@ -11683,7 +11737,17 @@ function wsOpenSug(idx, sugId){
   }catch(err){}
   WS.replyOpen = idx; WS.replyDraft = text;
   wsRender();
+  rpRefreshLive(g.convId, g.phone);
   setTimeout(function(){ var ta = byId('ws-rp-'+idx); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 30);
+}
+function wsToggleReply(idx){
+  WS.replyDraft = '';
+  WS.replyOpen = (WS.replyOpen === idx ? -1 : idx);
+  wsRender();
+  if(WS.replyOpen === idx){
+    var g = RPL.groups && RPL.groups[idx];
+    if(g) rpRefreshLive(g.convId, g.phone);
+  }
 }
 function wsWidgetHtml(id){
   if(id === 'replies'){
@@ -11701,7 +11765,7 @@ function wsWidgetHtml(id){
         + '<div class="ws-it-top"><b>'+esc(e.client||g.phone)+'</b><span>'+esc(when)+' · '+rpAgo(last.t)+'</span></div>'
         + '<div class="ws-it-txt">'+esc(last.text||'')+'</div>'
         + '<div class="ws-it-btns">'
-        + '<button class="ws-btn pri" onclick="WS.replyDraft=\'\';WS.replyOpen=(WS.replyOpen==='+x.i+'?-1:'+x.i+');wsRender()">Quick reply</button>'
+        + '<button class="ws-btn pri" onclick="wsToggleReply('+x.i+')">Quick reply</button>'
         + sugBtn
         + (g.isNew ? '<button class="ws-btn ok" onclick="rpSeen('+x.i+');setTimeout(wsRender,200)">✓ Seen</button>' : '<span class="ws-btn" style="opacity:.6;cursor:default">Seen ✓</span>')
         + '<button class="ws-btn" onclick="showTab(\'replies\')">Open</button></div>'
